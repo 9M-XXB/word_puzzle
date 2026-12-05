@@ -484,6 +484,7 @@ function enterScene(name) {
 function setScene(name) {
   G.scene = name; objects = []; G.grid = null;
   G.room = name === "home" || name === "smithy" || name === "tower" || name === "gate";
+  T.walkIntensity=0;
   T.sceneElapsed = 0; T.hintLevel = 0; T.scrollObjective = false;
   T.fade = 1; seedMotes();
   ctx.font = `bold 56px ${FONT}`;
@@ -1150,6 +1151,7 @@ function gridStep(dx, dy,pulling=!!keys.x) {
   for(const b of moved) updateSlot(b);
   playMoveSound(!!front||!!(pulling&&back));
   placePlayerCell(nc, nr);
+  animatePlayerStep(dx,dy);
   collectGridLetters();
   if(firstHomePush) logLine("i leans into the chest-word. It slides one space, leaving its old sentence behind.");
   if(firstHomePull) logLine("Holding X, i steps away. The chest-word follows into the space i left.");
@@ -1632,14 +1634,19 @@ function swapLion() {
   if (!lion || G.flags.lionFreed) return;
   if (lion.word[0] === "l") lion.word = "I" + lion.word.slice(1);
   else lion.word = "l" + lion.word.slice(1);
+  refreshHarvestMetrics(lion);
   if (lion.word !== "lion" && !G.flags.lionFreed) {
     flash();
     G.flags.lionFreed = true;
     G.flags.wolfGone = true;
+    const now=performance.now();
+    lion.motion={type:"roar",start:now,duration:900};
+    const startledWolf=objects.find(o=>o.wolf);
+    if(startledWolf) startledWolf.motion={type:"startle",start:now,duration:420};
     setTimeout(() => {
       if(G.scene!=="forest"||!G.flags.lionFreed) return;
       const wolf = objects.find(o => o.wolf);
-      if (wolf) { wolf.fleeing = true; wolf.solid = false; }
+      if (wolf) { wolf.fleeing = true; wolf.fleeAt=performance.now(); wolf.solid = false; }
       G.flags.wolfGone = true;
       G.hint = G.flags.forestChoicePlaced
         ? "lion roars — the wolf runs with its tail between its legs! Head east."
@@ -2693,6 +2700,7 @@ function solids() {
 }
 function move(dx, dy) {
   const P = G.player, sol = solids();
+  const startX=P.x,startY=P.y;
   // walking into a movable word pushes it (sokoban); a stuck word stops you
   const pushBlocked = (axis) => {
     for (const b of objects) {
@@ -2711,6 +2719,7 @@ function move(dx, dy) {
   for (const [x, y, w, h] of sol) if (collideRect(x, y, w, h)) { P.y -= dy; break; }
   P.x = Math.max(0, Math.min(W - P.w, P.x));
   P.y = Math.max(TITLE_H, Math.min(H - P.h - 20, P.y));
+  if(P.x!==startX||P.y!==startY) animatePlayerStep(dx,dy);
   // scene transitions
   if (G.scene === "home" && canLeaveScene() && P.x + P.w > W - 4) {
     enterScene("yard"); persistSave("the clearing");
@@ -3212,7 +3221,12 @@ const PALETTE = {
   lastpage:{ bg:"#f1eee2", mark:"" },
 };
 const T = { t: 0, last: 0, fade: 0, flash: 0, flashColor: INK, motes: [], trail: [], swordSlash:null, fireBurn:null,
+            walkPhase:0, walkIntensity:0, walkDx:0, walkDy:0,
             sceneElapsed:0, hintLevel:0, scrollObjective:false };
+function animatePlayerStep(dx,dy) {
+  if(T.walkIntensity<0.2) T.walkPhase+=Math.PI*0.72;
+  T.walkIntensity=1;T.walkDx=dx;T.walkDy=dy;
+}
 const CUSTOM_API_KEY = "wwp.custom-api.v1";
 const CUSTOM_RUN_KEY = "wwp.custom-story.v1";
 const CUSTOM_API_DEFAULTS = {
@@ -3502,6 +3516,46 @@ function drawShapedWord(o, bob) {
   }
   ctx.fillText(o.word, o.x, o.y + o.h * 0.72 + bob);
 }
+function wordMotionPose(o,now) {
+  let rotation=0,scaleX=1,scaleY=1,dx=0,dy=0,alpha=1;
+  const motion=o.motion;
+  if(motion) {
+    const t=Math.max(0,Math.min(1,(now-motion.start)/motion.duration));
+    const envelope=Math.sin(Math.PI*t);
+    if(motion.type==="roar") {
+      rotation=Math.sin(t*Math.PI*8)*0.16*envelope;
+      scaleX=1+0.14*envelope;scaleY=1-0.08*envelope;dy=-5*envelope;
+    } else if(motion.type==="startle") {
+      rotation=Math.sin(t*Math.PI*10)*0.2*envelope;
+      scaleX=1-0.18*envelope;scaleY=1+0.16*envelope;
+      dx=Math.sin(t*Math.PI*12)*3*envelope;dy=-10*envelope;
+    }
+  }
+  if(o.fleeing) {
+    const t=Math.max(0,Math.min(1,(now-(o.fleeAt||now))/950));
+    const run=Math.sin(t*Math.PI);
+    dx+=t*170;dy-=run*22;rotation+=t*0.28+Math.sin(t*Math.PI*3)*0.08;
+    scaleX*=1+run*0.12;scaleY*=1-run*0.08;alpha*=1-t;
+  }
+  return {rotation,scaleX,scaleY,dx,dy,alpha};
+}
+function drawWordReactionMarks(o,now,cx,cy) {
+  const motion=o.motion;if(!motion)return;
+  const t=Math.max(0,Math.min(1,(now-motion.start)/motion.duration));
+  const energy=Math.sin(Math.PI*t);
+  if(motion.type==="roar"&&energy>0.02) {
+    ctx.save();ctx.globalAlpha*=energy*0.7;ctx.strokeStyle="#b3392f";ctx.lineWidth=1.8;
+    for(const side of [-1,1]) for(let i=0;i<2;i++) {
+      const x=cx+side*(o.w/2+5+i*5+t*9),spread=5+i*3;
+      ctx.beginPath();ctx.moveTo(x,cy-spread);ctx.quadraticCurveTo(x+side*5,cy,x,cy+spread);ctx.stroke();
+    }
+    ctx.restore();
+  } else if(motion.type==="startle"&&t<0.82) {
+    ctx.save();ctx.globalAlpha*=Math.sin(Math.PI*t/0.82);
+    ctx.fillStyle="#b3392f";ctx.font=`bold 22px ${FONT}`;ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("!",cx,cy-o.h/2-5-9*energy);ctx.restore();
+  }
+}
 function drawWord(o) {
   const P = G.player;
   const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
@@ -3532,8 +3586,12 @@ function drawWord(o) {
     if(hole&&near) keycapBadge(p.x+p.w/2,p.y-8,"Shift",G.flags.holeBig?"#5f7d5d":RED);
     ctx.restore(); return;
   }
+  const now=performance.now(),pose=wordMotionPose(o,now);
   ctx.save();
-  ctx.globalAlpha = o.alpha ?? 1;
+  ctx.globalAlpha = (o.alpha ?? 1)*pose.alpha;
+  if(pose.rotation||pose.scaleX!==1||pose.scaleY!==1||pose.dx||pose.dy) {
+    ctx.translate(cx+pose.dx,cy+pose.dy);ctx.rotate(pose.rotation);ctx.scale(pose.scaleX,pose.scaleY);ctx.translate(-cx,-cy);
+  }
   if (o.vertical && o.hole) {                    // the word-wall: one letter per cell
     ctx.font = `bold ${o.scale}px ${FONT}`;
     const big = o.word[o.holeIndex] === "O";
@@ -3549,13 +3607,13 @@ function drawWord(o) {
     ctx.restore();
     return;
   }
-  if (o.fleeing) { o.x += 6; o.alpha = Math.max(0, o.alpha - 0.02); }
   const bob = Math.sin(T.t / 900 + (o.x + o.y) / 90) * 0.8;
   ctx.font = `bold ${o.scale}px ${FONT}`;
   ctx.fillStyle = col;
   if (o.glyph && GLYPH[o.glyph]) GLYPH[o.glyph](o, bob, pulse);
   ctx.fillStyle = col;
   drawShapedWord(o, bob);
+  drawWordReactionMarks(o,now,cx,cy);
   if (o.interact && !o.dragon) {                 // a printed underline, the only affordance
     ctx.strokeStyle = o.broken ? FAINT : INK; ctx.lineWidth = 1.2;
     ctx.globalAlpha = (o.alpha ?? 1) * (near ? 0.9 : 0.45);
@@ -3601,7 +3659,14 @@ function drawPads() {
 }
 function drawPlayer() {
   const P = G.player, big = G.flags.heroBig;
+  const intensity=T.walkIntensity, twist=Math.sin(T.walkPhase)*0.18*intensity;
   ctx.save();
+  if(intensity>0.01) {
+    const cx=P.x+P.w/2,base=P.y+P.h;
+    ctx.translate(cx,base);ctx.rotate(twist+T.walkDx*0.012);
+    ctx.scale(1+Math.abs(twist)*0.08,1-Math.abs(twist)*0.04);
+    ctx.translate(-cx,-base);
+  }
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.font = `bold ${big ? 64 : 56}px ${FONT}`;
   ctx.fillStyle = big ? RED : INK;
@@ -3646,6 +3711,10 @@ function render() {
   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
   const dt = T.last ? Math.min(64, now - T.last) : 16;
   T.last = now; T.t += dt;
+  if(T.walkIntensity>0) {
+    T.walkPhase+=dt/58;
+    T.walkIntensity=Math.max(0,T.walkIntensity-dt/280);
+  }
   if(CHAPTER_NUMBER[G.scene]&&G.ui==="none"&&!G.flags.won) {
     T.sceneElapsed+=dt;
     const next=Math.min(2,Math.floor(T.sceneElapsed/30000));
@@ -3747,6 +3816,7 @@ window.game = {
     bench.cur = []; bench.sel = []; craftMessage = "";
     CROSS.fill = {}; CROSS.bad = []; CROSS.tries = 0; CROSS.solved = false;
     cutSession=null;T.swordSlash=null;T.fireBurn=null;
+    T.walkPhase=0;T.walkIntensity=0;T.walkDx=0;T.walkDy=0;
     CROSS.active = { r: 1, c: 0, dir: "A" }; xMessage = "";
     G.deaths = 0; G.save = null; G.held = null;activeSaveSlot=null;latestSessionSnapshot=null;
     document.getElementById("storyLog").innerHTML = "";
