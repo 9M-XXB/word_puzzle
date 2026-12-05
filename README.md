@@ -13,6 +13,12 @@ python3 serve.py
 
 The launcher opens the game in your browser. You can also open `game/index.html` directly.
 
+## Create your own story
+
+Choose **Create your own story** on the title screen, enter an API endpoint and model ID, add a key if the service requires one, then edit the suggested opening prompt. The connector supports OpenAI-compatible Chat Completions endpoints, OpenAI Responses, Anthropic Messages, and Google Gemini. OpenAI-compatible services can use their own endpoint URL; the selected service must allow browser CORS requests or be reached through a compatible proxy.
+
+The model receives the game rules, 12×5 board limits, a JSON scene schema, the original story seed, recent scene history, the solved sentence, and the player's next direction. It returns one new scene at a time. The game checks the layout and confirms that the sentence can be solved with legal pushes before showing it. Generated scenes use word movement, chain pushes, pulling, fixed word walls, target blanks, and reset; the campaign's other mechanics remain in the original story. API settings stay in this browser. The key is remembered only when you opt in; generated story progress can be saved separately from the four campaign saves with Ctrl+S.
+
 ## Controls
 
 | Key | Action |
@@ -36,7 +42,7 @@ Chapters 1–10 each center on moving words between sentences and combine that a
 
 ## Audio and checks
 
-The score is a gentle Web Audio loop. Movement, word movement, sword cuts, and letter breaks have separate synthesized sound effects. Audio starts after the first user gesture; the music can be muted with the in-game button.
+The score is a gentle Web Audio loop. Movement, word movement, sword cuts, and letter breaks have separate synthesized sound effects. Audio starts after the first user gesture; the music can be muted with the in-game button. The game bundles Atkinson Hyperlegible for word labels and story text; its license is in `game/assets/AtkinsonHyperlegible-OFL.txt`.
 
 To run the built-in playthrough, open the browser developer console and run:
 
@@ -44,4 +50,4 @@ To run the built-in playthrough, open the browser developer console and run:
 await game.testPlaythrough()
 ```
 
-The current playthrough checks 37 game behaviors. The game uses Canvas 2D and has no external assets or library dependencies.
+The current playthrough checks 37 campaign behaviors. The game uses Canvas 2D and has no JavaScript library dependencies.

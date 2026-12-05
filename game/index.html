@@ -4,17 +4,29 @@
 <meta charset="utf-8">
 <title>Word World Puzzle · The Letter i</title>
 <style>
+  @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;
+    src:url("./assets/AtkinsonHyperlegible-Regular-LatinExt.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+  @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;
+    src:url("./assets/AtkinsonHyperlegible-Regular.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;
+    src:url("./assets/AtkinsonHyperlegible-Bold-LatinExt.woff2") format("woff2");
+    unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+  @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:700;font-display:swap;
+    src:url("./assets/AtkinsonHyperlegible-Bold.woff2") format("woff2");
+    unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
   /* Word Game-inspired theme: paper, ink, one vermilion accent, printed rules.
      No gradients, no glows, no shadows except a hard print-block offset. */
   :root{
     --paper:#f7f4ec; --paper-deep:#fffdf6; --field:#ece7da;
     --ink:#1c1c1a; --ink-soft:#4a473f; --faint:#8f8b80; --rule:#d9d3c2;
-    --red:#b3392f;
+    --red:#b3392f; --game-font:"Atkinson Hyperlegible","Trebuchet MS",Arial,sans-serif;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;
     background:#e7e2d5;color:var(--ink);
-    font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+    font-family:var(--game-font)}
   #app{display:flex;gap:18px;align-items:stretch;max-height:100%;padding:18px}
   #wrap{position:relative;background:var(--paper);border:2px solid var(--ink);
         box-shadow:8px 8px 0 #1c1c1a14}
@@ -23,9 +35,9 @@
   /* ---------- side panel: a printed page ---------- */
   #story{width:300px;height:540px;max-height:100%;padding:14px 16px;
          border:2px solid var(--ink);background:var(--paper);box-shadow:8px 8px 0 #1c1c1a14;
-         font:13px/1.65 -apple-system,"Helvetica Neue",Arial,sans-serif;
+         font:14px/1.55 var(--game-font);
          display:flex;flex-direction:column;gap:10px;overflow:hidden;min-height:0}
-  #story h1{flex:0 0 auto;margin:0;font:700 16px Georgia,"Times New Roman",serif;letter-spacing:3px;color:var(--ink)}
+  #story h1{flex:0 0 auto;margin:0;font:700 16px var(--game-font);letter-spacing:2px;color:var(--ink)}
   #story .place{align-self:flex-start;color:var(--ink);font:10px ui-monospace,Menlo,monospace;
                 flex:0 0 auto;letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--ink);padding:2px 8px}
   #sceneTimer{flex:0 0 auto;color:var(--faint);font:10px ui-monospace,Menlo,monospace;letter-spacing:.35px}
@@ -41,7 +53,7 @@
   #storyLog::-webkit-scrollbar{width:8px}
   #storyLog::-webkit-scrollbar-thumb{background:var(--ink);border-radius:0}
   #storyLog::-webkit-scrollbar-track{background:transparent}
-  #hint{flex:0 0 auto;border-top:1px solid var(--ink);padding-top:9px;color:var(--faint);font:11px/1.7 -apple-system,Arial,sans-serif}
+  #hint{flex:0 0 auto;border-top:1px solid var(--ink);padding-top:9px;color:var(--faint);font:11px/1.7 var(--game-font)}
   #objective::-webkit-scrollbar{width:7px}
   #objective::-webkit-scrollbar-thumb{background:var(--ink);border-radius:0}
   #objective::-webkit-scrollbar-track{background:transparent}
@@ -50,7 +62,7 @@
       border-bottom-width:2px;background:var(--paper-deep);color:var(--ink);
       font:10px ui-monospace,Menlo,monospace}
   #hud{position:absolute;left:0;right:0;top:0;padding:12px 16px;color:var(--ink);
-       font:14px/1.5 -apple-system,Arial,sans-serif;pointer-events:none;white-space:pre-line}
+       font:14px/1.5 var(--game-font);pointer-events:none;white-space:pre-line}
 
   /* ---------- overlays: white cards on a paper veil ---------- */
   #dialog,#input,#wordle,#craft,#cross{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
@@ -58,20 +70,20 @@
   #dialog .panel,#input .panel,#wordle .panel,#craft .panel,#cross .panel{
        background:var(--paper-deep);border:2px solid var(--ink);padding:18px 22px;color:var(--ink);
        box-shadow:8px 8px 0 #1c1c1a1c;animation:pop .18s ease both;text-align:center}
-  #dialog .panel{max-width:74%;text-align:left;font:15px/1.8 -apple-system,Arial,sans-serif;white-space:pre-line;
+  #dialog .panel{max-width:74%;text-align:left;font:15px/1.8 var(--game-font);white-space:pre-line;
        border-left:6px solid var(--ink)}
   #dialog .panel.death{border-color:var(--red);border-left-color:var(--red);background:#fff6f4;animation:shake .35s ease both}
   #dialog .foot,#input .foot{margin-top:10px;color:var(--faint);font:11px ui-monospace,Menlo,monospace;text-align:left}
-  #input .panel{font:15px/1.8 -apple-system,Arial,sans-serif}
+  #input .panel{font:15px/1.8 var(--game-font)}
   #input input{width:230px;font:17px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--paper);
                border:1.5px solid var(--ink);padding:7px 12px;outline:none;margin-top:10px}
   #input input:focus{box-shadow:3px 3px 0 #1c1c1a22}
   #ending{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-          text-align:center;white-space:pre-line;font:18px/2.1 Georgia,"Times New Roman",serif;color:var(--ink);
+          text-align:center;white-space:pre-line;font:18px/2.1 var(--game-font);color:var(--ink);
           background:var(--paper)}
   #ending b{color:var(--red)}
 
-  .wtitle{font:700 17px Georgia,"Times New Roman",serif;letter-spacing:3px;color:var(--ink)}
+  .wtitle{font:700 17px var(--game-font);letter-spacing:1.5px;color:var(--ink)}
   .wsub{color:#6b675c;margin-top:4px;font-size:12px}
   .wfoot{color:var(--faint);font-size:11px;margin-top:8px;font-family:ui-monospace,Menlo,monospace}
 
@@ -103,7 +115,7 @@
   .item canvas{display:block}
   .item .cap{font-size:11px;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
   button{background:var(--paper-deep);color:var(--ink);border:1.5px solid var(--ink);
-         padding:6px 18px;font:600 13px -apple-system,Arial,sans-serif;cursor:pointer;margin:3px 4px;
+         padding:6px 18px;font:600 13px var(--game-font);cursor:pointer;margin:3px 4px;
          transition:background .1s,color .1s}
   button:hover{background:var(--ink);color:var(--paper)}
   #craftMsg,#xMsg{color:var(--ink);min-height:36px;margin-top:6px;white-space:pre-line;font-size:13px}
@@ -126,11 +138,11 @@
   /* ---------- title ---------- */
   #title{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
          text-align:center;padding:28px;background:var(--paper);animation:fadeUp .4s ease both}
-  #title .t1{font:800 46px Georgia,"Times New Roman",serif;letter-spacing:6px;color:var(--ink)}
+  #title .t1{font:700 46px var(--game-font);letter-spacing:4px;color:var(--ink)}
   #title .t2{margin-top:8px;color:var(--faint);font:10px ui-monospace,Menlo,monospace;letter-spacing:7px;text-transform:uppercase}
   #title .rule{width:120px;border-top:3px solid var(--red);margin:16px 0 6px}
   #title .lead{margin:10px 0 2px;color:var(--ink-soft);font-size:13px;line-height:1.9;max-width:430px}
-  #title .btns{display:flex;gap:14px;margin-top:20px}
+  #title .btns{display:flex;gap:10px;margin-top:20px;justify-content:center;flex-wrap:wrap;max-width:650px}
   #title button{font-size:14px;padding:9px 28px}
   #title button.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
   #title button.primary:hover{background:var(--red);border-color:var(--red)}
@@ -138,6 +150,34 @@
   #title button:disabled:hover{background:var(--paper-deep);color:var(--ink)}
   #title .saveinfo{margin-top:12px;color:var(--faint);font:11px ui-monospace,Menlo,monospace;min-height:14px}
   #title .keys{margin-top:26px;color:var(--faint);font:11px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+  #storySetup,#customNext{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:18px;
+       background:#f7f4ecee;z-index:9}
+  #storySetup .panel,#customNext .panel{width:min(760px,98%);max-height:96%;overflow:auto;text-align:left;
+       background:var(--paper-deep);border:2px solid var(--ink);padding:20px 24px;box-shadow:8px 8px 0 #1c1c1a1c}
+  .storyFormTitle{font:700 23px var(--game-font);letter-spacing:1px;margin:0 0 5px}
+  .storyFormIntro{color:var(--ink-soft);font-size:13px;line-height:1.6;margin:0 0 14px}
+  .storyFormGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+  .storyFormGrid label,.storyPromptLabel{display:flex;flex-direction:column;gap:4px;color:var(--ink-soft);font-size:12px;font-weight:700}
+  .storyFormGrid input,.storyFormGrid select,.storyPromptLabel textarea,.storyActionBox{
+       width:100%;padding:8px 10px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);
+       font:14px var(--game-font);border-radius:0}
+  .storyPromptLabel{margin-top:12px}
+  .storyPromptLabel textarea,.storyActionBox{min-height:96px;resize:vertical;line-height:1.5}
+  .storyRemember{display:flex;align-items:flex-start;gap:8px;margin:10px 0;color:var(--ink-soft);font-size:12px}
+  .storyRemember input{margin-top:2px}
+  .storyPrivacy{padding:9px 11px;border-left:3px solid var(--red);background:#f3efe4;color:var(--ink-soft);font-size:11px;line-height:1.55}
+  .storyFormActions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .storyFormActions .spacer{flex:1}
+  .storyStatus{min-height:22px;margin-top:8px;color:var(--ink-soft);font-size:12px;white-space:pre-wrap}
+  .storyStatus.error{color:#a13028}
+  .storyDetails{margin-top:8px;color:var(--ink-soft);font-size:12px}
+  .storyDetails summary{cursor:pointer;font-weight:700;color:var(--ink)}
+  .storyDetails button{font-size:11px}
+  @media(max-width:700px){
+    .storyFormGrid{grid-template-columns:1fr}
+    #storySetup .panel,#customNext .panel{padding:16px}
+    #title .lead{max-width:90%}
+  }
   #saves{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;
          background:#f7f4ecee;z-index:8}
   #saves .panel{width:min(700px,96%);max-height:94%;overflow:auto;background:var(--paper-deep);border:2px solid var(--ink);
@@ -218,13 +258,70 @@
     <div class="t2">Word World Puzzle</div>
     <div class="rule"></div>
     <div class="lead">Every chapter is written as a grid of sentences.<br>
-      Push words through story sentences. Press Ctrl+S to save into one of four spaces.</div>
+      Move story-words into new sentences. Press Ctrl+S to save into one of four spaces.</div>
     <div class="btns">
       <button id="btnNew" class="primary">New game</button>
       <button id="btnContinue">Load game</button>
+      <button id="btnCreateStory">Create your own story</button>
     </div>
     <div class="saveinfo" id="saveInfo"></div>
     <div class="keys">← → ↑ ↓ / WASD move and push · Hold X + move to pull · F collect / cut / interact · E craft · Shift change case · R reset · Ctrl+S save</div>
+  </div>
+  <div id="storySetup" role="dialog" aria-modal="true" aria-labelledby="storySetupTitle">
+    <form class="panel" id="storySetupForm">
+      <h2 class="storyFormTitle" id="storySetupTitle">Create your own story</h2>
+      <p class="storyFormIntro">Connect a text model, then give it a starting point. It will write a new tale as playable word-grid scenes.</p>
+      <div class="storyFormGrid">
+        <label>API protocol
+          <select id="storyProtocol">
+            <option value="openai-chat">OpenAI-compatible chat</option>
+            <option value="openai-responses">OpenAI Responses</option>
+            <option value="anthropic">Anthropic Messages</option>
+            <option value="gemini">Google Gemini</option>
+          </select>
+        </label>
+        <label>Model ID
+          <input id="storyModel" type="text" autocomplete="off" placeholder="Model name from your provider" required>
+        </label>
+        <label class="storyEndpointLabel">API endpoint
+          <input id="storyEndpoint" type="text" inputmode="url" autocomplete="url" placeholder="Provider URL or compatible proxy" required>
+        </label>
+        <label>API key
+          <input id="storyApiKey" type="password" autocomplete="new-password" placeholder="Optional if your endpoint needs no key">
+        </label>
+      </div>
+      <label class="storyRemember"><input id="storyRememberKey" type="checkbox"> Remember the API key in this browser on this device</label>
+      <div class="storyPrivacy">The game sends requests directly to the endpoint you enter. The key stays in this page's memory while open; choose Remember to store it locally on this device. Use only endpoints you trust. The endpoint must allow browser CORS requests; an OpenAI-compatible local proxy can bridge providers that do not.</div>
+      <label class="storyPromptLabel" for="storySeed">Start with a place, a person, or a missing word
+        <textarea id="storySeed" maxlength="1000" required>A quiet village has forgotten the word for home. A traveler arrives carrying a key made of paper.</textarea>
+      </label>
+      <details class="storyDetails">
+        <summary>What the model receives</summary>
+        <p>Along with your text, the game sends its word-grid rules, board size, movement and push/pull controls, scene format, validation limits, and recent story summary. The model returns one scene as JSON; the game checks it before play.</p>
+        <button type="button" id="copyStoryContract">Copy the scene-generation contract</button>
+      </details>
+      <div class="storyFormActions">
+        <span class="spacer"></span>
+        <button type="button" id="btnResumeStory" style="display:none">Resume saved story</button>
+        <button type="button" id="btnStoryBack">Back</button>
+        <button type="button" id="btnTestStoryApi">Test API</button>
+        <button type="submit" id="btnBeginStory" class="primary">Begin story</button>
+      </div>
+      <div class="storyStatus" id="storySetupStatus" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+  <div id="customNext" role="dialog" aria-modal="true" aria-labelledby="customNextTitle">
+    <div class="panel">
+      <h2 class="storyFormTitle" id="customNextTitle">What happens next?</h2>
+      <p class="storyFormIntro">The sentence is complete. Tell the story what i tries, asks, or follows, and the model will write the next scene.</p>
+      <textarea id="customActionInput" class="storyActionBox" maxlength="1000" placeholder="For example: i asks the ferryman why the river has forgotten its name."></textarea>
+      <div class="storyFormActions">
+        <button type="button" id="btnCustomMenu">Return to title</button>
+        <button type="button" id="btnCustomSettings">API settings</button>
+        <button type="button" id="btnCustomNext" class="primary">Generate next scene</button>
+      </div>
+      <div class="storyStatus" id="customNextStatus" role="status" aria-live="polite"></div>
+    </div>
   </div>
   <div id="saves">
     <div class="panel">
@@ -247,7 +344,7 @@
   <div id="sceneTimer" aria-live="polite"></div>
   <div id="objective"></div>
   <div id="storyLog"></div>
-  <div id="hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / push &nbsp; <kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset board<br><kbd>F</kbd> collect word / cut nearest end / interact &nbsp; <kbd>E</kbd> inventory / craft &nbsp; <kbd>Shift</kbd> change case &nbsp; <kbd>Ctrl+S</kbd> save<br><button id="musicToggle" type="button" aria-pressed="true">♫ Music: on</button></div>
+  <div id="hint"><div id="quickControls"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / push &nbsp; <kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset board<br><kbd>F</kbd> collect word / cut nearest end / interact &nbsp; <kbd>E</kbd> inventory / craft &nbsp; <kbd>Shift</kbd> change case &nbsp; <kbd>Ctrl+S</kbd> save</div><button id="musicToggle" type="button" aria-pressed="true">♫ Music: on</button></div>
 </aside>
 </div>
 <script>
@@ -258,11 +355,12 @@
  */
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const W = 960, H = 540, TITLE_H = 64;
-const FONT = "Georgia, 'Times New Roman', serif";
+const FONT = "'Atkinson Hyperlegible', 'Trebuchet MS', Arial, sans-serif";
 
 /* ---------- state ---------- */
 const G = {
   scene: "home",
+  customMode: false,
   ui: "none",                                  // none | dialog | input | wordle | craft | cross | saves | burning
   flags: { homeDoorSeen:false, chestSolved:false, hasSwitch:false, homeDoorOpen:false,
            homeChestPlaced:false, homeDoorCase:false, homePushTutorialDone:false, homePullTutorialDone:false,
@@ -284,7 +382,7 @@ const G = {
            caveStoneTaken:false, caveEchoTaken:false, caveWordSolved:false,
            lastPageMercyTaken:false, lastPageInkTaken:false, lastPageMercySolved:false,
            mercy:null, mercyChosen:false, absurd:false,
-           ending:null,
+           ending:null, customSceneSolved:false,
            holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
            towerRiddleSolved:false, doorOpen:false, dragonSmall:false, heroBig:false, won:false },
   player: { ch:"i", x:200, y:300, w:44, h:44 },   // w=44: wider than the small o hole (≈39), narrower than the big O hole (≈50)
@@ -644,6 +742,8 @@ addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && normKey(e.key) === "s") {
     e.preventDefault();
     if (e.repeat) return;
+    if (G.customMode) { saveCustomStory(); return; }
+    if (G.ui === "storySetup" || G.ui === "customNext") return;
     if (G.ui === "burning") return;
     if (G.ui === "title") showSaveScreen("load", "title");
     else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", "none") : quickSave();
@@ -652,6 +752,7 @@ addEventListener("keydown", e => {
   if (e.repeat) return;
   keys[normKey(e.key)] = true;
   if (G.ui === "saves") { if (e.key === "Escape") closeSaveScreen(); return; }
+  if (G.ui === "storySetup") { if (e.key === "Escape") closeStorySetup(); return; }
   if (G.ui === "burning") return;
   if (G.ui === "wordle") { wordleKey(e); return; }
   if (G.ui === "cross") { crossKey(e); return; }        // crossword: letters go straight into cells; only Esc leaves
@@ -670,6 +771,9 @@ addEventListener("keydown", e => {
     return;
   }
   if (G.ui !== "none") return;
+  if(G.customMode&&(["e","f"].includes(normKey(e.key))||e.key==="Shift")) {
+    G.hint="This page is made from movable sentence-words. Use the grid controls to complete its line.";return;
+  }
   if (G.grid) {
     if (normKey(e.key) === "r") { restartGridScene(); return; }
     if (normKey(e.key) === "x") {
@@ -857,6 +961,7 @@ function canLeaveScene() {
     case "library": return f.libraryTruthPlaced&&f.libraryWordSolved;
     case "blot": return f.blotOpen;
     case "lastpage": return f.won;
+    case "custom": return !!f.customSceneSolved;
     default: return false;
   }
 }
@@ -932,6 +1037,9 @@ function progressHint() {
     case "lastpage":
       if(!f.lastPageMercySolved) return "Harvest MERCY from the page, then press F at its lock and enter MERCY before choosing an ending.";
       return "Choose MEND, REWRITE, or ERASE and push it into its matching blank. Your earlier choices change the ending.";
+    case "custom": return f.customSceneSolved
+      ? "The scene's sentence is complete. Add an action below to turn the page."
+      : (PUSH_SCENES.custom?.hint||"Move the story-words into their red blanks to complete the sentence.");
     default: return G.hint||"Move the outlined word into the red blank.";
   }
 }
@@ -1024,6 +1132,7 @@ function gridStep(dx, dy,pulling=!!keys.x) {
 function tryGridExit() {
   refreshSceneFlags();
   if (!canLeaveScene()) { G.hint = progressHint(); return; }
+  if(G.customMode) { openCustomTurnInput(); return; }
   const before = G.scene, ox = G.player.x;
   G.player.x = W - G.player.w - 2;      // satisfy the usual right-edge transition test
   move(0, 0);
@@ -1808,6 +1917,7 @@ function showDialog(text, kind) {
 function hideDialog() {
   G.ui = "none";
   document.getElementById("dialog").style.display = "none";
+  if(G.customMode&&G.flags.customSceneSolved) openCustomTurnInput();
 }
 
 /* ---------- story panel (outside the main view) ---------- */
@@ -1831,8 +1941,14 @@ function formatElapsed(ms) {
   return `${String(mins).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
 }
 function updateStory() {
+  const controls=document.getElementById("quickControls");
+  const controlHtml=G.customMode
+    ? '<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk and push<br><kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>Ctrl+S</kbd> save story'
+    : '<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / push &nbsp; <kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset board<br><kbd>F</kbd> collect word / cut nearest end / interact &nbsp; <kbd>E</kbd> inventory / craft &nbsp; <kbd>Shift</kbd> change case &nbsp; <kbd>Ctrl+S</kbd> save';
+  if(controls.innerHTML!==controlHtml) controls.innerHTML=controlHtml;
   const chapter=CHAPTER_NUMBER[G.scene], timer=document.getElementById("sceneTimer");
-  document.getElementById("place").textContent = chapter ? `Chapter ${chapter} · ${PLACE[G.scene]}` : (PLACE[G.scene] || G.scene);
+  document.getElementById("place").textContent = chapter ? `Chapter ${chapter} · ${PLACE[G.scene]}`
+    : G.customMode&&CUSTOM_STORY.scene ? CUSTOM_STORY.scene.title : (PLACE[G.scene] || G.scene);
   if(chapter) {
     const progress=T.hintLevel===0?"hint at 00:30":T.hintLevel===1?"next hint at 01:00":"hints delivered";
     timer.textContent=`${formatElapsed(T.sceneElapsed)} · ${progress}`;
@@ -1874,7 +1990,11 @@ function makeSnapshot(label) {
     deaths:G.deaths,label:label||PLACE[G.scene]||G.scene,savedAt:Date.now() };
 }
 // Story checkpoints refresh the current run snapshot; Ctrl+S is the durable save action.
-function persistSave(label) { latestSessionSnapshot=makeSnapshot(label); return latestSessionSnapshot; }
+function persistSave(label) {
+  latestSessionSnapshot=makeSnapshot(label);
+  if(G.customMode) persistCustomRun();
+  return latestSessionSnapshot;
+}
 function loadPersisted() { return latestSessionSnapshot || (activeSaveSlot!==null?readSaveSlots()[activeSaveSlot]:null); }
 function announceSaved(message="Progress saved") {
   const toast=document.getElementById("saveToast");
@@ -1908,6 +2028,387 @@ function quickSave() {
   G.save={scene:snapshot.scene,x:snapshot.x,y:snapshot.y,ch:snapshot.ch,label:snapshot.label,
     flags:JSON.parse(JSON.stringify(snapshot.flags)),letters:JSON.parse(JSON.stringify(snapshot.letters)),items:JSON.parse(JSON.stringify(snapshot.items))};
   announceSaved();
+}
+const CUSTOM_SCENE_CONTRACT = `You are the scene writer for The Letter i, a word-grid puzzle story. Create one fresh scene at a time from the player's story seed or next action.
+
+The deterministic game owns all movement and puzzle state. Do not narrate that the player has already solved the new scene. Do not invent controls or require external actions.
+
+Supported generated-scene mechanics:
+- A fixed 12-column by 5-row grid; coordinates are zero-based [column,row], columns 0-11 and rows 0-4.
+- Fixed sentence-words are walls. Movable words occupy one grid cell each. Empty target cells are red blanks.
+- Arrow keys/WASD move one cell and push a word one cell. A touching line of words moves together if every destination is clear.
+- Hold X and move away from a word directly behind the player to pull it one cell.
+- R restores the current scene's initial arrangement.
+- The puzzle is complete only when every target contains the required movable word in the stated left-to-right order.
+- Keep generated scenes focused on these grid mechanics. The original campaign also has F word/letter gathering, wooden-sword end cuts, E crafting/material fusion, Shift case changes, word locks, crosswords, and the animated FIRE cut; the generated-scene JSON below does not activate those extra systems.
+
+Layout rules:
+- Make a solvable, fair puzzle that can be completed with pushes alone; pulling may help but must not be the only possible solution.
+- Include 1-3 distinct movable words and the same number of target cells. The solution is a permutation of those words.
+- Each movable word must be 1-8 English letters. Fixed words are single English tokens, at most 13 letters with optional punctuation.
+- Never overlap the player start, a movable word, a fixed word, or a target. Keep all cells in bounds.
+- Make the target sentence contain exactly one ___ for each target. The solution words, in order, replace those blanks.
+- Use compact story text. The hint should explain the next useful move without giving the whole solution away.
+- Pick tone from: paper, dawn, forest, rain, cinder, night, rose, shore.
+
+Return exactly one JSON object and no markdown:
+{
+  "title":"short scene title",
+  "setting":"one short setting phrase",
+  "tone":"paper",
+  "narrative":"2-4 sentences that continue the player's story",
+  "sourceSentence":"A source sentence containing the movable words",
+  "goalSentence":"A destination sentence containing the exact number of ___ blanks",
+  "hint":"one short practical hint",
+  "success":"one short consequence shown after the sentence is solved",
+  "summary":"updated story memory, no more than 900 characters",
+  "board":{
+    "start":[1,2],
+    "movable":[{"word":"key","at":[4,1]}],
+    "fixed":[{"word":"The","at":[1,3]},{"word":"opens","at":[2,3]},{"word":"gate.","at":[3,3]}],
+    "targets":[[4,3]],
+    "solution":["key"]
+  }
+}
+The example demonstrates the field shape only; make new words and story content for each request.`;
+
+function updateResumeStoryButton() {
+  const b=document.getElementById("btnResumeStory");
+  if(b) b.style.display=storeGet(CUSTOM_RUN_KEY)?"inline-block":"none";
+}
+function readCustomApiConfig() {
+  try {
+    const saved=JSON.parse(storeGet(CUSTOM_API_KEY)||"{}");
+    const protocol=CUSTOM_API_DEFAULTS[saved.protocol]?saved.protocol:"openai-chat";
+    return {protocol:transientStoryApiConfig?.protocol||protocol,
+      endpoint:transientStoryApiConfig?.endpoint||saved.endpoint||CUSTOM_API_DEFAULTS[protocol],
+      model:transientStoryApiConfig?.model||saved.model||"",
+      apiKey:saved.apiKey||transientStoryApiConfig?.apiKey||"",
+      rememberKey:transientStoryApiConfig?.rememberKey??!!saved.rememberKey};
+  } catch(e) { return {protocol:"openai-chat",endpoint:CUSTOM_API_DEFAULTS["openai-chat"],model:"",apiKey:"",rememberKey:false}; }
+}
+function readStoryForm() {
+  const protocol=document.getElementById("storyProtocol").value;
+  const cfg={protocol,endpoint:document.getElementById("storyEndpoint").value.trim(),
+    model:document.getElementById("storyModel").value.trim(),apiKey:document.getElementById("storyApiKey").value.trim(),
+    rememberKey:document.getElementById("storyRememberKey").checked};
+  if(!CUSTOM_API_DEFAULTS[cfg.protocol]) throw new Error("Choose a supported API protocol.");
+  if(!cfg.endpoint||!/^https?:\/\//i.test(cfg.endpoint)) throw new Error("Enter an HTTP or HTTPS API endpoint.");
+  if(!cfg.model) throw new Error("Enter the model ID from your provider.");
+  return cfg;
+}
+function saveStoryApiConfig(cfg) {
+  transientStoryApiConfig={...cfg};
+  const saved={protocol:cfg.protocol,endpoint:cfg.endpoint,model:cfg.model,rememberKey:cfg.rememberKey,
+    apiKey:cfg.rememberKey?cfg.apiKey:""};
+  storeSet(CUSTOM_API_KEY,JSON.stringify(saved));
+}
+function fillStorySetup() {
+  const cfg=readCustomApiConfig();
+  document.getElementById("storyProtocol").value=cfg.protocol;
+  document.getElementById("storyEndpoint").value=cfg.endpoint;
+  document.getElementById("storyModel").value=cfg.model;
+  document.getElementById("storyApiKey").value=cfg.apiKey;
+  document.getElementById("storyRememberKey").checked=cfg.rememberKey;
+  updateResumeStoryButton();
+  if(storySetupReturn!=="title") document.getElementById("btnResumeStory").style.display="none";
+}
+function openStorySetup(returnTo="title") {
+  storySetupReturn=returnTo;
+  if(returnTo==="title") hideTitle();
+  else document.getElementById("customNext").style.display="none";
+  G.ui="storySetup";
+  document.getElementById("storySetupStatus").className="storyStatus";
+  document.getElementById("storySetupStatus").textContent="";
+  fillStorySetup();
+  document.getElementById("storySetup").style.display="flex";
+  document.getElementById("storyModel").focus();
+}
+function closeStorySetup() {
+  document.getElementById("storySetup").style.display="none";
+  if(storySetupReturn==="customNext"&&CUSTOM_STORY.active) {
+    G.ui="customNext";document.getElementById("customNext").style.display="flex";
+  } else showTitle();
+}
+function setStoryStatus(id,message,error=false) {
+  const el=document.getElementById(id);el.textContent=message;el.className="storyStatus"+(error?" error":"");
+}
+function changeStoryProtocol() {
+  const protocol=document.getElementById("storyProtocol").value;
+  document.getElementById("storyEndpoint").value=CUSTOM_API_DEFAULTS[protocol]||"";
+}
+function copyCustomSceneContract() {
+  const status=document.getElementById("storySetupStatus");
+  if(!navigator.clipboard||!navigator.clipboard.writeText) {
+    setStoryStatus("storySetupStatus","Clipboard access is unavailable here. The generation contract is shown in the game code.",true);return;
+  }
+  navigator.clipboard.writeText(CUSTOM_SCENE_CONTRACT).then(
+    ()=>setStoryStatus("storySetupStatus","Scene-generation contract copied."),
+    ()=>setStoryStatus("storySetupStatus","Could not access the clipboard. Check browser permissions.",true));
+}
+function customRunSnapshot() {
+  return {version:1,seed:CUSTOM_STORY.seed,summary:CUSTOM_STORY.summary,history:CUSTOM_STORY.history,
+    scene:CUSTOM_STORY.scene,boxes:objects.filter(o=>o.movable&&o.cell).map(o=>({word:o.word,c:o.cell.c,r:o.cell.r})),
+    player:G.pc?[G.pc.c,G.pc.r]:[1,2],solved:!!G.flags.customSceneSolved,savedAt:Date.now()};
+}
+function persistCustomRun() {
+  if(CUSTOM_STORY.active) storeSet(CUSTOM_RUN_KEY,JSON.stringify(customRunSnapshot()));
+}
+function saveCustomStory() {
+  if(!CUSTOM_STORY.active) {
+    announceSaved("Story save unavailable");return;
+  }
+  persistCustomRun();
+  updateResumeStoryButton();announceSaved("Custom story saved on this device");
+}
+function customCellIndex(cell) { return cell[1]*GCOLS+cell[0]; }
+function customCellFromIndex(index) { return [index%GCOLS,Math.floor(index/GCOLS)]; }
+function customSceneSolvable(scene) {
+  const wallSet=new Set(scene.board.fixed.map(o=>customCellIndex(o.at)));
+  const boxes=scene.board.movable.map(o=>customCellIndex(o.at));
+  const goals=scene.board.movable.map(item=>customCellIndex(scene.board.targets[scene.board.solution.indexOf(item.word.toLowerCase())]));
+  const start=customCellIndex(scene.board.start),dirs=[[-1,0],[1,0],[0,-1],[0,1]];
+  const encode=(p,b)=>p+"|"+b.join(",");
+  const initial={p:start,b:boxes},queue=[initial],seen=new Set([encode(start,boxes)]);
+  const solved=b=>b.every((pos,i)=>pos===goals[i]);
+  for(let head=0;head<queue.length&&seen.size<24000;head++) {
+    const state=queue[head];if(solved(state.b)) return true;
+    const [pc,pr]=customCellFromIndex(state.p);
+    for(const [dx,dy] of dirs) {
+      const nc=pc+dx,nr=pr+dy;if(nc<0||nc>=GCOLS||nr<0||nr>=GROWS)continue;
+      const next=nr*GCOLS+nc;if(wallSet.has(next))continue;
+      const firstBox=state.b.indexOf(next);let nextBoxes=state.b,nextPlayer=next;
+      if(firstBox>=0) {
+        const chain=[];let cc=nc,rr=nr,idx=firstBox;
+        while(idx>=0) {chain.push(idx);cc+=dx;rr+=dy;if(cc<0||cc>=GCOLS||rr<0||rr>=GROWS)break;idx=state.b.indexOf(rr*GCOLS+cc);}
+        if(cc<0||cc>=GCOLS||rr<0||rr>=GROWS||wallSet.has(rr*GCOLS+cc))continue;
+        nextBoxes=state.b.slice();for(const boxIndex of chain)nextBoxes[boxIndex]+=dy*GCOLS+dx;
+      }
+      const key=encode(nextPlayer,nextBoxes);if(seen.has(key))continue;
+      seen.add(key);queue.push({p:nextPlayer,b:nextBoxes});
+    }
+  }
+  return false;
+}
+function customWord(value,label,limit=8,strict=true) {
+  if(typeof value!=="string") throw new Error(`${label} must be text.`);
+  const word=value.trim();
+  if(!(strict?/^[A-Za-z]+$/.test(word):/^[A-Za-z][A-Za-z'-]{0,12}[.,!?;:]?$/.test(word))||word.length>limit)
+    throw new Error(`${label} must be one English word of at most ${limit} letters.`);
+  return word;
+}
+function customCell(value,label) {
+  if(!Array.isArray(value)||value.length!==2||!value.every(Number.isInteger)) throw new Error(`${label} must be [column,row].`);
+  const [c,r]=value;if(c<0||c>=GCOLS||r<0||r>=GROWS) throw new Error(`${label} is outside the 12×5 grid.`);
+  return [c,r];
+}
+function customStoryText(value,label,max=700) {
+  if(typeof value!=="string"||!value.trim()) throw new Error(`${label} is missing.`);
+  if(value.trim().length>max) throw new Error(`${label} is too long.`);
+  return value.trim();
+}
+function normalizeCustomScene(raw) {
+  if(!raw||typeof raw!=="object"||!raw.board) throw new Error("The response is missing its board object.");
+  const board=raw.board;
+  const start=customCell(board.start,"board.start");
+  if(!Array.isArray(board.movable)||board.movable.length<1||board.movable.length>3) throw new Error("Use 1-3 movable words.");
+  if(!Array.isArray(board.targets)||board.targets.length!==board.movable.length) throw new Error("There must be one target for each movable word.");
+  if(!Array.isArray(board.fixed)||board.fixed.length>30) throw new Error("Use at most 30 fixed sentence-words.");
+  if(!Array.isArray(board.solution)||board.solution.length!==board.movable.length) throw new Error("The solution must list one word per target.");
+  const movable=board.movable.map((item,i)=>({word:customWord(item?.word,`movable[${i}].word`),at:customCell(item?.at,`movable[${i}].at`)}));
+  if(new Set(movable.map(x=>x.word.toLowerCase())).size!==movable.length) throw new Error("Use distinct movable words so every target has one answer.");
+  const fixed=board.fixed.map((item,i)=>({word:customWord(item?.word,`fixed[${i}].word`,14,false),at:customCell(item?.at,`fixed[${i}].at`)}));
+  const targets=board.targets.map((cell,i)=>customCell(cell,`targets[${i}]`));
+  const solution=board.solution.map((word,i)=>customWord(word,`solution[${i}]`).toLowerCase());
+  const available=new Set(movable.map(x=>x.word.toLowerCase()));
+  if(new Set(solution).size!==solution.length||solution.some(word=>!available.has(word))) throw new Error("The solution must arrange each movable word exactly once.");
+  const sourceSentence=customStoryText(raw.sourceSentence,"sourceSentence",140);
+  const sourceWords=new Set(sourceSentence.toLowerCase().match(/[a-z]+/g)||[]);
+  const missingSourceWords=movable.filter(item=>!sourceWords.has(item.word.toLowerCase())).map(item=>item.word);
+  if(missingSourceWords.length) throw new Error(`sourceSentence must contain every movable word: ${missingSourceWords.join(", ")}.`);
+  const goalSentence=customStoryText(raw.goalSentence,"goalSentence",140);
+  const blanks=(goalSentence.match(/___/g)||[]).length;
+  if(blanks!==targets.length) throw new Error("goalSentence needs exactly one ___ for each target.");
+  const occupied=new Set(),targetSet=new Set(targets.map(customCellIndex));
+  const claim=(cell,label)=>{const idx=customCellIndex(cell);if(occupied.has(idx))throw new Error(`${label} overlaps another board item.`);occupied.add(idx);};
+  fixed.forEach(x=>claim(x.at,"Fixed word"));movable.forEach(x=>claim(x.at,"Movable word"));
+  if(occupied.has(customCellIndex(start))) throw new Error("The player start overlaps a word.");
+  targets.forEach((cell,i)=>{const idx=customCellIndex(cell);if(occupied.has(idx))throw new Error(`Target ${i+1} overlaps a word.`);if(targetSet.size!==targets.length)throw new Error("Target cells must be distinct.");});
+  if(targetSet.has(customCellIndex(start))) throw new Error("The player cannot start on a target.");
+  const scene={title:customStoryText(raw.title,"title",38),setting:customStoryText(raw.setting,"setting",80),
+    tone:CUSTOM_THEME[raw.tone]?raw.tone:"paper",narrative:customStoryText(raw.narrative,"narrative",650),
+    sourceSentence,goalSentence,hint:customStoryText(raw.hint,"hint",220),success:customStoryText(raw.success,"success",350),
+    summary:customStoryText(raw.summary,"summary",900),board:{start,movable,fixed,targets,solution}};
+  if(!customSceneSolvable(scene)) throw new Error("The grid layout is blocked or not solvable by pushes. Simplify it and try again.");
+  return scene;
+}
+function customPromptMessage(opening,action) {
+  if(opening) return `STORY SEED FROM THE PLAYER:\n${action}\n\nWrite the opening scene. The seed is an invitation; invent original names, events, and a small word puzzle that grows naturally from it. Keep the story open for later turns.`;
+  const current=CUSTOM_STORY.scene;
+  return `ORIGINAL STORY SEED:\n${CUSTOM_STORY.seed}\n\nSTORY MEMORY:\n${CUSTOM_STORY.summary||"No summary yet."}\n\nRECENT COMPLETED SCENES:\n${JSON.stringify(CUSTOM_STORY.history.slice(-5))}\n\nJUST COMPLETED:\n${JSON.stringify({title:current?.title,narrative:current?.narrative,sourceSentence:current?.sourceSentence,goalSentence:current?.goalSentence,solvedSentence:current?.board?.solution?.join(" ")})}\n\nPLAYER'S NEXT ACTION OR DIRECTION:\n${action}\n\nContinue the same story and create one new, mechanically valid word-grid scene that responds to the player's direction.`;
+}
+function extractJsonObject(text) {
+  const cleaned=String(text||"").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/i,"");
+  const first=cleaned.indexOf("{"),last=cleaned.lastIndexOf("}");
+  if(first<0||last<=first) throw new Error("The model did not return a JSON object.");
+  try { return JSON.parse(cleaned.slice(first,last+1)); }
+  catch(e) { throw new Error("The model's JSON could not be read."); }
+}
+function responseText(data,protocol) {
+  if(protocol==="openai-chat") {
+    const content=data?.choices?.[0]?.message?.content;
+    if(typeof content==="string")return content;
+    if(Array.isArray(content))return content.map(x=>x.text||"").join("\n");
+  }
+  if(protocol==="openai-responses") {
+    if(typeof data?.output_text==="string")return data.output_text;
+    return (data?.output||[]).flatMap(item=>item.content||[]).map(item=>item.text||"").filter(Boolean).join("\n");
+  }
+  if(protocol==="anthropic") return (data?.content||[]).map(item=>item.text||"").filter(Boolean).join("\n");
+  if(protocol==="gemini") return (data?.candidates?.[0]?.content?.parts||[]).map(item=>item.text||"").filter(Boolean).join("\n");
+  throw new Error("Unsupported API response format.");
+}
+async function callStoryProvider(cfg,system,user,{jsonMode=false}={}) {
+  let url=cfg.endpoint,headers={"Content-Type":"application/json"},body;
+  if(cfg.protocol==="openai-chat") {
+    if(cfg.apiKey) headers.Authorization=`Bearer ${cfg.apiKey}`;
+    body={model:cfg.model,messages:[{role:"system",content:system},{role:"user",content:user}],temperature:.75,max_tokens:jsonMode?1800:64};
+  } else if(cfg.protocol==="openai-responses") {
+    if(cfg.apiKey) headers.Authorization=`Bearer ${cfg.apiKey}`;
+    body={model:cfg.model,instructions:system,input:[{role:"user",content:[{type:"input_text",text:user}]}],max_output_tokens:jsonMode?1800:64};
+  } else if(cfg.protocol==="anthropic") {
+    if(cfg.apiKey) headers["x-api-key"]=cfg.apiKey;
+    headers["anthropic-version"]="2023-06-01";
+    headers["anthropic-dangerous-direct-browser-access"]="true";
+    body={model:cfg.model,max_tokens:jsonMode?1800:64,system,messages:[{role:"user",content:user}],temperature:.75};
+  } else if(cfg.protocol==="gemini") {
+    url=url.replaceAll("{model}",encodeURIComponent(cfg.model.replace(/^models\//,"")));
+    if(cfg.apiKey) headers["x-goog-api-key"]=cfg.apiKey;
+    body={systemInstruction:{parts:[{text:system}]},contents:[{role:"user",parts:[{text:user}]}],
+      generationConfig:{temperature:.75,maxOutputTokens:jsonMode?1800:64,...(jsonMode?{responseMimeType:"application/json"}:{})}};
+  } else throw new Error("Choose a supported API protocol.");
+  let parsedUrl;try{parsedUrl=new URL(url);}catch(e){throw new Error("The API endpoint URL is invalid.");}
+  if(!["http:","https:"].includes(parsedUrl.protocol)) throw new Error("Use an HTTP or HTTPS endpoint.");
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),90000);
+  try {
+    const response=await fetch(url,{method:"POST",headers,body:JSON.stringify(body),signal:controller.signal,mode:"cors",credentials:"omit"});
+    let data={};try{data=await response.json();}catch(e){}
+    if(!response.ok) throw new Error(data?.error?.message||data?.message||`API returned HTTP ${response.status}.`);
+    const text=responseText(data,cfg.protocol);
+    if(!text) throw new Error("The API response contained no text. Check the model ID and endpoint.");
+    return text;
+  } catch(e) {
+    if(e.name==="AbortError")throw new Error("The API request timed out after 90 seconds.");
+    if(e instanceof TypeError)throw new Error("Could not reach this API. Check the URL, internet connection, and browser CORS support; a compatible proxy may be needed.");
+    throw e;
+  } finally {clearTimeout(timeout);}
+}
+async function generateCustomSceneFromApi(cfg,userMessage,statusId) {
+  const raw=await callStoryProvider(cfg,CUSTOM_SCENE_CONTRACT,userMessage,{jsonMode:true});
+  try { return normalizeCustomScene(extractJsonObject(raw)); }
+  catch(firstError) {
+    setStoryStatus(statusId,"The first layout needs a format repair; asking the model once more…");
+    const repair=`Repair this scene response so it passes the game rules and JSON schema. Validation issue: ${firstError.message}\nReturn only the corrected JSON object.\n\nINVALID RESPONSE (possibly truncated):\n${raw.slice(0,6500)}`;
+    const repaired=await callStoryProvider(cfg,CUSTOM_SCENE_CONTRACT,repair,{jsonMode:true});
+    return normalizeCustomScene(extractJsonObject(repaired));
+  }
+}
+function openCustomTurnInput() {
+  if(!CUSTOM_STORY.active||!G.flags.customSceneSolved||CUSTOM_STORY.busy)return;
+  CUSTOM_STORY.awaitingInput=true;G.ui="customNext";
+  document.getElementById("customNextStatus").className="storyStatus";
+  document.getElementById("customNextStatus").textContent="";
+  document.getElementById("customActionInput").value="";
+  document.getElementById("customNext").style.display="flex";
+  document.getElementById("customActionInput").focus();
+}
+function customSceneDescriptor(scene) {
+  const sentence=`${scene.sourceSentence}\n${scene.goalSentence}`;
+  return {title:scene.title,intro:`${scene.narrative}\n\n${sentence}`,hint:scene.hint,
+    words:scene.board.movable.map(item=>[item.word,...item.at]),fixed:scene.board.fixed.map(item=>[item.word,...item.at]),
+    pads:scene.board.targets.map(cell=>[...cell]),start:[...scene.board.start],correct:scene.board.solution.join(" "),
+    rules:{[scene.board.solution.join(" ")]:{open:true,text:"The sentence answers."}},
+    flag:"customSceneSolved",success:scene.success};
+}
+function installCustomScene(scene,{resume=false}={}) {
+  CUSTOM_STORY.scene=scene;CUSTOM_STORY.awaitingInput=false;
+  G.customMode=true;G.flags.customSceneSolved=false;G.flags.lastSentence=null;
+  PUSH_SCENES.custom=customSceneDescriptor(scene);PLACE.custom=scene.title;
+  document.getElementById("storySetup").style.display="none";document.getElementById("customNext").style.display="none";
+  document.getElementById("title").style.display="none";document.getElementById("story").style.opacity="1";
+  G.ui="none";enterScene("custom");
+  showDialog(resume?`The story opens again at ${scene.setting}.\n${scene.narrative}`:scene.narrative);
+  persistCustomRun();
+}
+function openCustomStorySetup() {
+  document.getElementById("storySetupStatus").className="storyStatus";
+  document.getElementById("storySetupStatus").textContent="";
+  openStorySetup("title");
+}
+async function testCustomStoryApi() {
+  const statusId="storySetupStatus";
+  try {
+    const cfg=readStoryForm();saveStoryApiConfig(cfg);
+    const b=document.getElementById("btnTestStoryApi");b.disabled=true;
+    setStoryStatus(statusId,"Connecting to the selected model…");
+    const reply=await callStoryProvider(cfg,"You are checking an API connection. Reply briefly.","Reply with: The story page can hear you.");
+    setStoryStatus(statusId,`Connection received: ${reply.trim().slice(0,180)}`);
+  } catch(e) {setStoryStatus(statusId,e.message||"API connection failed.",true);}
+  finally {document.getElementById("btnTestStoryApi").disabled=false;}
+}
+async function beginCustomStory() {
+  const statusId="storySetupStatus";
+  try {
+    const cfg=readStoryForm(),seed=document.getElementById("storySeed").value.trim();
+    if(!seed)throw new Error("Write a starting point for the story.");
+    saveStoryApiConfig(cfg);CUSTOM_STORY.busy=true;
+    document.getElementById("btnBeginStory").disabled=true;document.getElementById("btnTestStoryApi").disabled=true;
+    setStoryStatus(statusId,"The model is writing the opening scene…");
+    const scene=await generateCustomSceneFromApi(cfg,customPromptMessage(true,seed),statusId);
+    window.game.reset();
+    CUSTOM_STORY.active=true;CUSTOM_STORY.seed=seed;CUSTOM_STORY.summary=scene.summary;CUSTOM_STORY.history=[];
+    installCustomScene(scene);
+  } catch(e) {setStoryStatus(statusId,e.message||"Could not create the opening scene.",true);}
+  finally {CUSTOM_STORY.busy=false;document.getElementById("btnBeginStory").disabled=false;document.getElementById("btnTestStoryApi").disabled=false;}
+}
+async function generateCustomNextScene() {
+  const statusId="customNextStatus",action=document.getElementById("customActionInput").value.trim();
+  if(!action){setStoryStatus(statusId,"Write what i tries, asks, or follows.",true);return;}
+  try {
+    const cfg=readStoryForm();saveStoryApiConfig(cfg);CUSTOM_STORY.busy=true;
+    document.getElementById("btnCustomNext").disabled=true;setStoryStatus(statusId,"The next page is taking shape…");
+    const previous=CUSTOM_STORY.scene;
+    const scene=await generateCustomSceneFromApi(cfg,customPromptMessage(false,action),statusId);
+    CUSTOM_STORY.history.push({title:previous.title,story:previous.narrative,source:previous.sourceSentence,
+      solved:previous.board.solution.join(" "),action});
+    if(CUSTOM_STORY.history.length>20)CUSTOM_STORY.history=CUSTOM_STORY.history.slice(-20);
+    CUSTOM_STORY.summary=scene.summary;installCustomScene(scene);
+  } catch(e) {setStoryStatus(statusId,e.message||"Could not generate the next scene.",true);}
+  finally {CUSTOM_STORY.busy=false;document.getElementById("btnCustomNext").disabled=false;}
+}
+function resumeCustomStory() {
+  try {
+    const saved=JSON.parse(storeGet(CUSTOM_RUN_KEY)||"null");if(!saved?.scene)throw new Error("There is no saved custom story.");
+    const scene=normalizeCustomScene(saved.scene);window.game.reset();
+    CUSTOM_STORY.active=true;CUSTOM_STORY.seed=saved.seed||"";CUSTOM_STORY.summary=saved.summary||scene.summary;
+    CUSTOM_STORY.history=Array.isArray(saved.history)?saved.history.slice(-20):[];installCustomScene(scene,{resume:true});
+    if(Array.isArray(saved.boxes)) saved.boxes.forEach((item,i)=>{
+      const b=objects.filter(o=>o.movable)[i];const c=Number(item.c),r=Number(item.r);
+      if(b&&Number.isInteger(c)&&Number.isInteger(r)&&c>=0&&c<GCOLS&&r>=0&&r<GROWS)setBlockCell(b,c,r);
+    });
+    if(Array.isArray(saved.player)){const [c,r]=saved.player;if(Number.isInteger(c)&&Number.isInteger(r)&&c>=0&&c<GCOLS&&r>=0&&r<GROWS&&!blockAtCell(c,r)&&!wallAtCell(c,r))placePlayerCell(c,r);}
+    G.flags.customSceneSolved=!!saved.solved;
+    if(G.flags.customSceneSolved) {
+      document.getElementById("dialog").style.display="none";
+      G.ui="none";
+      openCustomTurnInput();
+    }
+    persistSave(scene.title);render();
+  } catch(e) {setStoryStatus("storySetupStatus",e.message||"Could not resume the saved story.",true);}
+}
+function returnCustomToTitle() {
+  CUSTOM_STORY.active=false;CUSTOM_STORY.awaitingInput=false;G.customMode=false;
+  document.getElementById("customNext").style.display="none";showTitle();
 }
 function confirmSaveSlot(index) {
   pendingSaveSlot=index;
@@ -2009,6 +2510,8 @@ function applySnapshot(s) {
 }
 function showTitle() {
   G.ui = "title";
+  document.getElementById("storySetup").style.display="none";
+  document.getElementById("customNext").style.display="none";
   const slots=readSaveSlots(),s=slots.filter(Boolean).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
   document.getElementById("btnContinue").disabled = !s;
   document.getElementById("saveInfo").textContent = s
@@ -2023,12 +2526,14 @@ function hideTitle() {
   if (G.ui === "title") G.ui = "none";
 }
 function startNewGame() {
+  G.customMode=false;CUSTOM_STORY.active=false;
   hideTitle();
   window.game.reset();
   persistSave("the little room");
   showDialog("…daybreak.\nThe book opens at a little room. Lowercase i wakes where the sun's sentence has been erased. A chest-word has slipped from its line, and the door's tiny o refuses to turn.\n\nThe words seem to notice i. One has drifted beneath the very sentence that calls for it.");
 }
 function continueGame() {
+  G.customMode=false;CUSTOM_STORY.active=false;
   if (!hasSavedWorlds()) { startNewGame(); return; }
   showSaveScreen("load","title");
 }
@@ -2681,10 +3186,28 @@ const PALETTE = {
 };
 const T = { t: 0, last: 0, fade: 0, flash: 0, flashColor: INK, motes: [], trail: [], swordSlash:null, fireBurn:null,
             sceneElapsed:0, hintLevel:0, scrollObjective:false };
+const CUSTOM_API_KEY = "wwp.custom-api.v1";
+const CUSTOM_RUN_KEY = "wwp.custom-story.v1";
+const CUSTOM_API_DEFAULTS = {
+  "openai-chat":"https://api.openai.com/v1/chat/completions",
+  "openai-responses":"https://api.openai.com/v1/responses",
+  anthropic:"https://api.anthropic.com/v1/messages",
+  gemini:"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+};
+let transientStoryApiConfig = null;
+const CUSTOM_THEME = {
+  paper:{bg:"#f1eee2",mark:"STORY"}, dawn:{bg:"#efe6d6",mark:"DAWN"},
+  forest:{bg:"#e5ebdf",mark:"LEAF"}, rain:{bg:"#dfe8eb",mark:"RAIN"},
+  cinder:{bg:"#eee1d2",mark:"EMBER"}, night:{bg:"#e1e1ec",mark:"NIGHT"},
+  rose:{bg:"#f0e2df",mark:"INK"}, shore:{bg:"#e2eceb",mark:"TIDE"},
+};
+const CUSTOM_STORY = {active:false,busy:false,seed:"",summary:"",history:[],scene:null,awaitingInput:false};
+let storySetupReturn = "title";
 function flash(color) { T.flash = 1; T.flashColor = color || INK; }
 function seedMotes() { T.motes = []; }
 function palette() {
   if (G.scene === "dragon" && G.flags.won) return { bg:"#fbf7eb", mark:"SUN" };
+  if(G.scene==="custom"&&CUSTOM_STORY.scene) return CUSTOM_THEME[CUSTOM_STORY.scene.tone]||CUSTOM_THEME.paper;
   return PALETTE[G.scene] || PALETTE.village;
 }
 function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
@@ -3166,9 +3689,11 @@ window.game = {
       new KeyboardEvent("keydown", { key: "Enter" })); },
   showDialog, hideDialog,
   reset() {
-    G.scene = "home"; G.ui = "none";
+    G.scene = "home"; G.ui = "none";G.customMode=false;CUSTOM_STORY.active=false;CUSTOM_STORY.awaitingInput=false;
+    CUSTOM_STORY.scene=null;delete PUSH_SCENES.custom;delete PLACE.custom;
     Object.assign(G.flags, { homeDoorSeen:false, chestSolved:false, hasSwitch:false,
       homeDoorOpen:false, homeChestPlaced:false, homeDoorCase:false,homePushTutorialDone:false,homePullTutorialDone:false,
+      customSceneSolved:false,
       cinderWheatPlaced:false,cinderFireCrafted:false,cinderBurned:false,cinderOpen:false,
       cinderFlintTaken:false,cinderEmberTaken:false,
       cinderFlintF:false,cinderFlintI:false,cinderEmberR:false,cinderEmberE:false,
@@ -3199,7 +3724,7 @@ window.game = {
     G.deaths = 0; G.save = null; G.held = null;activeSaveSlot=null;latestSessionSnapshot=null;
     document.getElementById("storyLog").innerHTML = "";
     document.querySelector("#dialog .panel").className = "panel";
-    ["ending", "dialog", "input", "wordle", "craft", "cross", "saves"].forEach(id =>
+    ["ending", "dialog", "input", "wordle", "craft", "cross", "saves", "storySetup", "customNext"].forEach(id =>
       document.getElementById(id).style.display = "none");
     document.getElementById("saveToast").style.display="none";
     hideTitle();
@@ -3471,16 +3996,37 @@ document.getElementById("btnSwitch").onclick = () => {
 document.getElementById("btnPick").onclick = crossSubmit;
 document.getElementById("btnNew").onclick = startNewGame;
 document.getElementById("btnContinue").onclick = continueGame;
+document.getElementById("btnCreateStory").onclick = openCustomStorySetup;
+document.getElementById("btnStoryBack").onclick = closeStorySetup;
+document.getElementById("btnTestStoryApi").onclick = testCustomStoryApi;
+document.getElementById("btnResumeStory").onclick = resumeCustomStory;
+document.getElementById("btnCustomNext").onclick = generateCustomNextScene;
+document.getElementById("btnCustomMenu").onclick = returnCustomToTitle;
+document.getElementById("btnCustomSettings").onclick = () => openStorySetup("customNext");
+document.getElementById("copyStoryContract").onclick = copyCustomSceneContract;
+document.getElementById("storyProtocol").addEventListener("change",changeStoryProtocol);
+document.getElementById("storySetupForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(storySetupReturn==="customNext"&&CUSTOM_STORY.active) {
+    try { saveStoryApiConfig(readStoryForm());closeStorySetup(); }
+    catch(err) { setStoryStatus("storySetupStatus",err.message||"Check the API settings.",true); }
+  } else beginCustomStory();
+});
 document.getElementById("btnSaveBack").onclick = closeSaveScreen;
 document.getElementById("btnOverwrite").onclick = () => { if(pendingSaveSlot!==null) saveIntoSlot(pendingSaveSlot); };
 document.getElementById("btnCancelOverwrite").onclick = () => {
   pendingSaveSlot=null;document.getElementById("saveConfirm").style.display="none";
 };
 
-window.game.reset();
-showTitle();
-
-tick();
+async function bootGame() {
+  if(document.fonts&&document.fonts.load) {
+    try { await document.fonts.load(`bold 56px ${FONT}`); } catch(e) {}
+  }
+  window.game.reset();
+  showTitle();
+  tick();
+}
+bootGame();
 </script>
 </body>
 </html>

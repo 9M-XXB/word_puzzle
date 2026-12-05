@@ -25,7 +25,17 @@ Ctrl+S opens four save slots for a new run. Loading a slot links the current wor
 
 ## Scene art and audio
 
-Each scene has a distinct pastel background and a small Canvas illustration. Ambient leaves, chimney wisps, embers, window light, dragon breathing, shore reflections, cave ripples, library motes, and the moving ink on the last page add motion while puzzle cells stay fixed. The gentle BGM and sound effects use Web Audio after a user gesture; no audio assets or network requests are used. The Music button mutes the background score while movement and action sounds remain available.
+Each scene has a distinct pastel background and a small Canvas illustration. Ambient leaves, chimney wisps, embers, window light, dragon breathing, shore reflections, cave ripples, library motes, and the moving ink on the last page add motion while puzzle cells stay fixed. The gentle BGM and sound effects use Web Audio after a user gesture, with no audio downloads or network requests. The Music button mutes the background score while movement and action sounds remain available.
+
+## Font and grid alignment
+
+Atkinson Hyperlegible is bundled locally in `assets/` under the SIL Open Font License. It gives easily distinguished letter shapes for story text and word tiles, including commonly confused forms such as lowercase `i`, uppercase `I`, and numeral `1`. The canvas waits for the font to load before measuring or placing the first scene's words, so visible word widths and their interaction areas use the same font metrics.
+
+## Create your own story
+
+The title screen's **Create your own story** mode accepts an API endpoint, model ID, an optional key, and a short story seed. It includes adapters for OpenAI-compatible Chat Completions, OpenAI Responses, Anthropic Messages, and Google Gemini. Other providers can use the OpenAI-compatible adapter when their endpoint exposes that request format. The endpoint must allow browser CORS requests, or the player can enter a compatible proxy URL.
+
+The prompt in `index.html` gives the model the movement rules, controls, 12×5 board dimensions, JSON schema, validation limits, and the current story seed and recent history. Each response supplies one scene. The game rejects overlapping or out-of-bounds layouts and searches legal player moves and pushes to ensure every movable word can reach its assigned blank before play begins. Custom story saves use a separate browser checkpoint, leaving the four campaign save slots available for the original game.
 
 ## Built-in playthrough
 
