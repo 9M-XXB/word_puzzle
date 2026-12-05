@@ -1063,12 +1063,7 @@ function endGame(kind) {
   el.innerHTML = ENDINGS[kind] || ENDINGS.erase;
   el.style.display = "flex";
 }
-function win() {
-  G.flags.won = true; setScene("dragon");
-  const el = document.getElementById("ending");
-  el.innerHTML = "i became I.\nDRAGON shrank into a little dragon and hiccupped on its way out.\n\nSUN is back in the sky, and the world has colour again.\n\n<b>— THE END —</b>\n\n(refresh the page to start over)";
-  el.style.display = "flex";
-}
+
 
 /* ---------- the vertical wall's hole (the o cell) ---------- */
 const CELL = 64;
@@ -1931,7 +1926,7 @@ window.game = {
     document.getElementById("answer").value = v;
     document.getElementById("answer").dispatchEvent(
       new KeyboardEvent("keydown", { key: "Enter" })); },
-  showDialog, hideDialog, win,
+  showDialog, hideDialog,
   reset() {
     G.scene = "home"; G.ui = "none";
     Object.assign(G.flags, { homeDoorSeen:false, chestSolved:false, hasSwitch:false,
