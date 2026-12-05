@@ -18,7 +18,8 @@ The launcher opens the game in your browser. You can also open `game/index.html`
 | Key | Action |
 |---|---|
 | Arrows / WASD | Move one cell and push words |
-| F | Interact; choose a letter to cut from a nearby word |
+| Hold X + Arrows / WASD | Pull a word behind you while moving away from it |
+| F | Before crafting the wooden sword, collect the whole nearby word. Afterward, cut the nearest end letter; scene-critical sources yield only their required letters. |
 | E | Open Materials and the crafting bench |
 | Shift | Change the case of a nearby story word |
 | R | Reset the current board |
@@ -29,9 +30,9 @@ The first Ctrl+S opens the save selector. After loading a slot, Ctrl+S quick-sav
 
 ## Chapter 0 tutorial
 
-The opening chapter teaches the core controls and existing mechanics through five box-pushing scenes: the room's word lock and case switch, the clearing's sword crafting and fusion, the smithy's crossword, the sentence gate, and the Cinder Room. In the Cinder Room, gather chosen letters to craft FIRE, then use the wooden sword to burn W from `wheat` and reveal `heat` in the destination sentence.
+The opening chapter teaches the core controls and existing mechanics through five box-pushing scenes: the room's word lock and case switch, the clearing's whole-word gathering and sword crafting, the smithy's crossword, the sentence gate, and the Cinder Room. After crafting the wooden sword, stand near either end of a harvestable word and F cuts the nearest end letter. In the Cinder Room, flint yields only the required F and I, ember yields only R and E, and the crafted FIRE burns W from `wheat` to reveal `heat` in the destination sentence.
 
-Later chapters use the same pushing rules alongside branching choices, riddles, more word locks, crosswords, and three possible endings. The game has 15 scenes in total.
+Chapters 1–10 each center on a box-pushing puzzle and combine it with branching choices, riddles, word locks, crosswords, letter cutting, case changes, or word splitting. Scene complexity rises toward three endings shaped by earlier choices. Each post-tutorial chapter shows a timer and adds a right-panel hint at 30 and 60 seconds of active play. The game has 15 scenes across 11 chapters, including Chapter 0.
 
 ## Audio and checks
 
