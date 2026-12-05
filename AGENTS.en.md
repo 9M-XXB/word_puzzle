@@ -83,5 +83,6 @@ These are the pitfalls that cost the most time while building the game; keep the
 | Date | Change |
 |---|---|
 | 2026-12-03 | Idea record + first research round; playable four-act prototype (34 assertions grew from 7). |
+| 2026-12-04 | The translated author statement now says "the earlier concept" instead of naming any outside project. |
 | 2026-12-04 | Repository history rewritten to a single sanitised initial commit (the earlier settings copy is no longer reachable from `main`). |
 | 2026-12-04 | Chapter 0 tutorial in four parts (word lock, harvest & craft, crossword lock, sentence gate); case key moved to Shift; F interact / E inventory; centred prompts plus side story panel; bed/camp saves, lethal wolf, rewind; title screen with Continue; per-scene art direction and letter-shaped props; quest markers; published as a standalone repository. |
