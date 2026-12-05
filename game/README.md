@@ -1,0 +1,165 @@
+# *The Letter i* · Story-Validation Build of Word World Puzzle
+
+> Positioning: the **lightweight web story-validation prototype** of the [Word World Puzzle](../README.md) idea — a complete, fixed-story mini game used to validate that "an English-word 2D world + case-switch interaction" works as gameplay.
+> Implemented by: ZCode (coding agent, model GLM-5.3-Flash), 2026-12-03 · single-file HTML + Canvas, zero dependencies, zero asset files (`serve.py` is only a convenience launcher).
+
+## How to run
+
+```bash
+cd word-world-puzzle/game
+python3 serve.py                 # launcher: free port, prints the address, opens the browser
+```
+
+```
+  Word World Puzzle · The Letter i
+
+  Open:  http://localhost:60216/index.html
+  Folder: /Users/…/word-world-puzzle/game
+  Stop:  Ctrl-C
+```
+
+`serve.py` accepts `--port 8777` (fixed port), `--no-browser` (print only) and `--host`; it always serves its own folder, so `python3 word-world-puzzle/game/serve.py` works from anywhere.
+
+Without the launcher:
+
+```bash
+python3 -u -m http.server 0
+```
+
+The `python3` helper in `~/.zshrc` (added 2026-12-04, backup `~/.zshrc.bak-2026-12-04`) makes this print
+`Open: http://localhost:<port>/index.html` too; without it the port is on the `Serving HTTP on :: port …` line.
+
+- Double-clicking `index.html` works too and needs no port at all: one file, no build step, no dependencies, no asset files, no network calls.
+- Any modern desktop browser (Chrome / Edge / Safari / Firefox). The stage is a fixed 960×540 canvas; there is no mobile layout.
+- The game opens on a **title screen** (New game / Continue); Continue is enabled when a saved run exists in this browser.
+- To check a build yourself, open the browser console and run `await game.testPlaythrough()`: it replays the whole game with real key events and prints 25 PASS/FAIL lines.
+
+| Key | Function |
+|---|---|
+| ← → ↑ ↓ / WASD | Move |
+| **F** | Interact (talk, open the chest, harvest wood, pick the smithy lock, open the bench) |
+| **E** | Open / close the **inventory and crafting bench** (available anywhere, not only at the bench) |
+| **Shift** | **Case switch** — the core verb of this game (unlocked after getting the key in Chapter 0) |
+| Enter | Confirm / close dialog / submit an answer / pick the lock |
+| Backspace / Esc | Delete a letter in the word lock and the crossword / leave the word lock, the inventory, and the crossword |
+| ← → ↑ ↓ (in the crossword) | Move cell by cell and switch direction |
+| Mouse | In the inventory, click letters and items and use "Craft / Clear / Combine" — every letter placed opens the next empty slot automatically (the arrangement is not capped at five); in the crossword, click a cell or a clue to switch words |
+
+**Layout**: the 960×540 canvas is the world only — no text is drawn on it any more. Prompts pop up as a **centered dialog over the stage** and disappear on **Enter** (or Esc). Story text, the running objective, the save log and the key legend all live in the **panel to the right of the stage**, outside the main view. Only the story log inside that panel scrolls (`overflow-y:auto` with `min-height:0`); `html,body{overflow:hidden}` keeps the page itself from ever scrolling, and the panel is pinned to the 542px stage height.
+
+## Title screen and saving
+
+- **Title screen**: `THE LETTER i` with two buttons — **New game** and **Continue**. Continue is disabled until a run has been saved; under it the game shows where and when the run was saved. `Enter` picks Continue when a save exists.
+- **Saving**: resting at `bed`/`camp` writes the run to `localStorage` (`wwp.save.v1`: scene, position, flags, letters, items, deaths), and every scene transition auto-saves as well — so a refresh resumes where you last crossed a border.
+- **Continue** restores that snapshot exactly (flags applied before the scene rebuilds) and also arms the death rewind at the same point. **New game** starts over and immediately saves at the bed, replacing the old record.
+- On `file://` some browsers restrict `localStorage`; if storage is unavailable the game still works but Continue stays disabled.
+
+## The sentence gate (sokoban branching)
+
+- **Words are boxes**: in the gate room `key`, `opens` and `door` are movable — walking into one pushes it (sokoban rules: a word that cannot move stops the player), and pressing **F** near one picks it up; **F** again sets it down at the hero's feet.
+- **Pads carry order**: three pads in front of the gate take one word each; a word dropped within reach snaps onto the nearest free pad. The pad index is the word order.
+- **Branches**: when all three pads are filled the sentence is read. Each of the six permutations has its own paragraph, shown as a centered dialog and written to the story log; only `key opens door` opens the gate (and ends Chapter 0). Every other order is a real branch of narration, not a failure state.
+
+## Save points and death
+
+- **Save points are words you can rest at**: `bed` in the hut, `camp` in the clearing, `camp` in the dark forest. Press **F** next to one and the run is recorded there (scene, position, flags, letters, items).
+- **Mistakes are fatal where the world is sharp**: walking into the `wolf` kills you. The stage shows a red-bordered death dialog — "You died. … The world spells you back the way you were — at <last save point>" — and Enter puts you back exactly at that save point.
+- The game auto-saves at the bed on start, so dying before the first camp still returns you to the hut. Deaths are counted (`game.deaths`).
+- Nothing else is lethal yet: the dragon, the locked doors and the wall hole block or switch instead of killing.
+
+## Story (Chapter 0 tutorial + four classic RPG acts, fixed ending)
+
+> **DRAGON stole the sun**, and the world fell into darkness. The village elder tells the lowercase letter **i**: in this world, **case is power**.
+> So i sets out — and by the end of the journey it will become **I**.
+
+| Act | Scene | Puzzle | Validated mechanic |
+|---|---|---|---|
+| 0 · Part 1 | The hut | Wake up on the bed and walk around the hut with the arrow keys / WASD; the door is drawn as a vertical column of `d-o-o-r` and the keyhole is one of its own letters — the lowercase `o`, too small to turn a key in. Press **F** on the chest to open the **word lock** (a Wordle-style guessing screen): guess the object's name — `chest` (green/yellow/gray feedback, 6 tries, retry on failure). The **key** inside unlocks **Shift** case switching; press **Shift** by the door to turn that letter into `O` — the keyhole grows, and the door opens | **Movement + interaction + word lock + case-switch unlock** |
+| 0 · Part 2 | The clearing outside | Press **F** to **break the two `wood` objects into letters** — w, o, o, d; walk over the scattered `s` and `r` on the ground to pick them up automatically; press **E** anywhere to open the **inventory and crafting bench** (the `bench` also answers to **F**), arrange letters into `sword` → you get a letter-sword that is **outline only, transparent inside**; then arrange letters into `wood` to get a material; select both items and press "Combine" → the outline fills with the wood's color, and the **wooden sword** is done. You cannot enter the village empty-handed: take the wooden sword and head east | **Harvest / word-splitting / arrangement crafting / letter-shaped item sprite / material fill** |
+| 0 · Part 3 | The ruined smithy | Cross the clearing to the `smithy`: the `forge`, the `anvil`, and the `iron` are all still where they were, and the eastern `door` is locked from the inside. Walk up and press **F** to pick the lock — beside the keyhole sits a **crossword**: 1 Across and 2 Down share one letter, and the answers are the two objects in plain sight inside (`anvil` / `iron`). A wrong entry flags the incorrect word red (a shared cell is not flagged when a correct word covers it); after three failures the "lock-pick manual" fills it in — the tutorial never hard-stops anyone. The lock opens → the road leads on to the **sentence gate** | **Crossword-as-lockpicking** (the pins turn only when both words align) |
+| 0 · Part 4 | The sentence gate | A corridor where the exit is sealed by a sentence. Three words — `key`, `opens`, `door` — lie on the floor and three pads wait in front of the gate. **Push** a word by walking into it, or press **F** to carry one and **F** again to set it down on a pad. Different orders trigger different one-paragraph story branches (six permutations, each with its own text); only **`key opens door`** opens the gate → **Chapter 0 · End** | **Sokoban words → sentence branching** (order changes the story, the fixed ending stays fixed) |
+| Act 1 | The village | The vertical word-wall `stronghold` has a hole made of a lowercase `o`; lowercase o is too narrow to squeeze through — press **Shift** to switch it to `O`, the hole grows, and you pass through the wall | **Case switch = object size change** (the author's o→O example) |
+| Act 2 | The dark forest | The cage only recognizes the word `lion`. Switch its first letter l to uppercase **I** (`Iion`) — in most fonts I and l look almost identical, so nothing appears to change, yet the cage no longer recognizes it; the lion comes out of the cage and roars the `wolf` blocking the road away. A `camp` nearby is the save point — and the wolf is lethal, so walking into it before the cage opens kills you and rewinds you to that camp | **I/l visual-identity swap** (the author's I/l example) + typography-driven puzzle |
+| Act 3 | The dragon's tower | The treasure chest poses a riddle (word-filling/riddle): "It glitters without fire, lies deep without earth; the dragon sleeps atop it." Answer `gold` to get the key and open the `door` into the tower | **Classic word-game level** (a riddle; the Wordle-style variant is already used in Chapter 0) |
+| Act 4 | The tower top | **DRAGON** presents itself in all caps, unmovable. Press **Shift** to switch it to lowercase `dragon` — its menace shrinks along with its font size; at the same moment, i is promoted to **I**, and the sun returns. **THE END** | **Case = identity/power** (narrative and mechanic fused) |
+
+## Visual design
+
+- **Per-scene art direction**: each location has its own sky gradient, floor plane with perspective grid, accent colour, drifting motes and a giant faint watermark of the scene's key word (`i`, `wood`, `iron`, `lion`, `gold`, `DRAGON`); winning the game shifts the final scene to a dawn palette.
+- **Words are lit, not pasted**: every word carries a coloured glow that pulses on interactables, floats with a slow idle bob, and the wolf gets a red danger aura while the dragon gets a pulsing ring.
+- **The word takes the object's shape — no frames around words**: `door` is a single vertical column of `d-o-o-r`, and **its second `o` is the keyhole** (only the uppercase `O` opens wide; a dashed halo marks it); `bed` is `b` + a horizontally stretched `e` (the mattress) + `d`, whose ascenders read as the two boards; `window` is stacked into two rows of letters (the panes); `camp` and `cage` stand as vertical letter columns; `chest`, `bench`, `anvil` and `forge` stay plain words — only their glow and the forge's rising embers add life.
+- **The only frames in the world are map boundaries**: every scene is enclosed by one perimeter — walls with studs and a second course indoors (hut, smithy, tower), fence posts or tree trunks on the outside (clearing, village, forest, tower top). Nothing inside the map is boxed in.
+- **The door is set into the wall**: in the hut, the smithy and the tower the right wall physically opens where the door stands — the wall posts stop at the lintel and resume at the threshold, a jamb faces the room, and the `d-o-o-r` column fills the gap. The boundary also collides, so the doorway is the only way in or out; opening the door is what lets the hero leave.
+- **Quest markers**: story characters and quest points (`elder`, the caged `lion`, the `DRAGON`, the tutorial `chest`, the smithy `door`) carry a bobbing gold **!** inside a pulsing ring; each marker disappears as soon as its own quest flag is set. Key caps shift up so the two never overlap.
+- **Affordances appear only when relevant**: standing near something draws a small key cap above it (`F` to interact, `Shift` on the keyhole and the wall hole), and the dashed hole/keyhole markers animate their dash offset.
+- **Feedback**: solving a puzzle, switching case, crafting or combining fires a radial flash tinted by the event (gold for case switches, green for unlocks, red for death); scene changes fade through a dark veil.
+- **The hero leaves a trail**: the italic `i` bobs, glows and drags a short motion trail, plus a pool of light at its feet; as `I` the halo turns gold.
+- **UI chrome**: glass panels with backdrop blur, gradient titles, rounded tiles that flip on reveal, pill buttons that lift on hover, key caps in the legend and a styled scrollbar in the story column.
+- Everything is still one file: CSS + Canvas 2D only, no images, no fonts, no libraries.
+
+## Design notes
+
+- **Chapter 0 is the tutorial level, in three parts**: part 1 (the hut) teaches movement, interaction, the word lock, and the Shift unlock; part 2 (the clearing) teaches harvesting, word-splitting, arrangement crafting, and material combination; part 3 (the ruined smithy) teaches **crossword lockpicking**, and opening that lock marks Chapter 0 complete — the `key` is not a door item but the switch for "the power of case", and its first use is on the keyhole `o` in the door.
+- **Items are words**: `wood` breaks down into w, o, o, d into the inventory, and letters only become an item once re-arranged into a word on the crafting bench; this layer is the first step of "words make up the world" moving from **presentation** to **gameplay**.
+- **The arrangement row grows**: it always shows one empty slot after the last letter, so any length can be spelled; only the recipes decide what works, and a failed attempt returns every letter to the bag.
+- **The lock's answers are the objects in the room**: the chest's word lock is answered by `chest`, and the smithy crossword's two answers are the `anvil` and `iron` you can see inside — players can always "look up at the world" to solve the puzzle, which is the unifying principle of this game's word puzzles.
+- **Lockpicking = aligning across and down**: the two crossword words share one letter, and the pins turn only when both the across and the down words are right; wrong words are flagged red, and shared cells are judged by "does this cell belong to some correct word"; after three failures the "lock-pick manual" fills the answers — **the tutorial blocks nobody**.
+- **Item sprites are sword-shaped words**: `s` rotated as the hilt, `w` laid sideways as the guard, `o r d` running diagonally as the blade with decreasing font sizes, and the **ascender of the lowercase `d` as the blade tip**. The crafted sword is **outline only, unfilled** (transparent outline); combined with wood, the outline fills with the material color — the material is literally "what fills the outline".
+- **Every object in the world is a word**: `bed`, `chest`, `door`, `bench`, `elder`, `cage`, `lion`, `wolf`, `stronghold`; the word-wall uses the **vertical orientation** (the word rotated 90°), exercising the "orientation adjustment" technique directly.
+- **Case has two meanings**: it is both size (o→O enlarges the hole) and identity (l→I is a disguise, DRAGON→dragon is a demotion) — the whole game varies its puzzles around this single verb.
+- **Fixed story, fixed ending**: the opposite design paradigm from open-ended LLM narration, validating that "deterministic narrative + word world" works just as well.
+
+## Test record (2026-12-03 initial version; 2026-12-04 re-test after Chapter 0 parts 1–3 and the F / E key split)
+
+The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 34 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
+
+| # | Assertion | Result |
+|---|---|---|
+| 01 | Chapter 0 starts in the hut | PASS |
+| 02 | Arrow keys / WASD movement works | PASS |
+| 03 | Bed saves the run | PASS |
+| 04 | The title screen offers Continue from that save | PASS |
+| 05 | Continue restores the saved run | PASS |
+| 06 | New game restarts at the hut | PASS |
+| 07 | The chest opens the word lock | PASS |
+| 08 | Guessing 'chest' opens the lock | PASS |
+| 09 | Picking up the key unlocks Shift | PASS |
+| 10 | Shift turns the o inside door into O and the door opens | PASS |
+| 11 | Leaving the hut → the clearing | PASS |
+| 12 | Taking wood apart yields w/o/o/d twice | PASS |
+| 13 | The loose letters s and r are picked up | PASS |
+| 14 | E opens the inventory and crafting bench | PASS |
+| 15 | Crafting sword (outline only, transparent inside) | PASS |
+| 16 | Crafting the material wood | PASS |
+| 17 | Sword + wood combine into a wooden sword (material fills the outline) | PASS |
+| 18 | Leaving the clearing with the wooden sword → the smithy | PASS |
+| 19 | The locked door opens the crossword | PASS |
+| 20 | A wrong answer is tinted red and stays locked | PASS |
+| 21 | Anvil / iron solved → the lock opens | PASS |
+| 22 | Leaving the smithy → the sentence gate | PASS |
+| 23 | A wrong sentence is a branch, not an exit | PASS |
+| 24 | 'key opens door' opens the gate | PASS |
+| 25 | Leaving the gate → the village (Chapter 0 complete) | PASS |
+| 26 | The lowercase o blocks the hero | PASS |
+| 27 | The uppercase O lets the hero through → the forest | PASS |
+| 28 | Resting at the camp saves the run | PASS |
+| 29 | Touching the wolf is fatal and rewinds to the camp | PASS |
+| 30 | The l→I swap opens the cage and frees the lion | PASS |
+| 31 | After the wolf flees → the tower | PASS |
+| 32 | The riddle gold → key | PASS |
+| 33 | The door opens → the dragon | PASS |
+| 34 | DRAGON shrinks → the ending | PASS |
+
+Real defects found and fixed during testing: the vertical word-wall's collision box wrongly used the whole word's width; `setScene` rebuilt objects and wiped case-switch results; `solids()` unconditionally treated doors as solid, so opening a door did nothing; the door latch was out of sync after a switch; rAF stops in background tabs, which broke movement in tests (the test now drives the synchronous `step()`); plus fixes on 2026-12-04: Enter could not close the dialog (the key event returned early at the UI gate).
+
+On the browser side, a separate visual acceptance check was done: the word-lock board (green/yellow/gray feedback for the CRANE trial guess), the inventory's letter counts and its growing arrangement row (9 letters placed → 10 slots, the last one open), the transparent-outline sword, the wooden sword (filled with wood), the crossword board (one word wrong flagged red + shared cells not falsely flagged), and the final **THE END** overlay — all English, all rendering as expected.
+
+## Known limitations
+
+1. Single-file prototype: Chapter 0 (parts 1–3) plus one chapter per act — 6 puzzle skeletons in total; it is not a full commercial game.
+2. The word lock is a simplified Wordle (5 letters / 6 tries) used for the Chapter 0 tutorial; integrating it into the main story as a formal level type is still at the design stage of research notes §2.3.
+3. The crossword is currently a fixed 5×5, two-word (`anvil` / `iron`) one-shot lock; a puzzle bank (multiple layouts, multi-word crossings, wrong-word penalties) is not implemented yet.
+4. The save is a single slot in this browser's `localStorage`; there is no slot management, cloud sync, or mid-scene autosave (saves happen at rest points and scene borders).
+5. Crafting has only two recipes so far, `sword` and `wood`, with items and materials each limited to one; the inventory is not saved across refreshes (there is no save system).
+5. The window is fixed at 960×540, with no mobile adaptation.
+6. When the tab is in the background, the browser pauses rAF (standard behavior); it resumes once the tab is in the foreground again.

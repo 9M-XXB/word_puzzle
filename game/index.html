@@ -1,0 +1,2011 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Word World Puzzle · The Letter i</title>
+<style>
+  :root{
+    --ink:#e8e8ee; --dim:#9a9aa8; --faint:#6a6a78; --line:#2b2b3a;
+    --gold:#ffd76a; --panel:#12121bee; --edge:#3a3a48;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;
+    font-family:Helvetica,Arial,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1100px 700px at 22% 8%, #1d2036 0%, transparent 60%),
+      radial-gradient(900px 700px at 88% 92%, #2a1c2c 0%, transparent 62%),
+      linear-gradient(160deg,#0c0c12 0%,#101018 45%,#0a0a10 100%)}
+  #app{display:flex;gap:16px;align-items:stretch;max-height:100%;padding:16px}
+  #wrap{position:relative;border-radius:16px;
+        box-shadow:0 30px 70px -30px #000, 0 0 0 1px #34344a, inset 0 0 0 1px #ffffff08;
+        overflow:hidden}
+  canvas{display:block;background:#14141c}
+
+  /* ---------- side panel ---------- */
+  #story{transition:opacity .3s;width:296px;height:540px;max-height:100%;padding:14px 16px;
+         border:1px solid var(--line);border-radius:16px;background:var(--panel);
+         backdrop-filter:blur(8px);box-shadow:0 30px 60px -34px #000, inset 0 1px 0 #ffffff0a;
+         font:13px/1.6 Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  #story h1{margin:0;font-size:14px;letter-spacing:3px;font-weight:bold;
+            background:linear-gradient(90deg,#ffe9a8,#ffd76a 45%,#c9a2ff);
+            -webkit-background-clip:text;background-clip:text;color:transparent}
+  #story .place{align-self:flex-start;color:#c8c8d8;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
+                border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:#ffffff06}
+  #objective{position:relative;border:1px solid var(--line);border-left:3px solid var(--gold);
+             border-radius:10px;background:linear-gradient(180deg,#1a1a26,#15151e);
+             padding:9px 12px;color:#e6e6ee;min-height:56px;white-space:pre-line;
+             box-shadow:inset 0 1px 0 #ffffff08}
+  #storyLog{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+            white-space:pre-line;color:#a8a8b4;font-size:12px;line-height:1.6;padding-right:4px}
+  #storyLog div{animation:fadeUp .35s ease both;border-bottom:1px dashed #ffffff08;padding:4px 0}
+  #storyLog .sep{color:#3a3a48}
+  #storyLog .death{color:#f08a90}
+  #storyLog .save{color:#8ad08a}
+  #storyLog::-webkit-scrollbar{width:8px}
+  #storyLog::-webkit-scrollbar-thumb{background:#3a3a52;border-radius:99px}
+  #storyLog::-webkit-scrollbar-track{background:transparent}
+  #hint{border-top:1px solid var(--line);padding-top:10px;color:var(--dim);font:11px/1.7 Helvetica,Arial,sans-serif}
+  kbd{display:inline-block;min-width:16px;padding:1px 6px;margin:0 2px;border-radius:6px;
+      border:1px solid #45455c;border-bottom-width:2px;background:#1d1d28;color:#dcdce6;
+      font:10px Helvetica,Arial,sans-serif;box-shadow:inset 0 1px 0 #ffffff12}
+  #hud{position:absolute;left:0;right:0;top:0;padding:12px 16px;color:#cfcfd6;
+       font:14px/1.5 Helvetica,Arial,sans-serif;pointer-events:none;white-space:pre-line;text-shadow:0 2px 12px #000}
+
+  /* ---------- overlays: shared glass panel ---------- */
+  #dialog,#input,#wordle,#craft,#cross{position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 40%,#0007,#000c);
+       display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+  #dialog .panel,#input .panel,#wordle .panel,#craft .panel,#cross .panel{
+       background:linear-gradient(180deg,#191926f8,#101018f8);border:1px solid var(--edge);border-radius:16px;
+       padding:18px 22px;color:var(--ink);box-shadow:0 40px 80px -30px #000, inset 0 1px 0 #ffffff10;
+       animation:pop .22s cubic-bezier(.2,.9,.3,1.4) both;text-align:center}
+  #dialog .panel{max-width:74%;text-align:left;font:15px/1.75 Helvetica,Arial,sans-serif;white-space:pre-line;
+       border-left:3px solid #6f6f92}
+  #dialog .panel.death{border-color:#8a3a44;border-left-color:#ff5f6b;
+       background:linear-gradient(180deg,#26131af8,#150d10f8);animation:shake .4s ease both}
+  #dialog .foot,#input .foot{margin-top:12px;color:var(--faint);font-size:11px;letter-spacing:1px;text-align:left}
+  #input .panel{font:15px/1.75 Helvetica,Arial,sans-serif}
+  #input input{width:230px;font:18px Helvetica,Arial,sans-serif;color:#fff;background:#1b1b26;
+               border:1px solid #4a4a62;border-radius:10px;padding:7px 12px;outline:none;margin-top:10px;
+               box-shadow:inset 0 0 0 3px #ffffff05;transition:border-color .15s, box-shadow .15s}
+  #input input:focus{border-color:var(--gold);box-shadow:inset 0 0 0 3px #ffd76a22}
+  #ending{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+          text-align:center;white-space:pre-line;font:20px/2 Helvetica,Arial,sans-serif;color:#f4f4f8;
+          background:radial-gradient(80% 80% at 50% 40%,#2a2440ee,#08080ce8);animation:fadeUp .8s ease both}
+
+  .wtitle{font-size:18px;letter-spacing:3px;font-weight:bold;
+          background:linear-gradient(90deg,#ffe9a8,#ffd76a 40%,#8ad0ff);
+          -webkit-background-clip:text;background-clip:text;color:transparent}
+  .wsub{color:var(--dim);margin-top:4px;font-size:13px}
+  .wfoot{color:var(--faint);font-size:11px;margin-top:8px;letter-spacing:.5px}
+
+  /* ---------- word lock ---------- */
+  #board{display:grid;grid-template-columns:repeat(5,48px);gap:7px;justify-content:center;margin:16px 0 12px}
+  .tile{width:48px;height:48px;border:2px solid #3a3a52;border-radius:10px;display:flex;align-items:center;justify-content:center;
+        font:bold 24px Helvetica,Arial,sans-serif;background:#16161f;color:#e8e8ee;
+        box-shadow:inset 0 1px 0 #ffffff0a;transition:transform .12s}
+  .tile.g{background:linear-gradient(180deg,#4f9b63,#2f6b40);border-color:#4f9b63;color:#eafff0;
+          box-shadow:0 6px 18px -8px #3f7d4f88,inset 0 1px 0 #ffffff26;animation:flip .4s ease both}
+  .tile.y{background:linear-gradient(180deg,#c1a04c,#8a6f2f);border-color:#c1a04c;color:#fff8e6;
+          box-shadow:0 6px 18px -8px #9a834088,inset 0 1px 0 #ffffff26;animation:flip .4s ease both}
+  .tile.n{background:#22222e;border-color:#2b2b3a;color:#7c7c8c;animation:flip .4s ease both}
+  #wordleMsg{color:#cfcfd6;white-space:pre-line;min-height:44px;font-size:13px}
+
+  /* ---------- inventory ---------- */
+  #bag,#slots{display:flex;gap:7px;justify-content:center;margin:8px 0;flex-wrap:wrap}
+  .chip{width:40px;height:40px;border:1px solid #45455e;border-radius:10px;
+        background:linear-gradient(180deg,#22222f,#171721);color:#eaeaf2;
+        font:bold 19px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;
+        box-shadow:inset 0 1px 0 #ffffff10,0 4px 12px -8px #000;transition:transform .12s,border-color .12s,box-shadow .12s}
+  .chip:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 18px -8px #ffd76a55}
+  .chip.slot{border-style:dashed;background:#141420;color:#c8c8dc}
+  .chip .cnt{font-size:10px;color:var(--dim);margin-left:2px}
+  #items{display:flex;gap:12px;justify-content:center;margin:8px 0}
+  .item{border:1px solid #3a3a52;border-radius:12px;padding:4px 6px;cursor:pointer;background:#14141c;
+        box-shadow:inset 0 1px 0 #ffffff08;transition:transform .14s,border-color .14s,box-shadow .14s}
+  .item:hover{transform:translateY(-2px)}
+  .item.sel{border-color:var(--gold);box-shadow:0 0 0 1px #ffd76a55,0 10px 24px -12px #ffd76a66}
+  .item canvas{display:block}
+  .item .cap{font-size:11px;color:var(--dim)}
+  button{background:linear-gradient(180deg,#2e2e40,#20202e);color:#eaeaf2;border:1px solid #4a4a62;
+         border-radius:999px;padding:6px 18px;font:13px Helvetica,Arial,sans-serif;cursor:pointer;margin:3px 4px;
+         box-shadow:inset 0 1px 0 #ffffff14,0 8px 18px -12px #000;
+         transition:transform .12s,box-shadow .12s,border-color .12s}
+  button:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 10px 22px -12px #ffd76a66}
+  #craftMsg,#xMsg{color:#cfcfd6;min-height:36px;margin-top:6px;white-space:pre-line;font-size:13px}
+
+  /* ---------- crossword ---------- */
+  #xgrid{display:grid;grid-template-columns:repeat(5,46px);gap:5px;justify-content:center;margin:14px 0}
+  .xc{width:46px;height:46px;border:1px solid #45455e;border-radius:9px;background:linear-gradient(180deg,#20202c,#171722);
+      color:#fff;font:bold 20px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;
+      position:relative;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff10;transition:transform .1s,box-shadow .1s}
+  .xc:hover{transform:translateY(-1px)}
+  .xc.blk{background:transparent;border-color:transparent;box-shadow:none;cursor:default}
+  .xc.act{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px -6px #ffd76a88}
+  .xc.bad{background:linear-gradient(180deg,#4a2430,#331922);border-color:#7a3040}
+  .xc .num{position:absolute;left:4px;top:1px;font:9px Helvetica,Arial,sans-serif;color:var(--dim)}
+  #xclues{display:flex;gap:22px;justify-content:center;text-align:left;font-size:13px;color:#cfcfd6}
+  #xclues div div{cursor:pointer;padding:2px 6px;border-radius:8px;transition:background .12s}
+  #xclues div div:hover{background:#ffffff0c}
+  #xclues .wrong{color:#f08a90}
+  #xclues b{color:var(--gold)}
+
+  /* ---------- title screen ---------- */
+  #title{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+         text-align:center;padding:28px;
+         background:radial-gradient(95% 95% at 50% 40%, #141422f2 0%, #08080cfb 70%);
+         backdrop-filter:blur(3px);animation:fadeUp .5s ease both}
+  #title .t1{font:bold 44px Helvetica,Arial,sans-serif;letter-spacing:6px;
+             background:linear-gradient(90deg,#fff3cf,#ffd76a 40%,#9ad0ff);
+             -webkit-background-clip:text;background-clip:text;color:transparent;
+             filter:drop-shadow(0 0 22px #ffd76a55)}
+  #title .t2{margin-top:6px;color:#a8a8c0;font-size:10px;letter-spacing:7px;text-transform:uppercase}
+  #title .lead{margin:18px 0 2px;color:#cfcfd6;font-size:13px;line-height:1.8;max-width:430px}
+  #title .btns{display:flex;gap:14px;margin-top:20px}
+  #title button{font-size:14px;padding:9px 28px}
+  #title button.primary{background:linear-gradient(180deg,#4a3d1e,#2e2614);border-color:#ffd76a;color:#ffe9a8;
+                        box-shadow:0 10px 26px -14px #ffd76a88,inset 0 1px 0 #ffffff22}
+  #title button:disabled{opacity:.38;cursor:default;transform:none;box-shadow:none;border-color:#3a3a52}
+  #title .saveinfo{margin-top:12px;color:#7c7c8e;font-size:11px;min-height:14px}
+  #title .keys{margin-top:26px;color:#6a6a78;font-size:11px;letter-spacing:.4px}
+  @keyframes pop{from{transform:scale(.94) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes fadeUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes flip{0%{transform:translateY(-4px) scale(.96)}60%{transform:translateY(1px) scale(1.03)}100%{transform:none}}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="wrap">
+  <canvas id="cv" width="960" height="540"></canvas>
+  <div id="hud"></div>
+  <div id="dialog"><div class="panel"><span id="dialogText"></span><div class="foot" id="dialogFoot">Enter — continue</div></div></div>
+  <div id="input"><div class="panel">Riddle: "I shine without fire, I lie without soil; the dragon sleeps on me." — four letters. What am I?<br><input id="answer" placeholder="type four letters…"><br><span style="color:#6a6a78;font-size:11px">Enter submits · Esc gives up</span></div></div>
+  <div id="wordle">
+    <div class="panel">
+      <div class="wtitle">chest · word lock</div>
+      <div class="wsub">Guess the name of this object (5 letters)</div>
+      <div id="board"></div>
+      <div id="wordleMsg"></div>
+      <div class="wfoot">Type a letter · Enter submits · Backspace deletes · Esc leaves</div>
+    </div>
+  </div>
+  <div id="craft">
+    <div class="panel">
+      <div class="wtitle">inventory · crafting bench</div>
+      <div class="wsub">Letter bag (click a letter to place it)</div>
+      <div id="bag"></div>
+      <div class="wsub">Arrangement (click a letter to take it back)</div>
+      <div id="slots"></div>
+      <div><button id="btnCraft">Craft</button><button id="btnClear">Clear</button></div>
+      <div class="wsub">Items (select two to combine)</div>
+      <div id="items"></div>
+      <div><button id="btnCombine">Combine</button></div>
+      <div id="craftMsg"></div>
+      <div class="wfoot">Esc / E to close</div>
+    </div>
+  </div>
+  <div id="cross">
+    <div class="panel">
+      <div class="wtitle">smithy · lockpicking</div>
+      <div class="wsub">A crossword is carved beside the keyhole: fill both words and the pins align</div>
+      <div id="xgrid"></div>
+      <div id="xclues"></div>
+      <div><button id="btnPick">Pick</button></div>
+      <div id="xMsg"></div>
+      <div class="wfoot">Click a cell or a clue · just type · ← → ↑ ↓ move · Backspace erase · Enter picks · Esc leaves</div>
+    </div>
+  </div>
+  <div id="title">
+    <div class="t1">THE LETTER i</div>
+    <div class="t2">Word World Puzzle</div>
+    <div class="lead">Every object in this world is an English word.<br>
+      Its case is its power: a lowercase <b>o</b> is a hole too small — press <b>Shift</b> and it becomes <b>O</b>.</div>
+    <div class="btns">
+      <button id="btnNew" class="primary">New game</button>
+      <button id="btnContinue">Continue</button>
+    </div>
+    <div class="saveinfo" id="saveInfo"></div>
+    <div class="keys">← → ↑ ↓ / WASD move · F interact · E inventory · Shift switch case · Enter confirm</div>
+  </div>
+  <div id="ending"></div>
+</div>
+<aside id="story">
+  <h1>The Letter i</h1>
+  <div class="place" id="place">the hut</div>
+  <div id="objective"></div>
+  <div id="storyLog"></div>
+  <div id="hint"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move &nbsp; <kbd>F</kbd> interact / rest &nbsp; <kbd>E</kbd> inventory<br><kbd>Shift</kbd> switch case &nbsp; <kbd>Enter</kbd> confirm &nbsp; <kbd>Esc</kbd> leave panel</div>
+</aside>
+</div>
+<script>
+"use strict";
+/* Word World Puzzle · story build (fixed story, fixed ending · a classic RPG in four acts)
+ * Every object in the world is an English word, and letter case is power:
+ *   lowercase i is a villager, capital I is the hero; a small o cannot be passed, a big O can.
+ */
+const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
+const W = 960, H = 540, TITLE_H = 64;
+const FONT = "Helvetica, Arial, sans-serif";
+
+/* ---------- state ---------- */
+const G = {
+  scene: "home",
+  ui: "none",                                  // none | dialog | input | wordle | craft | cross
+  flags: { homeDoorSeen:false, chestSolved:false, hasSwitch:false, homeDoorOpen:false,
+           wood0:false, wood1:false, gotS:false, gotR:false,
+           hasSword:false, hasWood:false, woodSword:false, yardBlockedSeen:false,
+           smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null,
+           holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
+           doorOpen:false, dragonSmall:false, heroBig:false, won:false },
+  player: { ch:"i", x:200, y:300, w:44, h:44 },   // w=44: wider than the small o hole (≈39), narrower than the big O hole (≈50)
+  save: null,          // last save point: {scene, x, y, flags, letters, items, label}
+  deaths: 0,
+  held: null,          // word block carried with F (sentence room)
+
+  dark: true,
+};
+/* ---------- Chapter 0 word lock (Wordle-style guessing) ---------- */
+const wordle = { target: "chest", rows: [], cur: "" };
+let wordleMessage = "";
+/* ---------- Chapter 0 inventory / crafting bench ---------- */
+const INV = { letters: {}, items: [] };       // items: {kind:"sword"|"wood", material:null|"wood"}
+const bench = { cur: [], sel: [] };           // cur = letters laid out, sel = items picked up
+let craftMessage = "";
+const RECIPES = { sword: "sword", wood: "wood" };
+const MATERIAL_COLOR = { wood: "#a8794a" };
+/* ---------- Chapter 0 crossword lockpick ---------- */
+const CROSS_WORDS = [
+  { num: 1, dir: "A", r: 1, c: 0, answer: "anvil",
+    clue: "The dented block in front of the forge (5)" },
+  { num: 2, dir: "D", r: 1, c: 3, answer: "iron",
+    clue: "The metal that used to rest on the anvil (4)" },
+];
+const CROSS = { fill: {}, active: { r: 1, c: 0, dir: "A" }, bad: [], tries: 0, solved: false };
+let xMessage = "";
+
+
+/* ---------- word objects ---------- */
+/* Each "word" is a scene object: word = text shown; solid = blocks movement;
+   caseSw = case-switchable; interact = interactable; scale = font size (px) */
+function wordObj(word, x, y, scale, opt = {}) {
+  ctx.font = `bold ${scale}px ${FONT}`;
+  const m = ctx.measureText(word);
+  const o = Object.assign({
+    word, x, y, scale, w: m.width,
+    h: scale * 1.0, solid: false, caseSw: false, interact: null,
+    color: "#d8d8e0", hole: false, type: "word", alpha: 1,
+    cellW: m.width,          // visual width (the vertical wall overrides it with one character width, see setScene)
+  }, opt);
+  o.y = y - o.h * 0.72;                       // y is the baseline; convert it to the top of the bounding box
+  return o;
+}
+
+let objects = [];
+/* Case-flip one letter inside a word — the keyhole is literally a letter of `door` */
+function setHole(word, i, big) {
+  const c = [...word];
+  c[i] = big ? c[i].toUpperCase() : c[i].toLowerCase();
+  return c.join("");
+}
+function setScene(name) {
+  G.scene = name; objects = [];
+  G.room = name === "home" || name === "smithy" || name === "tower" || name === "gate";
+  T.fade = 1; seedMotes();
+  ctx.font = `bold 56px ${FONT}`;
+  if (name === "home") {
+    objects.push(wordObj("i's Room", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
+    // the bed is drawn as a bed: the middle e is stretched into the mattress
+    objects.push(wordObj("bed", 90, 330, 40, {color:"#7d8ab0", interact:"save", saveLabel:"the bed", glyph:"bed"}));
+    objects.push(wordObj("window", 430, 150, 26, {color:"#5a5a6e", type:"deco", glyph:"window"}));
+    objects.push(wordObj("chest", 270, 420, 46, {color:"#c98a4a", interact:"tutChest", quest:"chestSolved"}));
+    // the door is drawn tall, and its second o is the keyhole: o too small, O turns
+    objects.push(wordObj(setHole("door", 2, G.flags.homeDoorOpen), 800, 232, 52,
+        {solid:true, door:true, homeDoor:true, hole:true, holeIndex:2, glyph:"door",
+         body:{ x:830, w:104, y:150, h:346 },
+         color: G.flags.homeDoorOpen ? "#5f5f78" : "#9a9ab0"}));
+    if (G.flags.chestSolved && !G.flags.hasSwitch)
+      objects.push(wordObj("key", 320, 340, 34, {color:"#ffd76a", interact:"key", key:true}));
+    G.hint = G.flags.hasSwitch ? "Press Shift to switch case. Stand next to the keyhole o on the door and try."
+                               : "Walk around the room with the arrow keys / WASD. There is a chest by the bed.";
+  } else if (name === "yard") {
+    objects.push(wordObj("Outside the Door", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
+    [[180, 300, 46, "wood0"], [300, 470, 40, "wood1"]].forEach(([x, y, sc, flag]) => {
+      objects.push(wordObj("wood", x, y, sc,
+          {color:"#a8794a", interact:"harvest", woodFlag:flag,
+           alpha: G.flags[flag] ? 0.3 : 1}));
+    });
+    if (!G.flags.gotS)
+      objects.push(wordObj("s", 520, 210, 44, {color:"#cfd6ff", loose:true, letter:"s"}));
+    if (!G.flags.gotR)
+      objects.push(wordObj("r", 640, 430, 44, {color:"#cfd6ff", loose:true, letter:"r"}));
+    objects.push(wordObj("bench", 770, 300, 48, {color:"#8ab0c9", interact:"bench"}));
+    objects.push(wordObj("camp", 600, 170, 40, {color:"#c08a4a", interact:"save", saveLabel:"the camp", glyph:"camp"}));
+    yardHint();
+  } else if (name === "smithy") {
+    objects.push(wordObj("The Ruined Smithy", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
+    objects.push(wordObj("forge", 150, 200, 44, {color:"#8a6a5a", glyph:"forge"}));
+    objects.push(wordObj("anvil", 150, 400, 46, {color:"#9aa4b8", interact:"lookAnvil"}));
+    objects.push(wordObj("iron", 430, 300, 38, {color:"#9aa4b8", interact:"lookIron"}));
+    objects.push(wordObj("door", 800, 232, 52,
+        {solid:true, door:true, smithDoor:true, interact:"lock", glyph:"door", quest:"smithyOpen",
+         body:{ x:830, w:104, y:150, h:346 },
+         color: G.flags.smithyOpen ? "#5f5f78" : "#9a9ab0"}));
+    G.hint = G.flags.smithyOpen ? "The door is open. Head east and the village is right there."
+                                : "A ruined smithy. The door to the east is locked — walk up to it and press F to pick it.";
+  } else if (name === "gate") {
+    objects.push(wordObj("The Sentence Gate", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
+    // three movable words and three pads in front of the gate
+    const order = G.flags.gateOpen ? ["key", "opens", "door"] : null;
+    const start = { key: [200, 190], opens: [400, 190], door: [620, 190] };
+    ["key", "opens", "door"].forEach((w, i) => {
+      const pos = order ? [SLOTS[i].x, SLOTS[i].y] : start[w];
+      objects.push(wordObj(w, pos[0], pos[1], 44,
+          {color:"#cfd6ff", movable:true, interact:"grab", slot: order ? i : null,
+           body:{ x:pos[0], y:pos[1] - 30, w:0, h:44 }}));
+    });
+    objects.push(wordObj("door", 830, 232, 52,
+        {solid:true, door:true, gateDoor:true, glyph:"door", hole:true, holeIndex:2, quest:"gateOpen",
+         body:{ x:830, w:104, y:150, h:346 },
+         color: G.flags.gateOpen ? "#5f5f78" : "#9a9ab0"}));
+    G.hint = G.flags.gateOpen
+      ? "The gate stands open. Head east to the village."
+      : "Three words lie on the floor. Push them, or press F to carry one, and spell the way out.";
+  } else if (name === "village") {
+    objects.push(wordObj("The Village of i", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
+    objects.push(wordObj("elder", 130, 300, 44, {color:"#e8d48a", interact:"elder", quest:"holeBig"}));
+    // vertical wall: stronghold stacked vertically at x=760 (a rotation), the 4th cell o is the hole
+    const wall = wordObj(G.flags.holeBig ? "stronghold".replace("o", "O") : "stronghold",
+        760, 0, 64, {solid:true, hole:true,
+         holeIndex:3, vertical:true, color:"#9a9ab0"});
+    wall.cellW = Math.ceil(ctx.measureText("n").width) + 8;   // one character width ≈ one letter cell
+    wall.w = wall.cellW;                                      // collision and drawing both use it
+    objects.push(wall);
+    G.hint = "Quest: DRAGON stole the sun. Find the elder and ask for a way out.";
+  } else if (name === "forest") {
+    objects.push(wordObj("The Dark Forest", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
+    objects.push(wordObj("camp", 110, 180, 40, {color:"#c08a4a", interact:"save", saveLabel:"the forest camp", glyph:"camp"}));
+    objects.push(wordObj("cage", 200, 330, 40, {color:"#8a8a96", glyph:"cage"}));
+    objects.push(wordObj(G.flags.lionFreed ? "lion".replace("l", "I") : "lion",
+                         205, 300, 44, {color:"#e8b34a", interact:"lion", lion:true, quest:"lionFreed"}));
+    // the wolf does not block like a wall: walking into it is fatal (that is the mistake the tutorial punishes)
+    objects.push(wordObj("wolf", 780, 320, 52,
+        {color:"#b05a5a", wolf:true, lethal:!G.flags.wolfGone}));
+    G.hint = G.flags.lionFreed ? "The wolf has fled. Keep going east."
+                               : "A wolf blocks the path. Perhaps something in this forest can scare it off.";
+  } else if (name === "tower") {
+    objects.push(wordObj("The Dragon's Tower", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
+    objects.push(wordObj("chest", 220, 330, 46, {color:"#c98a4a", interact:"chest"}));
+    objects.push(wordObj("door", 830, 302, 52,
+        {solid:true, color:"#9a9ab0", door:true, glyph:"door",
+         body:{ x:830, w:104, y:220, h:276 }}));
+    if (G.flags.hasKey) objects.push(wordObj("key", 560, 300, 36, {color:"#e8d48a", key:true}));
+  } else if (name === "dragon") {
+    objects.push(wordObj(G.flags.dragonSmall ? "dragon" : "DRAGON",
+                         620, 300, G.flags.dragonSmall ? 40 : 96,
+                         {solid:true, color: G.flags.dragonSmall ? "#7d8ab0" : "#c04040",
+                          dragon:true, interact:"dragon", caseSw:true, quest:"dragonSmall"}));
+    if (G.flags.won) objects.push(wordObj("SUN", 480, 120, 72,
+        {color:"#ffd76a", type:"deco", sun:true}));
+  }
+}
+
+/* ---------- input ---------- */
+const keys = {};
+const normKey = k => (k.length === 1 ? k.toLowerCase() : k);
+addEventListener("keydown", e => {
+  if (e.repeat) return;
+  keys[normKey(e.key)] = true;
+  if (G.ui === "wordle") { wordleKey(e); return; }
+  if (G.ui === "cross") { crossKey(e); return; }        // crossword: letters go straight into cells; only Esc leaves
+  if (G.ui === "craft") {                       // inventory: E closes it again, Esc too
+    if (e.key === "Escape" || normKey(e.key) === "e") closeCraft();
+    return;
+  }
+  if (G.ui === "title") {                      // title: Enter picks Continue when a save exists
+    if (e.key === "Enter") { loadPersisted() ? continueGame() : startNewGame(); }
+    return;
+  }
+  if (G.ui === "dialog") {                     // dialog: Enter / F / Esc closes it
+    if (e.key === "Enter" || e.key === "Escape" || normKey(e.key) === "f") hideDialog();
+    return;
+  }
+  if (G.ui !== "none") return;
+  if (e.key === "Shift") { trySwitchCase(); return; }   // case switching has its own key
+  if (normKey(e.key) === "e") { openCraft(); return; }  // E opens the inventory and crafting bench from anywhere
+  if (normKey(e.key) === "f") tryInteract();
+  if (e.key === "Enter") confirmUI();
+});
+addEventListener("keyup", e => { keys[normKey(e.key)] = false; });
+
+/* ---------- the sentence gate: sokoban word blocks ---------- */
+const SLOTS = [{ x: 470, y: 420 }, { x: 580, y: 420 }, { x: 690, y: 420 }];
+const SENTENCE_RULES = {
+  "key opens door": { open: true, text: "The sentence clicks into place.\nKey, opens, door — the world understands you, and the gate swings open." },
+  "door opens key": { text: "You spell it the other way round.\nThe gate reads it, considers it, and politely declines: a door does not open a key." },
+  "key door opens": { text: "A key, a door, and a verb that arrives too late.\nThe gate waits for the verb to come home." },
+  "opens key door": { text: "Verb first, and everything happens before it exists.\nThe gate is dizzy and stays shut." },
+  "door key opens": { text: "Door, key, opens.\nAlmost a sentence — but the gate wants to be told what happens, not who is who." },
+  "opens door key": { text: "Something opens the door and the key is left at the end.\nThe gate applauds, but does not move." },
+};
+function slotAt(i) { return SLOTS[i]; }
+function blockAt(i) {
+  return objects.find(o => o.movable && o.slot === i) || null;
+}
+function sentenceNow() {
+  const words = [0, 1, 2].map(i => { const b = blockAt(i); return b ? b.word : null; });
+  return words.every(Boolean) ? words.join(" ") : null;
+}
+function snapBlock(b) {
+  b.slot = null;
+  const cx = b.x + b.w / 2, cy = b.body ? b.body.y + b.body.h / 2 : b.y + b.h / 2;
+  for (let i = 0; i < SLOTS.length; i++) {
+    if (blockAt(i)) continue;
+    if (Math.hypot(cx - SLOTS[i].x, cy - SLOTS[i].y) < 84) {
+      b.x = SLOTS[i].x - b.w / 2;
+      b.y = SLOTS[i].y - b.h * 0.5;
+      if (b.body) { b.body.x = b.x; b.body.y = SLOTS[i].y - b.body.h / 2; }
+      b.slot = i;
+      break;
+    }
+  }
+  checkSentence();
+}
+function checkSentence() {
+  const s = sentenceNow();
+  if (!s || s === G.flags.lastSentence) return;
+  G.flags.lastSentence = s;
+  const rule = SENTENCE_RULES[s];
+  logLine("“" + s + "”", "save");
+  if (rule && rule.open) {
+    G.flags.gateOpen = true;
+    const gate = objects.find(o => o.gateDoor);
+    if (gate) gate.color = "#5f5f78";
+    flash("#ffd76a");
+    showDialog(rule.text + "\n\n▶ Chapter 0 is complete: walk east into the village.");
+    G.hint = "The gate is open. Head east.";
+    persistSave("the sentence gate");
+    return;
+  }
+  flash("#9ab8ff");
+  showDialog(rule ? rule.text : "The gate reads “" + s + "” and shakes its head.\n(Three words, one order that works.)");
+}
+function tryPush(b, dx, dy) {
+  const nx = b.x + dx, ny = b.y + dy;
+  const rect = { x: nx, y: (b.body ? b.body.y : b.y) + dy, w: b.w, h: b.body ? b.body.h : b.h };
+  if (rect.x < 30 || rect.x + rect.w > W - 32) return false;
+  if (rect.y < 66 || rect.y + rect.h > H - 32) return false;
+  for (const [x, y, w, h] of solids()) if (rect.x + rect.w > x && rect.x < x + w && rect.y + rect.h > y && rect.y < y + h) return false;
+  for (const o of objects) {
+    if (o === b || !o.movable || o.held) continue;
+    if (rect.x + rect.w > o.x && rect.x < o.x + o.w &&
+        rect.y + rect.h > (o.body ? o.body.y : o.y) && rect.y < (o.body ? o.body.y : o.y) + (o.body ? o.body.h : o.h)) return false;
+  }
+  b.x = nx; b.y = ny;
+  if (b.body) { b.body.x = nx; b.body.y += dy; }
+  b.slot = null;
+  snapBlock(b);
+  return true;
+}
+
+/* ---------- interaction ---------- */
+function nearest(obj, pred, r = 90) {
+  const px = G.player.x, py = G.player.y;
+  let best = null, bd = r * r;
+  for (const o of objects) {
+    if (!pred(o)) continue;
+    const ox = o.x + o.w / 2, oy = o.y + o.h / 2;
+    const d = (ox - px) ** 2 + (oy - py) ** 2;
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best;
+}
+
+function tryInteract() {
+  const o = nearest(objects, o => o.interact);
+  if (!o) return;
+  if (o.interact === "elder") {
+    showDialog("elder: Hero i… DRAGON took the sun, and only darkness is left.\nLeave the village to the east, cross the dark forest, and climb its tower.\nRemember — in this world the case of a letter is the measure of its power.");
+  } else if (o.interact === "lion" && !G.flags.lionFreed) {
+    showDialog("The lion in the cage: Hero! This cage only recognises the word 'lion'…\n(What if the word stopped looking like 'lion'?)\nTip: stand close and press Shift.");
+  } else if (o.interact === "tutChest") {
+    openTutChest();
+  } else if (o.interact === "chest") {
+    openRiddle();
+  } else if (o.interact === "key") {
+    pickKey(o);
+  } else if (o.interact === "harvest") {
+    harvestWood(o);
+  } else if (o.interact === "grab") {
+    if (G.held === o) {                         // put it down at your feet, then snap to a pad
+      G.held = null;
+      o.x = G.player.x + G.player.w / 2 - o.w / 2;
+      o.y = G.player.y + G.player.h - o.h;
+      if (o.body) { o.body.x = o.x; o.body.y = o.y; }
+      snapBlock(o);
+    } else if (G.held) {
+      G.hint = "You are already carrying “" + G.held.word + "” — press F on it to set it down.";
+    } else {
+      G.held = o;
+      G.hint = "Carrying “" + o.word + "” — walk to a pad and press F to set it down.";
+    }
+  } else if (o.interact === "bench") {
+    openCraft();
+  } else if (o.interact === "save") {
+    const label = o.saveLabel || "here";
+    savePoint(label);
+    showDialog("You rest at " + label + ".\nThe world remembers this shape of you — if you die, you wake up here.");
+    G.hint = "Progress saved at " + label + ".";
+  } else if (o.interact === "lock") {
+    openCross();
+  } else if (o.interact === "lookAnvil") {
+    showDialog("anvil: a dented block of iron.\n(This is what 1 Across is talking about.)");
+  } else if (o.interact === "lookIron") {
+    showDialog("iron: an iron bar, half of it rusted.\n(This is what 2 Down is talking about.)");
+  } else if (o.interact === "dragon" && !G.flags.won) {
+    showDialog(G.flags.dragonSmall
+      ? "dragon: no… my majesty… it is shrinking…"
+      : "DRAGON: Ha! A lowercase i? You aren't fit to be my keychain!\n(His arrogance comes from being capital… walk up and press Shift to flip the case)");
+  }
+}
+
+function swapLion() {
+  const lion = objects.find(o => o.lion);
+  if (!lion || G.flags.lionFreed) return;
+  if (lion.word[0] === "l") lion.word = "I" + lion.word.slice(1);
+  else lion.word = "l" + lion.word.slice(1);
+  if (lion.word !== "lion" && !G.flags.lionFreed) {
+    flash("#e8b34a");
+    G.flags.lionFreed = true;
+    setTimeout(() => {
+      const wolf = objects.find(o => o.wolf);
+      if (wolf) { wolf.fleeing = true; wolf.solid = false; }
+      G.flags.wolfGone = true;
+      G.hint = "lion roars — the wolf runs with its tail between its legs! Keep going east.";
+      showDialog("The cage no longer recognises 'Iion' — the lock is open!\nlion: Hero, that wolf blocking your road — I will shout it away for you.");
+    }, 300);
+  }
+}
+
+function trySwitchCase() {
+  // Chapter 0: only after taking the key may you switch the case of the door's keyhole
+  if (G.scene === "home") {
+    const door = objects.find(o => o.homeDoor);
+    if (!door || !nearRect(door, 100)) {
+      G.hint = "Stand next to the door before pressing Shift — its second letter is the keyhole.";
+      return;
+    }
+    if (!G.flags.hasSwitch) { G.hint = "You cannot switch case yet… (look for the key inside the chest)"; return; }
+    if (G.flags.homeDoorOpen) { G.hint = "The keyhole is already big. Push through (→)."; return; }
+    door.word = setHole(door.word, door.holeIndex, true);
+    flash("#ffe9a8");
+    G.flags.homeDoorOpen = true;
+    door.color = "#5f5f78";
+    G.hint = "The o inside door grew to O — the key turns and the door opens! Head east.";
+    showDialog("The second letter of d-o-o-r grew from o to O.\nThat letter was always the keyhole.\nYou turn the key — click. The door cracks open and light pours in.\n(→ walk through)");
+    return;
+  }
+  // Act 2: near the caged lion, switch the case of its first letter
+  if (G.scene === "forest") {
+    if (nearest(objects, o => o.lion, 140) && !G.flags.lionFreed) swapLion();
+    return;
+  }
+  // Dragon scene: switch the case of DRAGON (the core mechanic)
+  if (G.scene === "dragon" && !G.flags.dragonSmall) {
+    const d = nearest(objects, o => o.dragon, 260);
+    if (d) {
+      G.flags.dragonSmall = true;
+      G.flags.heroBig = true;
+      flash("#ffd76a");
+      setScene("dragon");
+      G.player.ch = "I";                          // the hero is promoted in the same breath
+      setTimeout(() => {
+        const blade = G.flags.woodSword
+          ? "raise the wooden sword you crafted out in the clearing (the sword outline filled with the colour of wood)"
+          : "raise the short sword the elder gave you (it is really just a vertical line)";
+        showDialog(`d r a g o n… small and confused, crouching there.\nYou — I — ${blade}.\nThe sun returns to the sky.`);
+        setTimeout(() => win(), 1200);
+      }, 500);
+      return;
+    }
+  }
+  // general: near the hole band of the vertical wall, switch case (distance measured to the nearest point of that band)
+  const wall = objects.find(o => o.vertical && o.hole);
+  if (wall) {
+    const [g0, g1] = holeBand(wall);
+    const px = G.player.x + G.player.w / 2, py = G.player.y + G.player.h / 2;
+    const cx = Math.max(wall.x, Math.min(px, wall.x + wall.w));
+    const cy = Math.max(g0, Math.min(py, g1));
+    if (Math.hypot(px - cx, py - cy) < 90) {
+      wall.word = wall.word[wall.holeIndex] === "O"
+        ? wall.word.replace("O", "o") : wall.word.replace("o", "O");
+      // Note: never call setScene here — it rebuilds every object from the static scene
+      // definition and would reset the hole letter back to lowercase
+      // (the real root cause of the earlier "the switch did nothing" bug)
+      G.flags.holeBig = wall.word[wall.holeIndex] === "O";   // keep the scene-transition latch in sync
+      flash(G.flags.holeBig ? "#ffe9a8" : "#8a8aa8");
+      G.hint = wall.word[wall.holeIndex] === "O"
+        ? "The hole grew! Slip through it (→)" : "The hole shrank again.";
+    }
+  }
+}
+
+/* ---------- riddle input ---------- */
+function openRiddle() {
+  if (G.flags.hasKey) { showDialog("The chest is already empty."); return; }
+  G.ui = "input";
+  document.getElementById("input").style.display = "block";
+  document.getElementById("answer").value = "";
+  document.getElementById("answer").focus();
+}
+document.getElementById("answer").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  const v = document.getElementById("answer").value.trim().toLowerCase();
+  if (v === "gold") {
+    G.flags.hasKey = true; G.ui = "none";
+    document.getElementById("input").style.display = "none";
+    setScene("tower");
+    G.hint = "The chest is open — a key appeared! Pick it up and open the door.";
+    showDialog("The chest opens: a key lies quietly inside.\n(A golden key for a golden door — the logic closes.)");
+  } else {
+    document.getElementById("input").style.display = "none";
+    G.ui = "none";
+    setScene("tower");
+    G.hint = "Wrong answer… press F on the chest again and try another word.";
+  }
+});
+function confirmUI() {
+  if (G.ui === "dialog") hideDialog();
+}
+
+/* ---------- Chapter 0 · chest word lock (Wordle-style guessing) ---------- */
+function openTutChest() {
+  if (G.flags.chestSolved) { showDialog("The chest is already empty."); return; }
+  G.ui = "wordle";
+  wordleMessage = "Word lock on the chest: guess the name of this object.\nGreen = right letter in the right place; yellow = right letter, wrong place; grey = not in the word.";
+  document.getElementById("wordle").style.display = "flex";
+  renderWordle();
+}
+function closeWordle() {
+  G.ui = "none";
+  document.getElementById("wordle").style.display = "none";
+}
+function wordleKey(e) {
+  if (e.key === "Escape") { closeWordle(); return; }
+  if (e.key === "Enter") { submitGuess(); return; }
+  if (e.key === "Backspace") {
+    if (wordle.cur) wordle.cur = wordle.cur.slice(0, -1);
+    renderWordle(); return;
+  }
+  if (/^[a-zA-Z]$/.test(e.key) && wordle.cur.length < 5) {
+    wordle.cur += e.key.toUpperCase();
+    renderWordle();
+  }
+}
+function submitGuess() {
+  if (wordle.cur.length < 5) { wordleMessage = "Fill all 5 letters first."; renderWordle(); return; }
+  if (wordle.rows.length >= 6) {          // six misses: reset the board so the tutorial never dead-ends
+    wordle.rows = []; wordle.cur = "";
+    wordleMessage = "The lock reset. Tip: it is standing right in front of you, wearing its own name.";
+    renderWordle(); return;
+  }
+  const guess = wordle.cur.toUpperCase(), answer = wordle.target.toUpperCase();
+  const state = Array(5).fill("n"), remain = [...answer];
+  for (let i = 0; i < 5; i++) if (guess[i] === answer[i]) { state[i] = "g"; remain[i] = null; }
+  for (let i = 0; i < 5; i++) {
+    if (state[i] === "g") continue;
+    const j = remain.indexOf(guess[i]);
+    if (j >= 0) { state[i] = "y"; remain[j] = null; }
+  }
+  wordle.rows.push([...guess].map((ch, i) => ({ ch, state: state[i] })));
+  wordle.cur = "";
+  if (guess === answer) { chestOpened(); return; }
+  wordleMessage = wordle.rows.length >= 4
+    ? "Not many rows left… Tip: this object is called 'chest'."
+    : "Green = right letter in the right place; yellow = right letter, wrong place; grey = not in the word.";
+  renderWordle();
+}
+function renderWordle() {
+  const board = document.getElementById("board");
+  let html = "";
+  for (let r = 0; r < 6; r++) {
+    const row = wordle.rows[r];
+    for (let c = 0; c < 5; c++) {
+      let ch = "", cls = "";
+      if (row) { ch = row[c].ch; cls = row[c].state; }
+      else if (r === wordle.rows.length) ch = wordle.cur[c] || "";
+      html += `<div class="tile ${cls}">${ch}</div>`;
+    }
+  }
+  board.innerHTML = html;
+  document.getElementById("wordleMsg").textContent = wordleMessage;
+}
+function chestOpened() {
+  G.flags.chestSolved = true;
+  flash("#8ad08a");
+  closeWordle();
+  objects.push(wordObj("key", 320, 340, 34, {color:"#ffd76a", interact:"key", key:true}));
+  G.hint = "The word lock opened — a key lies inside the chest. Walk over and press F to pick it up.";
+  showDialog("The word lock clicks open.\nA small key lies inside the chest.\nIt looks like more than a key — more like a switch.\n(Walk to the key and press F.)");
+}
+function pickKey(o) {
+  objects = objects.filter(x => x !== o);
+  G.flags.hasSwitch = true;
+  G.hint = "You gained the power of case: press Shift to switch case. Try it on the keyhole o by the door.";
+  showDialog("You take the key.\nSuddenly you realise: a letter's 'big' and 'small' can be switched too.\n\n▶ From now on, press Shift to switch case.\n(Try it on the keyhole o by the door.)");
+}
+function showDialog(text, kind) {
+  G.ui = "dialog";
+  const box = document.getElementById("dialog");
+  box.querySelector(".panel").className = "panel" + (kind === "death" ? " death" : "");
+  document.getElementById("dialogText").textContent = text;
+  document.getElementById("dialogFoot").textContent =
+    kind === "death" ? "Enter — wake up at the last save point" : "Enter — continue";
+  box.style.display = "flex";
+  logLine(text, kind);
+}
+function hideDialog() {
+  G.ui = "none";
+  document.getElementById("dialog").style.display = "none";
+}
+
+/* ---------- story panel (outside the main view) ---------- */
+function logLine(text, kind) {
+  const log = document.getElementById("storyLog");
+  if (log.lastChild && log.lastChild.textContent === text) return;   // never repeat a beat
+  const line = document.createElement("div");
+  line.className = kind === "death" ? "death" : kind === "save" ? "save" : "";
+  line.textContent = text;
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+const PLACE = { home: "the hut", yard: "the clearing", smithy: "the ruined smithy",
+                village: "the village", forest: "the dark forest",
+                tower: "the dragon's tower", dragon: "the tower top" };
+function updateStory() {
+  document.getElementById("place").textContent = PLACE[G.scene] || G.scene;
+  const obj = document.getElementById("objective");
+  const txt = G.hint || "";
+  if (obj.textContent !== txt) obj.textContent = txt;
+}
+
+/* ---------- persistent save (localStorage) and the title screen ---------- */
+const SAVE_KEY = "wwp.save.v1";
+function storeSet(k, v) { try { if (typeof localStorage !== "undefined") localStorage.setItem(k, v); } catch (e) {} }
+function storeGet(k) { try { if (typeof localStorage !== "undefined") return localStorage.getItem(k); } catch (e) {} return null; }
+function persistSave(label) {
+  const s = { scene: G.scene, x: Math.round(G.player.x), y: Math.round(G.player.y), ch: G.player.ch,
+              flags: JSON.parse(JSON.stringify(G.flags)),
+              letters: JSON.parse(JSON.stringify(INV.letters)),
+              items: JSON.parse(JSON.stringify(INV.items)),
+              deaths: G.deaths, label: label || PLACE[G.scene] || G.scene, savedAt: Date.now() };
+  storeSet(SAVE_KEY, JSON.stringify(s));
+  return s;
+}
+function loadPersisted() {
+  const raw = storeGet(SAVE_KEY);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch (e) { return null; }
+}
+function applySnapshot(s) {
+  Object.assign(G.flags, s.flags);
+  INV.letters = JSON.parse(JSON.stringify(s.letters || {}));
+  INV.items = JSON.parse(JSON.stringify(s.items || []));
+  G.deaths = s.deaths || 0;
+  setScene(s.scene);
+  Object.assign(G.player, { ch: s.ch || "i", x: s.x, y: s.y });
+  wordle.rows = []; wordle.cur = ""; wordleMessage = "";
+  CROSS.fill = {}; CROSS.bad = []; CROSS.tries = 0; CROSS.solved = false;
+  bench.cur = []; bench.sel = [];
+}
+function showTitle() {
+  G.ui = "title";
+  const s = loadPersisted();
+  document.getElementById("btnContinue").disabled = !s;
+  document.getElementById("saveInfo").textContent = s
+    ? "Saved at " + s.label + " · " + new Date(s.savedAt).toLocaleString()
+    : "No saved run yet — start a new game.";
+  document.getElementById("title").style.display = "flex";
+  document.getElementById("story").style.opacity = "0.35";
+}
+function hideTitle() {
+  document.getElementById("title").style.display = "none";
+  document.getElementById("story").style.opacity = "1";
+  if (G.ui === "title") G.ui = "none";
+}
+function startNewGame() {
+  hideTitle();
+  window.game.reset();
+  persistSave("the bed");
+  showDialog("…daybreak.\nThe lowercase letter i wakes up on the bed.\nIn this world, everything is a word.\n\nTake a walk around the room with the arrow keys / WASD.\n(F on the bed saves; Enter continues)");
+}
+function continueGame() {
+  const s = loadPersisted();
+  if (!s) { startNewGame(); return; }
+  hideTitle();
+  ["dialog", "input", "wordle", "craft", "cross", "ending"].forEach(id =>
+    document.getElementById(id).style.display = "none");
+  G.ui = "none";
+  applySnapshot(s);
+  G.save = { scene: s.scene, x: s.x, y: s.y, ch: s.ch, label: s.label,
+             flags: JSON.parse(JSON.stringify(s.flags)),
+             letters: JSON.parse(JSON.stringify(s.letters || {})),
+             items: JSON.parse(JSON.stringify(s.items || [])) };
+  G.hint = "Resumed at " + s.label + ".";
+  logLine("Resumed at " + s.label + ".", "save");
+}
+
+/* ---------- save points (the bed, the camps) ---------- */
+function savePoint(label, persist = true) {
+  flash("#8ad08a");
+  G.save = { scene: G.scene, x: G.player.x, y: G.player.y, ch: G.player.ch, label,
+             flags: JSON.parse(JSON.stringify(G.flags)),
+             letters: JSON.parse(JSON.stringify(INV.letters)),
+             items: JSON.parse(JSON.stringify(INV.items)) };
+  if (persist) persistSave(label);
+  logLine("Saved at " + label + ".", "save");
+  return G.save;
+}
+function restoreSave() {
+  const s = G.save;
+  if (!s) return;
+  Object.assign(G.flags, JSON.parse(JSON.stringify(s.flags)));
+  INV.letters = JSON.parse(JSON.stringify(s.letters));
+  INV.items = JSON.parse(JSON.stringify(s.items));
+  wordle.rows = []; wordle.cur = "";
+  CROSS.fill = {}; CROSS.bad = []; CROSS.tries = 0;
+  bench.cur = []; bench.sel = [];
+  setScene(s.scene);
+  Object.assign(G.player, { ch: s.ch, x: s.x, y: s.y });
+}
+function die(reason) {
+  G.deaths++;
+  flash("#ff5f6b");
+  const label = G.save ? G.save.label : "the beginning";
+  restoreSave();
+  G.hint = "Back at " + label + ". Nothing important was lost.";
+  showDialog("You died.\n" + reason +
+             "\n\nThe world spells you back the way you were — at " + label + ".", "death");
+}
+function win() {
+  G.flags.won = true; setScene("dragon");
+  const el = document.getElementById("ending");
+  el.innerHTML = "i became I.\nDRAGON shrank into a little dragon and hiccupped on its way out.\n\nSUN is back in the sky, and the world has colour again.\n\n— THE END —\n\n(refresh the page to start over)";
+  el.style.display = "flex";
+}
+
+/* ---------- the vertical wall's hole (the o cell) ---------- */
+const CELL = 64;
+function holeBand(o) {
+  // the o sits in cell holeIndex: the lowercase gap is 40pt (blocks the w=44 hero), the uppercase gap is 60pt (passable)
+  const y0 = o.holeIndex * CELL;
+  const big = o.word[o.holeIndex] === "O";
+  return big ? [y0 + 2, y0 + CELL - 2] : [y0 + 12, y0 + CELL - 12];
+}
+function wallStrips(o, H) {
+  const [g0, g1] = holeBand(o);
+  return [[o.x, 0, o.w, g0], [o.x, g1, o.w, H - g1]];
+}
+
+/* ---------- physics ---------- */
+function collideRect(x, y, w, h) {
+  const P = G.player;
+  return P.x + P.w > x && P.x < x + w && P.y + P.h > y && P.y < y + h;
+}
+function nearRect(o, r) {
+  const P = G.player;
+  const x = o.body ? o.body.x : o.x, w = o.body ? o.body.w : o.w;
+  const y = o.body ? o.body.y : o.y, h = o.body ? o.body.h : o.h;
+  const px = P.x + P.w / 2, py = P.y + P.h / 2;
+  return Math.hypot(px - Math.max(x, Math.min(px, x + w)),
+                    py - Math.max(y, Math.min(py, y + h))) < r;
+}
+function doorOpen(o) {
+  if (o.homeDoor) return G.flags.homeDoorOpen;
+  if (o.smithDoor) return G.flags.smithyOpen;
+  if (o.gateDoor) return G.flags.gateOpen;
+  return G.flags.doorOpen;
+}
+function solids() {
+  const out = [];
+  if (G.room && !G.flags.won) {                  // the room boundary is real: only the doorway lets you out
+    const m = 26, r = W - 26, b = H - 26;
+    out.push([m - 2, 0, 4, H]);
+    out.push([0, m - 2, W, 4]);
+    out.push([0, b - 2, W, 4]);
+    const door = objects.find(o => o.body && (o.homeDoor || o.smithDoor || o.door));
+    if (door) {
+      out.push([r - 3, 0, 6, door.body.y]);
+      out.push([r - 3, door.body.y + door.body.h, 6, H - door.body.y - door.body.h]);
+    } else out.push([r - 3, 0, 6, H]);
+  }
+  for (const o of objects) {
+    if (o.solid && o.vertical && o.hole) {
+      const [g0, g1] = holeBand(o);
+      out.push([o.x, 0, o.w, g0], [o.x, g1, o.w, H - g1]);
+      continue;
+    }
+    // Objects held by a latch (door/wolf/dragon) go through their own branches only,
+    // otherwise the if (o.solid) above would add them back unconditionally and no latch would ever work
+    const gated = o.door || o.wolf || o.dragon;
+    if (o.solid && !gated) out.push([o.x, o.y, o.w, o.h]);
+    if (o.door && !doorOpen(o))
+      out.push(o.body ? [o.body.x, o.body.y, o.body.w, o.body.h] : [o.x, o.y, o.w, o.h]);
+    if (o.dragon && !G.flags.dragonSmall) out.push([o.x, o.y, o.w, o.h * 0.8]);
+  }
+  return out;
+}
+function move(dx, dy) {
+  const P = G.player, sol = solids();
+  // walking into a movable word pushes it (sokoban); a stuck word stops you
+  const pushBlocked = (axis) => {
+    for (const b of objects) {
+      if (!b.movable || b.held) continue;
+      const by = b.body ? b.body.y : b.y, bh = b.body ? b.body.h : b.h;
+      if (!collideRect(b.x, by, b.w, bh)) continue;
+      if (!tryPush(b, axis === "x" ? dx : 0, axis === "y" ? dy : 0)) return true;
+    }
+    return false;
+  };
+  P.x += dx;
+  if (pushBlocked("x")) P.x -= dx;
+  for (const [x, y, w, h] of sol) if (collideRect(x, y, w, h)) { P.x -= dx; break; }
+  P.y += dy;
+  if (pushBlocked("y")) P.y -= dy;
+  for (const [x, y, w, h] of sol) if (collideRect(x, y, w, h)) { P.y -= dy; break; }
+  P.x = Math.max(0, Math.min(W - P.w, P.x));
+  P.y = Math.max(TITLE_H, Math.min(H - P.h - 20, P.y));
+  // scene transitions
+  if (G.scene === "home" && G.flags.homeDoorOpen && P.x + P.w > W - 4) {
+    G.player.x = 30; setScene("yard"); persistSave("the clearing");
+    showDialog("Outside the door there is a small clearing.\nLetters lie scattered on the ground — everything in this world can be taken apart into letters and spelled back into words.\n\n▶ Goal: gather enough letters and craft a sword at the bench.");
+  } else if (G.scene === "yard" && P.x + P.w > W - 4) {
+    if (G.flags.woodSword) {
+      G.player.x = 30; setScene("smithy"); persistSave("the smithy");
+      showDialog("i walks into a ruined smithy, the fresh wooden sword in hand.\nThe door to the east is locked, and a crossword is carved beside the keyhole — one word across, one down.\n(Walk up to the door and press F to pick it.)");
+    } else if (!G.flags.yardBlockedSeen) {
+      G.flags.yardBlockedSeen = true;
+      showDialog("Someone at the village gate stares at the… emptiness in your hand.\nNobody talks about heroes with an empty-handed visitor.\n(At the bench: spell the letters into sword, then give it a material.)");
+    }
+  } else if (G.scene === "smithy" && P.x + P.w > W - 4 && G.flags.smithyOpen) {
+    G.player.x = 30; setScene("gate"); persistSave("the sentence gate");
+    showDialog("Beyond the smithy the road narrows into a corridor.\nThree words lie on the floor, and the far door is sealed by a sentence.\n\nLong ago this world was written down, and it still reads what is set before it:\nspell the way out and it will open.\n\n▶ Push a word by walking into it, or press F to carry it, then F again to set it on a pad.");
+  } else if (G.scene === "gate" && P.x + P.w > W - 4 && G.flags.gateOpen) {
+    G.player.x = 30; setScene("village"); persistSave("the village");
+    showDialog("The gate accepts the sentence and lets you through.\n\n— CHAPTER 0 COMPLETE —\n\nA wooden sword in hand, a lock picked, a sentence written.\nIn the wind at the village gate someone whispers the name DRAGON.\n(press Enter to continue)");
+  } else if (G.scene === "village" && P.x + P.w > W - 4 && G.flags.holeBig) {
+    G.player.x = 30; setScene("forest"); persistSave("the forest");
+  } else if (G.scene === "forest" && P.x + P.w > W - 4 && G.flags.wolfGone) {
+    G.player.x = 30; setScene("tower"); persistSave("the tower");
+  } else if (G.scene === "tower" && G.flags.doorOpen && P.x + P.w > W - 4) {
+    G.player.x = 30; setScene("dragon"); persistSave("the tower top");
+  }
+  // pick up the key + open the door by proximity (an overlap test would be blocked outside the door and could never fire)
+  const door = objects.find(o => o.door && !o.homeDoor && !o.smithDoor);
+  if (door && G.flags.hasKey && !G.flags.doorOpen) {
+    const cx = P.x + P.w / 2, cy = P.y + P.h / 2;
+    const dx = cx - (door.x + door.w / 2), dy = cy - (door.y + door.h / 2);
+    if (Math.hypot(dx, dy) < 140) {
+      G.flags.doorOpen = true;
+      G.hint = "The key goes into the lock — the door opens!";
+    }
+  }
+  // loose letters: walk over to pick them up
+  for (const o of objects.filter(x => x.loose)) {
+    const cx = P.x + P.w / 2, cy = P.y + P.h / 2;
+    if (Math.hypot(cx - (o.x + o.w / 2), cy - (o.y + o.h / 2)) < 46) {
+      objects = objects.filter(x => x !== o);
+      G.flags[o.letter === "s" ? "gotS" : "gotR"] = true;
+      addLetter(o.letter);
+      G.hint = `Picked up a loose letter: ${o.letter}.`;
+      yardHint();
+    }
+  }
+  // Chapter 0: a one-time hint the first time you approach the locked door
+  const homeDoor = objects.find(o => o.homeDoor);
+  if (homeDoor && !G.flags.homeDoorOpen && !G.flags.homeDoorSeen) {
+    const cx = P.x + P.w / 2, cy = P.y + P.h / 2;
+    const d = Math.hypot(cx - (homeDoor.x + homeDoor.w / 2),
+                         cy - (homeDoor.y + homeDoor.h / 2));
+    if (d < 150) {
+      G.flags.homeDoorSeen = true;
+      G.hint = "The door is locked: the keyhole o is too small for a key to turn in. Look at the chest.";
+      showDialog("door: … it won't budge.\nThere is a tiny keyhole o in it — too small to turn a key.\n(There is a chest in this room. Walk up to it and press F.)");
+    }
+  }
+  // lethal words kill on contact (the wolf): this is the mistake the save points protect against
+  if (!G.flags.won) {
+    for (const o of objects) {
+      if (o.lethal && collideRect(o.x, o.y, o.w, o.h)) {
+        die("A " + o.word + " got its teeth into you.");
+        return;
+      }
+    }
+  }
+  // smithy: a one-time hint the first time you approach the locked door
+  const smithDoor = objects.find(o => o.smithDoor);
+  if (smithDoor && !G.flags.smithyOpen && !G.flags.lockSeen) {
+    const cx = P.x + P.w / 2, cy = P.y + P.h / 2;
+    const d = Math.hypot(cx - (smithDoor.x + smithDoor.w / 2),
+                         cy - (smithDoor.y + smithDoor.h / 2));
+    if (d < 150) {
+      G.flags.lockSeen = true;
+      G.hint = "The door is locked and a crossword is carved by the keyhole: press F to pick it. The answers are the things in this room.";
+      showDialog("door: it won't move from outside, and a crossword is carved beside the keyhole.\n(Press F to pick it — one word across, one down; the answers are in this room.)");
+    }
+  }
+}
+
+/* ---------- Chapter 0 · gathering and crafting (bag / bench / glyph items) ---------- */
+function addLetter(ch) { INV.letters[ch] = (INV.letters[ch] || 0) + 1; }
+function haveLetter(ch) { return INV.letters[ch] || 0; }
+function harvestWood(o) {
+  if (G.flags[o.woodFlag]) { showDialog("Only a hollow stump is left — the letters have all been harvested."); return; }
+  G.flags[o.woodFlag] = true; o.alpha = 0.3;
+  ["w", "o", "o", "d"].forEach(addLetter);
+  showDialog("You take the wood apart into letters: w, o, o, d drop into your bag.\n(Things are words; words can be taken apart back into things.)");
+  yardHint();
+}
+function yardHint() {
+  if (G.scene !== "yard") return;
+  if (G.flags.woodSword) G.hint = "The wooden sword is done. Head east out of the clearing and find the elder in the village.";
+  else if (G.flags.hasSword) G.hint = "sword is only an outline — craft a wood material too, then combine the two at the bench.";
+  else if ([..."sword"].every(c => haveLetter(c) > 0))
+    G.hint = "Enough letters: press E to open the inventory and craft sword (the bench answers to F too).";
+  else G.hint = "Press F on a wood to harvest it (w, o, o, d); walk over loose letters to pick them up.";
+}
+function openCraft() {
+  G.ui = "craft";
+  craftMessage = "Spell the letters into a word: a 5-letter weapon? a 4-letter material?";
+  document.getElementById("craft").style.display = "flex";
+  renderCraft();
+}
+function closeCraft() {
+  returnAll();
+  G.ui = "none";
+  document.getElementById("craft").style.display = "none";
+  yardHint();
+}
+function returnAll() { while (bench.cur.length) addLetter(bench.cur.pop()); }
+function bagTake(ch) {
+  if (!INV.letters[ch]) return;              // no length cap: every letter placed spawns the next slot
+  INV.letters[ch]--; if (!INV.letters[ch]) delete INV.letters[ch];
+  bench.cur.push(ch);
+  renderCraft();
+}
+function slotBack(i) { addLetter(bench.cur.splice(i, 1)[0]); renderCraft(); }
+function doCraft() {
+  const word = bench.cur.join("");
+  bench.cur = [];
+  if (!RECIPES[word]) {
+    returnAll();
+    craftMessage = `Nothing in this world is called "${word || "(empty)"}".\n(Tip: a 5-letter weapon / a 4-letter material)`;
+    renderCraft(); return;
+  }
+  if (INV.items.some(it => it.kind === word && !it.material)) {
+    returnAll();
+    craftMessage = `You already have a ${word}.`;
+    renderCraft(); return;
+  }
+  INV.items.push({ kind: word, material: null });
+  flash(word === "sword" ? "#cfd6ff" : "#a8794a");
+  if (word === "sword") {
+    G.flags.hasSword = true;
+    craftMessage = "sword is done — but it is only an outline, transparent inside.\nCraft a wood material as well, then select both items and press Combine.";
+  } else {
+    G.flags.hasWood = true;
+    craftMessage = "wood material ready. Select the sword and the wood, then press Combine.";
+  }
+  yardHint(); renderCraft();
+}
+function doCombine() {
+  const sw = bench.sel.find(it => it.kind === "sword" && !it.material);
+  const mat = bench.sel.find(it => it.kind !== "sword");
+  if (!sw || !mat) {
+    craftMessage = "Combining takes one sword and one material.";
+    bench.sel = []; renderCraft(); return;
+  }
+  sw.material = mat.kind;
+  INV.items = INV.items.filter(it => it !== mat);
+  bench.sel = [];
+  G.flags.woodSword = true;
+  flash("#ffd76a");
+  craftMessage = `The colour of ${mat.kind} fills the outline of the sword — a wooden sword.\n(Head east out of the clearing, to the village.)`;
+  yardHint(); renderCraft();
+}
+/* Item sprite: a sword built from letters —
+   s rotated = grip / w laid flat = cross guard / o r d along the diagonal = blade, shrinking /
+   the lowercase d's ascender is the tip */
+const SWORD_GLYPH = [
+  { ch: "s", x: 38, y: 122, s: 40, r: -40 },
+  { ch: "w", x: 60, y: 98,  s: 34, r: 0 },
+  { ch: "o", x: 80, y: 76,  s: 27, r: 0 },
+  { ch: "r", x: 99, y: 56,  s: 23, r: 0 },
+  { ch: "d", x: 116, y: 38, s: 20, r: 0 },
+];
+function drawItemIcon(c, it) {
+  const x = c.getContext("2d");
+  x.clearRect(0, 0, c.width, c.height);
+  x.textAlign = "center"; x.textBaseline = "middle";
+  if (it.kind === "wood") {                       // material: the whole word filled in
+    x.font = `bold 34px ${FONT}`;
+    x.fillStyle = MATERIAL_COLOR.wood; x.fillText("wood", 75, 75);
+    x.lineWidth = 1.4; x.strokeStyle = "#5a4020"; x.strokeText("wood", 75, 75);
+    return;
+  }
+  const fill = it.material ? MATERIAL_COLOR[it.material] : null;
+  for (const g of SWORD_GLYPH) {
+    x.save();
+    x.translate(g.x, g.y); x.rotate(g.r * Math.PI / 180);
+    x.font = `bold ${g.s}px ${FONT}`;
+    if (fill) { x.fillStyle = fill; x.fillText(g.ch, 0, 0); }
+    x.lineWidth = 1.8; x.strokeStyle = fill ? "#5a4020" : "#dfe3ff";
+    x.strokeText(g.ch, 0, 0);
+    x.restore();
+  }
+}
+function renderCraft() {
+  const bag = document.getElementById("bag");
+  bag.innerHTML = "";
+  const letters = Object.keys(INV.letters).sort();
+  if (!letters.length) {
+    const d = document.createElement("div");
+    d.className = "wsub"; d.textContent = "(no letters in the bag)";
+    bag.appendChild(d);
+  }
+  for (const ch of letters) {
+    const b = document.createElement("div");
+    b.className = "chip";
+    b.innerHTML = `${ch.toUpperCase()}<span class="cnt">x${INV.letters[ch]}</span>`;
+    b.onclick = () => bagTake(ch);
+    bag.appendChild(b);
+  }
+  const slots = document.getElementById("slots");
+  slots.innerHTML = "";
+  for (let i = 0; i <= bench.cur.length; i++) {   // one open slot always follows the last letter
+    const b = document.createElement("div");
+    b.className = "chip slot";
+    if (bench.cur[i]) { b.textContent = bench.cur[i].toUpperCase(); b.onclick = () => slotBack(i); }
+    else b.style.opacity = "0.45";
+    slots.appendChild(b);
+  }
+  const items = document.getElementById("items");
+  items.innerHTML = "";
+  if (!INV.items.length) {
+    const d = document.createElement("div");
+    d.className = "wsub"; d.textContent = "(nothing crafted yet)";
+    items.appendChild(d);
+  }
+  for (const it of INV.items) {
+    const box = document.createElement("div");
+    box.className = "item" + (bench.sel.includes(it) ? " sel" : "");
+    const c = document.createElement("canvas");
+    c.width = 150; c.height = 150;
+    drawItemIcon(c, it);
+    const cap = document.createElement("div");
+    cap.className = "cap";
+    cap.textContent = it.material ? `sword + ${it.material}` : it.kind;
+    box.appendChild(c); box.appendChild(cap);
+    box.onclick = () => {
+      bench.sel = bench.sel.includes(it) ? bench.sel.filter(x => x !== it) : [...bench.sel, it];
+      renderCraft();
+    };
+    items.appendChild(box);
+  }
+  document.getElementById("craftMsg").textContent = craftMessage;
+}
+
+/* ---------- Chapter 0 · crossword lockpicking ---------- */
+const xkey = (r, c) => r + "," + c;
+function inWord(w, r, c) {
+  return w.dir === "A" ? (r === w.r && c >= w.c && c < w.c + w.answer.length)
+                       : (c === w.c && r >= w.r && r < w.r + w.answer.length);
+}
+function playable(r, c) { return CROSS_WORDS.some(w => inWord(w, r, c)); }
+function cellsFor(dir) {
+  const list = [];
+  for (const w of CROSS_WORDS.filter(x => x.dir === dir))
+    for (let i = 0; i < w.answer.length; i++) {
+      const r = dir === "A" ? w.r : w.r + i, c = dir === "A" ? w.c + i : w.c;
+      if (!list.some(p => p.r === r && p.c === c)) list.push({ r, c });
+    }
+  list.sort(dir === "A" ? (a, b) => a.r - b.r || a.c - b.c : (a, b) => a.c - b.c || a.r - b.r);
+  return list;
+}
+function stepActive(delta) {
+  const list = cellsFor(CROSS.active.dir);
+  let i = list.findIndex(p => p.r === CROSS.active.r && p.c === CROSS.active.c);
+  i = i < 0 ? 0 : (i + delta + list.length) % list.length;
+  CROSS.active.r = list[i].r; CROSS.active.c = list[i].c;
+}
+function openCross() {
+  if (G.flags.smithyOpen) { showDialog("The lock is already open. Head east and the village is right there."); return; }
+  G.ui = "cross";
+  xMessage = CROSS.tries ? "Try again." : "Fill both words and the pins will align.";
+  document.getElementById("cross").style.display = "flex";
+  renderCross();
+}
+function closeCross() {
+  G.ui = "none";
+  document.getElementById("cross").style.display = "none";
+}
+function crossKey(e) {
+  if (e.key === "Escape") { closeCross(); return; }
+  if (e.key === "Enter") { crossSubmit(); return; }
+  if (e.key === "Backspace") {
+    const k = xkey(CROSS.active.r, CROSS.active.c);
+    if (CROSS.fill[k]) CROSS.fill[k] = "";
+    else { stepActive(-1); CROSS.fill[xkey(CROSS.active.r, CROSS.active.c)] = ""; }
+    renderCross(); return;
+  }
+  if (/^[a-zA-Z]$/.test(e.key)) {
+    CROSS.fill[xkey(CROSS.active.r, CROSS.active.c)] = e.key.toUpperCase();
+    stepActive(1); renderCross(); return;
+  }
+  const dir = { ArrowLeft: "A", ArrowRight: "A", ArrowUp: "D", ArrowDown: "D" }[e.key];
+  if (dir) {
+    CROSS.active.dir = dir;
+    stepActive(e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1);
+    renderCross();
+  }
+}
+function fillWord(w) {
+  for (let i = 0; i < w.answer.length; i++)
+    CROSS.fill[xkey(w.dir === "A" ? w.r : w.r + i, w.dir === "A" ? w.c + i : w.c)] = w.answer[i].toUpperCase();
+}
+function crossSubmit() {
+  const bad = CROSS_WORDS.filter(w => {
+    for (let i = 0; i < w.answer.length; i++) {
+      const r = w.dir === "A" ? w.r : w.r + i, c = w.dir === "A" ? w.c + i : w.c;
+      if (CROSS.fill[xkey(r, c)] !== w.answer[i].toUpperCase()) return true;
+    }
+    return false;
+  }).map(w => w.num);
+  CROSS.bad = bad;
+  if (!bad.length) { unlockSmithy(); return; }
+  CROSS.tries++;
+  if (CROSS.tries >= 3) {                  // the tutorial never dead-ends: after three misses the lock-pick manual fills it in
+    CROSS_WORDS.forEach(fillWord);
+    CROSS.bad = [];
+    xMessage = "The last page of the lock-pick manual: anvil / iron.\nThe letters are filled in for you and the pins are aligned.";
+    unlockSmithy(); return;
+  }
+  xMessage = CROSS.tries >= 2
+    ? "The pins are not aligned (red = wrong word). Tip: the across answer is the thing on your left; the down answer is the metal it carries."
+    : "The pins are not aligned (red = wrong word). Think again: the answers are the things in this room.";
+  renderCross();
+}
+function unlockSmithy() {
+  G.flags.smithyOpen = true;
+  flash("#8ad08a");
+  CROSS.solved = true;
+  closeCross();
+  const d = objects.find(o => o.smithDoor);
+  if (d) { d.color = "#5a5a70"; d.interact = null; }
+  G.hint = "Lock picked! Head east out of the smithy and the village is there.";
+  showDialog("Click — the pins align and the door springs open from inside.\nA faint smell of rust still hangs in the forge, and nobody is coming back for its things.\n\n▶ Chapter 0 ends here: walk east to the village.");
+}
+function renderCross() {
+  // Only tint cells that belong to a wrong word and to no correct word
+  // (a shared cell covered by a correct word stays clean)
+  const badCells = new Set(), goodCells = new Set();
+  for (const w of CROSS_WORDS) {
+    const wrong = CROSS.bad.includes(w.num);
+    for (let i = 0; i < w.answer.length; i++) {
+      const k = xkey(w.dir === "A" ? w.r : w.r + i, w.dir === "A" ? w.c + i : w.c);
+      (wrong ? badCells : goodCells).add(k);
+    }
+  }
+  const grid = document.getElementById("xgrid");
+  grid.innerHTML = "";
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) {
+    const cell = document.createElement("div");
+    if (!playable(r, c)) { cell.className = "xc blk"; grid.appendChild(cell); continue; }
+    const k = xkey(r, c);
+    cell.className = "xc"
+      + (CROSS.active.r === r && CROSS.active.c === c ? " act" : "")
+      + (badCells.has(k) && !goodCells.has(k) ? " bad" : "");
+    const start = CROSS_WORDS.find(w => w.r === r && w.c === c);
+    if (start) {
+      const n = document.createElement("span");
+      n.className = "num"; n.textContent = start.num;
+      cell.appendChild(n);
+    }
+    const letter = document.createElement("span");
+    letter.textContent = CROSS.fill[xkey(r, c)] || "";
+    cell.appendChild(letter);
+    cell.onclick = () => { CROSS.active = { r, c, dir: start && start.dir === "D" ? "D" : "A" }; renderCross(); };
+    grid.appendChild(cell);
+  }
+  const clues = document.getElementById("xclues");
+  clues.innerHTML = "";
+  for (const [dir, label] of [["A", "Across"], ["D", "Down"]]) {
+    const col = document.createElement("div");
+    for (const w of CROSS_WORDS.filter(x => x.dir === dir)) {
+      const line = document.createElement("div");
+      line.className = CROSS.bad.includes(w.num) ? "wrong" : "";
+      line.innerHTML = `<b>${w.num}</b> ${label}: ${w.clue}`;
+      line.onclick = () => { CROSS.active = { r: w.r, c: w.c, dir: w.dir }; renderCross(); };
+      col.appendChild(line);
+    }
+    clues.appendChild(col);
+  }
+  document.getElementById("xMsg").textContent = xMessage;
+}
+
+/* ---------- render ---------- */
+/* Per-scene art direction: sky gradient, floor, grid, accent glow and drifting motes.
+   Geometry never changes here — only how the world is lit. */
+const PALETTE = {
+  home:    { sky:["#2b2338","#131320"], floor:"#1a1926", grid:"#26213a", glow:"#ffd76a", mote:"#ffe9a8", mark:"i" },
+  yard:    { sky:["#17291f","#0d1418"], floor:"#142019", grid:"#1e3527", glow:"#8ad08a", mote:"#cfe9a8", mark:"wood" },
+  smithy:  { sky:["#2c1a19","#120d10"], floor:"#1d1416", grid:"#3a2122", glow:"#ff9a5a", mote:"#ffb46a", mark:"iron" },
+  village: { sky:["#1c2438","#0c1018"], floor:"#151b28", grid:"#223049", glow:"#9ab8ff", mote:"#cfe0ff", mark:"i" },
+  forest:  { sky:["#111b16","#070b0d"], floor:"#0f1713", grid:"#1a2b22", glow:"#6fd0a0", mote:"#a8ffd0", mark:"lion" },
+  tower:   { sky:["#181b2c","#0a0c15"], floor:"#121528", grid:"#242a4a", glow:"#b0c4ff", mote:"#e0e8ff", mark:"gold" },
+  dragon:  { sky:["#25152a","#090610"], floor:"#1a1024", grid:"#3a2050", glow:"#ff6a8a", mote:"#ffd0e0", mark:"DRAGON" },
+};
+const T = { t: 0, last: 0, fade: 0, flash: 0, flashColor: "#ffd76a", motes: [], trail: [] };
+function flash(color) { T.flash = 1; T.flashColor = color || "#ffd76a"; }
+function seedMotes() {
+  T.motes = [];
+  for (let i = 0; i < 46; i++) {
+    T.motes.push({ x: Math.random() * W, y: Math.random() * H,
+                   r: 0.6 + Math.random() * 2.2,
+                   vx: (Math.random() - .5) * 0.14, vy: -0.05 - Math.random() * 0.16,
+                   ph: Math.random() * Math.PI * 2 });
+  }
+}
+function palette() {
+  if (G.scene === "dragon" && G.flags.won)
+    return { sky:["#2c3a5c","#121828"], floor:"#1b2438", grid:"#2e3e60", glow:"#ffd76a", mote:"#fff2cc", mark:"SUN" };
+  return PALETTE[G.scene] || PALETTE.village;
+}
+function paintBackdrop(p, dt) {
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, p.sky[0]); sky.addColorStop(1, p.sky[1]);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // floor plane with perspective lines
+  const fy = H * 0.62;
+  const fg = ctx.createLinearGradient(0, fy, 0, H);
+  fg.addColorStop(0, p.floor + "00"); fg.addColorStop(1, p.floor);
+  ctx.fillStyle = fg; ctx.fillRect(0, fy, W, H - fy);
+  ctx.save(); ctx.strokeStyle = p.grid; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
+  for (let i = 0; i < 9; i++) {
+    const y = fy + (H - fy) * Math.pow(i / 8, 1.7);
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let i = -6; i <= 6; i++) {
+    ctx.beginPath(); ctx.moveTo(W / 2 + i * 60, fy); ctx.lineTo(W / 2 + i * 260, H); ctx.stroke();
+  }
+  ctx.restore();
+  // scene watermark word, huge and faint
+  ctx.save();
+  ctx.translate(W * 0.5, H * 0.42); ctx.rotate(-0.07);
+  ctx.font = `bold 190px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.globalAlpha = 0.045; ctx.fillStyle = "#ffffff"; ctx.fillText(p.mark, 0, 0);
+  ctx.restore();
+  paintBoundary(p);
+  // drifting motes
+  ctx.save();
+  for (const m of T.motes) {
+    m.x += m.vx * dt * 0.06 + Math.sin((T.t + m.ph * 500) / 900) * 0.12;
+    m.y += m.vy * dt * 0.06;
+    if (m.y < -6) { m.y = H + 6; m.x = Math.random() * W; }
+    if (m.x < -6) m.x = W + 6; else if (m.x > W + 6) m.x = -6;
+    ctx.globalAlpha = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin((T.t + m.ph * 800) / 620));
+    ctx.fillStyle = p.mote;
+    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+  // vignette
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.95);
+  v.addColorStop(0, "#00000000"); v.addColorStop(1, "#000000aa");
+  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+/* The only frames in the world are map boundaries: walls indoors, fence/trees outdoors. */
+function paintBoundary(p) {
+  const m = 26, r = W - m, b = H - m;
+  const inside = G.room;
+  ctx.save();
+  ctx.lineCap = "round";
+  ctx.strokeStyle = inside ? "#5c5c80" : "#46523f";
+  ctx.globalAlpha = inside ? 0.95 : 0.75;
+  ctx.lineWidth = 2.4;
+  ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14;
+  const door = inside ? objects.find(o => o.body && (o.homeDoor || o.smithDoor || o.door)) : null;
+  if (door) {
+    const d = door.body;
+    ctx.beginPath();
+    ctx.moveTo(m, m); ctx.lineTo(r, m); ctx.lineTo(r, d.y);        // wall down to the lintel
+    ctx.moveTo(r, d.y + d.h); ctx.lineTo(r, b); ctx.lineTo(m, b);  // wall from the threshold on
+    ctx.lineTo(m, m);
+    ctx.stroke();
+    ctx.lineWidth = 1.3; ctx.globalAlpha = inside ? 0.7 : 0.6;
+    ctx.beginPath();
+    ctx.moveTo(m + 9, m + 9); ctx.lineTo(r - 9, m + 9); ctx.lineTo(r - 9, d.y);
+    ctx.moveTo(r - 9, d.y + d.h); ctx.lineTo(r - 9, b - 9); ctx.lineTo(m + 9, b - 9);
+    ctx.lineTo(m + 9, m + 9);
+    ctx.stroke();
+    ctx.lineWidth = 2.6; ctx.globalAlpha = inside ? 0.95 : 0.75;
+    line(d.x - 8, d.y, r, d.y);                                    // lintel
+    line(d.x - 8, d.y + d.h, r, d.y + d.h);                        // threshold
+    line(d.x - 8, d.y, d.x - 8, d.y + d.h);                        // jamb facing the room
+  } else {
+    ctx.strokeRect(m, m, W - 2 * m, H - 2 * m);
+    ctx.lineWidth = 1.3; ctx.globalAlpha = inside ? 0.7 : 0.6;
+    ctx.strokeRect(m + 9, m + 9, W - 2 * m - 18, H - 2 * m - 18);
+  }
+  if (inside) {                                    // wall studs
+    ctx.lineWidth = 2;
+    for (let x = m; x <= r; x += 46) {
+      ctx.beginPath(); ctx.moveTo(x, m); ctx.lineTo(x, m + 18); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x, b - 18); ctx.lineTo(x, b); ctx.stroke();
+    }
+    for (let y = m + 46; y < b - 30; y += 46) {
+      ctx.beginPath(); ctx.moveTo(m, y); ctx.lineTo(m + 18, y); ctx.stroke();
+      if (!door || y < door.body.y || y > door.body.y + door.body.h) {
+        ctx.beginPath(); ctx.moveTo(r - 18, y); ctx.lineTo(r, y); ctx.stroke();
+      }
+    }
+  } else {                                         // fence posts or tree trunks
+    ctx.lineWidth = 2.2;
+    for (let x = m + 20; x < r - 10; x += 62) {
+      ctx.beginPath(); ctx.moveTo(x, m); ctx.lineTo(x, m + 26); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x + 10, b - 26); ctx.lineTo(x + 10, b); ctx.stroke();
+    }
+    for (let y = m + 34; y < b - 20; y += 58) {
+      ctx.beginPath(); ctx.moveTo(m, y); ctx.lineTo(m + 26, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(r - 26, y + 10); ctx.lineTo(r, y + 10); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function keycapBadge(x, y, label, color) {
+  ctx.save();
+  ctx.font = `bold 13px ${FONT}`;
+  const w = ctx.measureText(label).width + 14, h = 20;
+  ctx.globalAlpha = 0.9;
+  ctx.fillStyle = "#101018dd"; ctx.strokeStyle = color; ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); else ctx.rect(x - w / 2, y - h / 2, w, h);
+  ctx.fill(); ctx.stroke();
+  ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText(label, x, y + 1);
+  ctx.restore();
+}
+/* ---------- letter layouts: the word itself becomes the thing (no decorative frames) ---------- */
+function stackWord(o, x, top, cellH, size, holeBig) {
+  const chars = [...o.word];
+  ctx.save();
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (let i = 0; i < chars.length; i++) {
+    const hole = i === o.holeIndex;
+    const s = hole && holeBig ? size * 1.35 : size;
+    ctx.save();
+    ctx.font = `bold ${s}px ${FONT}`;
+    ctx.shadowColor = hole ? "#ffd76a" : o.color;
+    ctx.shadowBlur = hole ? (holeBig ? 28 : 14) : 12;
+    ctx.fillStyle = hole && holeBig ? "#ffe9a8" : o.color;
+    ctx.fillText(chars[i], x, top + cellH * (i + 0.5));
+    ctx.restore();
+  }
+  ctx.restore();
+}
+function rowsWord(o, x, top, lineH, size) {
+  const chars = [...o.word], half = Math.ceil(chars.length / 2);
+  ctx.save();
+  ctx.textAlign = "center"; ctx.font = `bold ${size}px ${FONT}`;
+  ctx.shadowColor = o.color; ctx.shadowBlur = 10; ctx.fillStyle = o.color;
+  ctx.fillText(chars.slice(0, half).join(""), x, top + lineH * 0.8);
+  ctx.fillText(chars.slice(half).join(""), x, top + lineH * 1.8);
+  ctx.restore();
+}
+/* extra "life" that is part of the object, never a frame around a word */
+const GLYPH = {
+  forge(o, bob) {                                // embers rising out of the hearth word
+    ctx.save();
+    for (let i = 0; i < 5; i++) {
+      ctx.globalAlpha = 0.18 + 0.3 * Math.sin(T.t / 260 + i);
+      ctx.fillStyle = "#ffb46a"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.arc(o.x + 8 + i * (o.w - 16) / 4, o.y + o.h * 0.5 - 8 - 10 * ((T.t / 700 + i * 0.37) % 1), 2.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  },
+};
+/* letters drawn one at a time so the word can take the object's shape */
+function drawShapedWord(o, bob) {
+  if (o.glyph === "bed") {                       // b (head) + e stretched into the mattress + d (foot)
+    const chars = [...o.word], baseY = o.y + o.h * 0.72 + bob;
+    let x = o.x;
+    for (let i = 0; i < chars.length; i++) {
+      const w = ctx.measureText(chars[i]).width;
+      const big = i === 0 || i === 2;            // the ascenders of b and d read as head/foot boards
+      ctx.save();
+      ctx.font = `bold ${big ? o.scale * 1.15 : o.scale}px ${FONT}`;
+      if (i === 1) {
+        ctx.translate(x, baseY); ctx.scale(2.15, 1); ctx.fillText(chars[i], 0, 0);
+      } else ctx.fillText(chars[i], x, baseY);
+      ctx.restore();
+      x += w * (i === 1 ? 2.15 : 1);
+    }
+    return;
+  }
+  if (o.glyph === "door") {                      // vertical d-o-o-r: one column of letters is the door
+    const b = o.body, cell = 66, top = b.y + (b.h - cell * 4) / 2;
+    stackWord(o, b.x + b.w / 2, top, cell, 56, o.word[o.holeIndex] === "O");
+    // keyhole halo around the second o — light, not a frame
+    const cx = b.x + b.w / 2, cy = top + cell * 2.5;
+    const open = o.word[o.holeIndex] === "O";
+    const pulse = 0.5 + 0.5 * Math.sin(T.t / 420);
+    ctx.save();
+    ctx.strokeStyle = open ? "#ffe9a8" : "#ffd76a"; ctx.lineWidth = 1.8;
+    ctx.globalAlpha = open ? 0.9 : 0.45 + 0.25 * pulse;
+    ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = open ? 26 : 14;
+    ctx.setLineDash([3, 4]); ctx.lineDashOffset = -T.t / 34;
+    ctx.beginPath(); ctx.arc(cx, cy, open ? 26 : 19 + 2 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
+    return;
+  }
+  if (o.glyph === "window") {                    // the letters themselves are the panes: two rows
+    rowsWord(o, o.x + o.w / 2, o.y + bob, 22, 22);
+    return;
+  }
+  if (o.glyph === "camp" || o.glyph === "cage") { // tall props read vertically
+    stackWord(o, o.x + o.w / 2, o.y - 10 + bob, 26, 30, false);
+    if (o.glyph === "camp") {
+      ctx.save();
+      ctx.globalAlpha = 0.35 + 0.35 * Math.sin(T.t / 300);
+      ctx.fillStyle = "#ff9a5a"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(o.x + o.w + 16, o.y + o.h + 22 + bob, 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    return;
+  }
+  ctx.fillText(o.word, o.x, o.y + o.h * 0.72 + bob);
+}
+function drawPads() {
+  ctx.save();
+  SLOTS.forEach((s, i) => {
+    const taken = !!blockAt(i);
+    ctx.strokeStyle = taken ? "#ffd76a" : "#6a6a92";
+    ctx.globalAlpha = taken ? 0.9 : 0.55 + 0.2 * Math.sin(T.t / 500 + i);
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]); ctx.lineDashOffset = -T.t / 50;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(s.x - 46, s.y - 24, 92, 48, 10);
+    else ctx.rect(s.x - 46, s.y - 24, 92, 48);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = taken ? "#ffd76a" : "#8a8ab0";
+    ctx.font = `bold 11px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), s.x, s.y + 34);
+  });
+  ctx.restore();
+}
+function drawWord(o) {
+  const P = G.player;
+  const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
+  const near = Math.hypot(cx - (P.x + P.w / 2), cy - (P.y + P.h / 2)) < 110;
+  const pulse = 0.5 + 0.5 * Math.sin(T.t / 420);
+  ctx.save();
+  ctx.globalAlpha = o.alpha ?? 1;
+  if (o.vertical && o.hole) {                    // vertical wall: one letter per cell, stacked
+    ctx.font = `bold ${o.scale}px ${FONT}`;
+    const big = o.word[o.holeIndex] === "O";
+    ctx.shadowColor = big ? "#ffd76a" : "#8a8aa8"; ctx.shadowBlur = big ? 26 : 12;
+    ctx.fillStyle = o.color;
+    const chars = [...o.word];
+    for (let i = 0; i < chars.length; i++) {
+      const glow = i === o.holeIndex ? 0.25 * pulse : 0;
+      ctx.globalAlpha = (o.alpha ?? 1) * (0.82 + 0.18 * Math.sin(T.t / 900 + i)) + glow;
+      ctx.fillText(chars[i], o.x + 6, i * CELL + CELL * 0.78);
+    }
+    const [g0, g1] = holeBand(o);
+    ctx.globalAlpha = o.alpha ?? 1;
+    ctx.strokeStyle = big ? "#ffe9a8" : "#ffd76a"; ctx.lineWidth = big ? 2.4 : 1.6;
+    ctx.setLineDash([5, 5]); ctx.lineDashOffset = -T.t / 40;
+    ctx.shadowBlur = big ? 24 : 10; ctx.shadowColor = "#ffd76a";
+    ctx.strokeRect(o.x + 2, g0 + 4, o.w - 4, g1 - g0 - 8);
+    ctx.setLineDash([]);
+    if (near) keycapBadge(o.x + o.w / 2, g0 - 16, "Shift", "#ffd76a");
+    ctx.restore();
+    return;
+  }
+  if (o.fleeing) {
+    o.x += 6; o.alpha = Math.max(0, o.alpha - 0.02);
+  }
+  const bob = Math.sin(T.t / 620 + (o.x + o.y) / 90) * (o.type === "deco" ? 1 : 2.2);
+  ctx.font = `bold ${o.scale}px ${FONT}`;
+  if (o.lethal) {                                // danger aura
+    ctx.save();
+    ctx.globalAlpha = 0.16 + 0.14 * pulse;
+    ctx.fillStyle = "#ff4a5a"; ctx.shadowColor = "#ff4a5a"; ctx.shadowBlur = 40;
+    ctx.beginPath(); ctx.ellipse(cx, o.y + o.h * 0.8, o.w * 0.75, o.h * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+  if (o.dragon) {
+    ctx.save();
+    ctx.globalAlpha = 0.12 + 0.1 * pulse;
+    ctx.strokeStyle = o.color; ctx.lineWidth = 2; ctx.shadowColor = o.color; ctx.shadowBlur = 30;
+    ctx.beginPath(); ctx.ellipse(cx, o.y + o.h / 2, o.w * 0.85 + 18 * pulse, o.h * 0.9 + 12 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  if (o.glyph && GLYPH[o.glyph]) GLYPH[o.glyph](o, bob, pulse);
+  ctx.shadowColor = o.color; ctx.shadowBlur = (o.interact || o.hole || o.dragon) ? 16 + 10 * pulse : 10;
+  ctx.fillStyle = o.color;
+  drawShapedWord(o, bob);
+  ctx.shadowBlur = 0;
+  // quest marker: a bobbing gold "!" over story characters and quest points
+  const qTop = o.body ? o.body.y : o.y;
+  const questOn = o.quest && !G.flags[o.quest];
+  if (questOn) {
+    const qb = Math.sin(T.t / 380) * 3;
+    ctx.save();
+    ctx.font = `bold 26px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffe9a8"; ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = 22;
+    ctx.fillText("!", cx, qTop - 26 + qb);
+    ctx.globalAlpha = 0.35 + 0.3 * pulse;
+    ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(cx, qTop - 26 + qb, 15 + 2 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
+  }
+  if (o.glyph === "door" && o.hole && !doorOpen(o) && nearRect(o, 100))
+    keycapBadge(o.x + o.w / 2, o.body.y - 32 - (questOn ? 30 : 0), "Shift", "#ffd76a");
+  if (o.interact && !o.dragon) {                 // interactable: glowing baseline + key cap
+    const g = ctx.createLinearGradient(o.x, 0, o.x + o.w, 0);
+    g.addColorStop(0, "#ffd76a00"); g.addColorStop(.5, "#ffd76a" + (near ? "e6" : "80")); g.addColorStop(1, "#ffd76a00");
+    ctx.fillStyle = g;
+    ctx.fillRect(o.x, o.y + o.h + 4 + bob, o.w, 3);
+    if (near) keycapBadge(o.x + o.w / 2, o.y - 18 - (questOn ? 30 : 0) + bob, "F", "#ffe9a8");
+  }
+  ctx.restore();
+}
+function drawPlayer() {
+  const P = G.player, big = G.flags.heroBig;
+  T.trail.push({ x: P.x, y: P.y });
+  if (T.trail.length > 9) T.trail.shift();
+  ctx.save();
+  for (let i = 0; i < T.trail.length; i++) {
+    const t = T.trail[i];
+    ctx.globalAlpha = 0.05 + 0.05 * (i / T.trail.length);
+    ctx.fillStyle = big ? "#ffe9a8" : "#c8c8e8";
+    ctx.font = `bold ${(big ? 64 : 56) * (0.6 + 0.4 * i / T.trail.length)}px italic ${FONT}`;
+    ctx.fillText(P.ch, t.x, t.y + P.h);
+  }
+  const bob = Math.sin(T.t / 260) * 2;
+  ctx.globalAlpha = 1;
+  ctx.shadowColor = big ? "#ffd76a" : "#a8b8ff"; ctx.shadowBlur = big ? 40 : 22;
+  ctx.font = `bold ${big ? 64 : 56}px italic ${FONT}`;
+  ctx.fillStyle = big ? "#fff3cf" : "#eef";
+  ctx.fillText(P.ch, P.x, P.y + P.h + bob);
+  // ground light under the hero
+  ctx.shadowBlur = 0;
+  const g = ctx.createRadialGradient(P.x + P.w / 2, P.y + P.h + 6, 2, P.x + P.w / 2, P.y + P.h + 6, 46);
+  g.addColorStop(0, (big ? "#ffd76a" : "#8a90ff") + "55"); g.addColorStop(1, "#00000000");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.ellipse(P.x + P.w / 2, P.y + P.h + 8, 46, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+function render() {
+  const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
+  const dt = T.last ? Math.min(64, now - T.last) : 16;
+  T.last = now; T.t += dt;
+  const p = palette();
+  paintBackdrop(p, dt);
+  for (const o of objects) drawWord(o);
+  drawPlayer();
+  // case-switch / puzzle-solved flash
+  if (T.flash > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = T.flash * 0.5;
+    const fg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.7);
+    fg.addColorStop(0, T.flashColor); fg.addColorStop(1, "#00000000");
+    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+    T.flash *= 0.9;
+  }
+  // scene transition veil
+  if (T.fade > 0.01) {
+    ctx.save(); ctx.globalAlpha = T.fade; ctx.fillStyle = "#0b0b12"; ctx.fillRect(0, 0, W, H); ctx.restore();
+    T.fade *= 0.86;
+  }
+  if (G.scene === "gate") drawPads();
+  // the objective and the story text live in the side panel, not on the stage
+  updateStory();
+}
+function followHeld() {
+  if (!G.held) return;
+  const P = G.player, h = G.held;
+  h.x = P.x + P.w / 2 - h.w / 2;
+  h.y = P.y - h.h * 0.9;
+  if (h.body) { h.body.x = h.x; h.body.y = P.y - h.body.h - 6; }
+  h.slot = null;
+}
+function stepGame() {
+  followHeld();
+  if (G.ui === "none" && !G.flags.won) {
+    let dx = 0, dy = 0;
+    if (keys.ArrowLeft || keys.a) dx = -3.2;
+    if (keys.ArrowRight || keys.d) dx = 3.2;
+    if (keys.ArrowUp || keys.w) dy = -3.2;
+    if (keys.ArrowDown || keys.s) dy = 3.2;
+    if (dx || dy) move(dx, dy);
+  }
+  render();
+}
+function tick() {
+  stepGame();
+  requestAnimationFrame(tick);
+}
+
+/* ---------- debug / test hooks ---------- */
+window.game = {
+  get state() { return JSON.parse(JSON.stringify(G)); },
+  get objects() { return objects.map(o => ({ ...o })); },   // full field copy (diagnostics need hole flags etc.)
+  get wall() { return objects.find(o => o.hole) || null; }, // the current vertical wall (with its hole letter), for diagnostics
+  player: G.player,
+  teleport(x, y) { G.player.x = x; G.player.y = y; },
+  setScene, interact() { tryInteract(); },
+  switchCase() { trySwitchCase(); },
+  step(dx, dy) { followHeld(); move(dx, dy); render(); },   // advance one frame synchronously (for tests, independent of rAF)
+  answer(v) { openRiddle();
+    document.getElementById("answer").value = v;
+    document.getElementById("answer").dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Enter" })); },
+  showDialog, hideDialog, win,
+  reset() {
+    G.scene = "home"; G.ui = "none";
+    Object.assign(G.flags, { homeDoorSeen:false, chestSolved:false, hasSwitch:false,
+      homeDoorOpen:false, wood0:false, wood1:false, gotS:false, gotR:false,
+      hasSword:false, hasWood:false, woodSword:false, yardBlockedSeen:false,
+      smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null,
+      holeBig:false, lionFreed:false, wolfGone:false,
+      hasKey:false, doorOpen:false, dragonSmall:false, heroBig:false, won:false });
+    Object.assign(G.player, { ch:"i", x:200, y:300 });
+    wordle.rows = []; wordle.cur = ""; wordleMessage = "";
+    INV.letters = {}; INV.items.length = 0;
+    bench.cur = []; bench.sel = []; craftMessage = "";
+    CROSS.fill = {}; CROSS.bad = []; CROSS.tries = 0; CROSS.solved = false;
+    CROSS.active = { r: 1, c: 0, dir: "A" }; xMessage = "";
+    G.deaths = 0; G.save = null; G.held = null;
+    document.getElementById("storyLog").innerHTML = "";
+    document.querySelector("#dialog .panel").className = "panel";
+    ["ending", "dialog", "input", "wordle", "craft", "cross"].forEach(id =>
+      document.getElementById(id).style.display = "none");
+    hideTitle();
+    setScene("home");
+    savePoint("the bed", false);                // the run always has somewhere to come back to
+  },
+  async tap(key) {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    await new Promise(r => setTimeout(r, 60));
+    document.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true }));
+  },
+  async hold(key, ms) {
+    document.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }));
+    await new Promise(r => setTimeout(r, ms));
+    document.dispatchEvent(new KeyboardEvent("keyup", { key, bubbles: true }));
+  },
+  async wordleType(word) {
+    for (const ch of word) await this.tap(ch);
+    await this.tap("Enter");
+  },
+  get inv() { return { letters: { ...INV.letters }, items: INV.items.map(it => ({ ...it })) }; },
+  get persisted() { return loadPersisted(); },
+  get sentence() { return sentenceNow(); },
+  get gateOpen() { return G.flags.gateOpen; },
+  place(word, i) {                       // simulate dragging a word onto pad i
+    const b = objects.find(o => o.movable && o.word === word);
+    if (!b) return false;
+    const s = SLOTS[i];
+    b.x = s.x - b.w / 2;
+    b.y = s.y - b.h * 0.5;
+    if (b.body) { b.body.x = b.x; b.body.y = s.y - b.body.h / 2; }
+    b.slot = i;
+    checkSentence();
+    return true;
+  },
+  grab(word) {                           // simulate F on a word
+    const b = objects.find(o => o.movable && o.word === word);
+    if (!b) return false;
+    if (G.held === b) {
+      G.held = null;
+      b.x = G.player.x + G.player.w / 2 - b.w / 2;
+      b.y = G.player.y + G.player.h - b.h;
+      if (b.body) { b.body.x = b.x; b.body.y = b.y; }
+      snapBlock(b);
+    } else G.held = b;
+    return true;
+  },
+  showTitle, startNewGame, continueGame, persistSave,
+  get save() { return G.save; },
+  get deaths() { return G.deaths; },
+  get log() { return [...document.getElementById("storyLog").children].map(d => d.className + "|" + d.textContent); },
+  craft(word) {                       // simulate clicking bag letters → Craft
+    for (const ch of word) bagTake(ch);
+    const before = INV.items.length;
+    doCraft();
+    return INV.items.length > before;
+  },
+  combine(a, b) {
+    bench.sel = INV.items.filter(it => it.kind === a || it.kind === b);
+    doCombine();
+    return G.flags.woodSword;
+  },
+  async crossSolve() {                  // fill both words with real key events, then submit
+    for (const w of CROSS_WORDS) {
+      CROSS.active = { r: w.r, c: w.c, dir: w.dir };
+      for (const ch of w.answer) await this.tap(ch);
+    }
+    await this.tap("Enter");
+    return G.flags.smithyOpen;
+  },
+  /* Automated playthrough: Chapter 0 tutorial + four acts (real keyboard events + synchronous stepping) */
+  async testPlaythrough() {
+    const res = [];
+    const ok = (label, cond) => res.push([label, cond ? "PASS" : "FAIL"]);
+    const go = async (px) => {                    // synchronous stepping (does not rely on rAF)
+      let n = 0;
+      while (window.game.player.x < px && n < 500) { window.game.step(3.2, 0); n++; }
+    };
+    this.reset();
+    // Chapter 0, part 1: the hut
+    ok("01 Chapter 0 starts in the hut", window.game.state.scene === "home");
+    const x0 = window.game.player.x;
+    for (let i = 0; i < 10; i++) window.game.step(3.2, 0);
+    ok("02 arrow keys / WASD movement works", window.game.player.x > x0);
+    await this.teleport(120, 300);
+    await this.tap("f");                              // F on the bed = save point
+    ok("03 bed saves the run", !!window.game.save && window.game.save.label === "the bed");
+    this.hideDialog();
+    ok("04 the title screen offers Continue from that save",
+        (window.game.showTitle(), window.game.state.ui === "title" &&
+         !document.getElementById("btnContinue").disabled));
+    document.getElementById("btnContinue").click();
+    ok("05 Continue restores the saved run", window.game.state.scene === "home" &&
+        Math.abs(window.game.player.x - 120) < 2 && window.game.state.ui === "none");
+    window.game.showTitle();
+    document.getElementById("btnNew").click();
+    ok("06 New game restarts at the hut", window.game.state.scene === "home" &&
+        window.game.state.ui === "dialog" && Math.round(window.game.player.x) === 200 &&
+        !window.game.state.flags.chestSolved);
+    this.hideDialog();
+    await this.teleport(300, 380);
+    await this.tap("f");
+    ok("07 the chest opens the word lock", window.game.state.ui === "wordle");
+    await this.wordleType("chest");
+    ok("08 guessing 'chest' opens the lock", window.game.state.flags.chestSolved);
+    this.hideDialog();
+    await this.teleport(320, 260);
+    await this.tap("f");
+    ok("09 picking up the key unlocks Shift", window.game.state.flags.hasSwitch);
+    this.hideDialog();
+    await this.teleport(760, 300);
+    await this.tap("Shift");
+    ok("10 Shift turns the o inside door into O and the door opens", window.game.state.flags.homeDoorOpen);
+    const walkTo = async (scene) => {
+      for (let i = 0; i < 200; i++) {
+        window.game.step(3.2, 0);
+        if (window.game.state.scene === scene) break;
+      }
+    };
+    await walkTo("yard");
+    ok("11 leaving the hut → the clearing", window.game.state.scene === "yard");
+    this.hideDialog();
+    // Chapter 0, part 2: gathering and crafting
+    await this.teleport(190, 270);
+    await this.tap("f");
+    this.hideDialog();
+    await this.teleport(310, 440);
+    await this.tap("f");
+    this.hideDialog();
+    ok("12 taking wood apart yields w/o/o/d twice", window.game.state.flags.wood0 &&
+        window.game.state.flags.wood1 && this.inv.letters.w === 2 &&
+        this.inv.letters.o === 4 && this.inv.letters.d === 2);
+    await this.teleport(520, 190); window.game.step(0.1, 0);
+    await this.teleport(640, 410); window.game.step(0.1, 0);
+    ok("13 the loose letters s and r are picked up", this.inv.letters.s === 1 && this.inv.letters.r === 1);
+    await this.tap("e");
+    ok("14 E opens the inventory and crafting bench", window.game.state.ui === "craft");
+    await this.tap("Escape");
+    ok("15 crafting sword (outline only, transparent inside)",
+        this.craft("sword") && window.game.state.flags.hasSword &&
+        this.inv.items.length === 1 && this.inv.items[0].material === null);
+    ok("16 crafting the material wood", this.craft("wood") && window.game.state.flags.hasWood);
+    ok("17 sword + wood combine into a wooden sword (material fills the outline)",
+        this.combine("sword", "wood") && this.inv.items[0].material === "wood");
+    await this.teleport(800, 300);
+    await walkTo("smithy");
+    ok("18 leaving the clearing with the wooden sword → the smithy", window.game.state.scene === "smithy");
+    this.hideDialog();
+    // Chapter 0, part 3: the crossword lock
+    await this.teleport(790, 240);
+    await this.tap("f");
+    ok("19 the locked door opens the crossword", window.game.state.ui === "cross");
+    await this.tap("d"); await this.tap("o"); await this.tap("g");
+    await this.tap("Enter");
+    ok("20 a wrong answer is tinted red and stays locked", window.game.state.ui === "cross" &&
+        !window.game.state.flags.smithyOpen);
+    ok("21 anvil / iron solved → the lock opens", await this.crossSolve());
+    this.hideDialog();
+    await this.teleport(820, 300);
+    await walkTo("gate");
+    ok("22 leaving the smithy → the sentence gate", window.game.state.scene === "gate");
+    this.hideDialog();
+    this.place("door", 0); this.place("key", 1); this.place("opens", 2);
+    ok("23 a wrong sentence is a branch, not an exit", window.game.sentence === "door key opens" &&
+        !window.game.gateOpen);
+    this.hideDialog();
+    this.place("key", 0); this.place("opens", 1); this.place("door", 2);
+    ok("24 'key opens door' opens the gate", window.game.gateOpen &&
+        window.game.sentence === "key opens door");
+    this.hideDialog();
+    await this.teleport(820, 300);
+    await walkTo("village");
+    ok("25 leaving the gate → the village (Chapter 0 complete)", window.game.state.scene === "village");
+    this.hideDialog();
+    // Act 1: the lowercase o blocks the hero
+    await this.teleport(700, 202);
+    await go(940);
+    ok("26 the lowercase o blocks the hero", window.game.state.scene === "village" &&
+        window.game.player.x < 800);
+    // switch case → pass the uppercase O
+    await this.tap("Shift");
+    await go(940);
+    ok("27 the uppercase O lets the hero through → the forest", window.game.state.scene === "forest");
+    // Act 2: the camp saves, the wolf kills, the l→I swap opens the cage
+    await this.teleport(120, 160);
+    await this.tap("f");
+    ok("28 resting at the camp saves the run", !!window.game.save &&
+        window.game.save.label === "the forest camp");
+    this.hideDialog();
+    await this.teleport(760, 300);
+    window.game.step(0.1, 0);
+    ok("29 touching the wolf is fatal and rewinds to the camp", window.game.deaths === 1 &&
+        window.game.state.scene === "forest" &&
+        Math.abs(window.game.state.player.x - 120) < 2);
+    this.hideDialog();
+    await this.teleport(230, 260);
+    await this.tap("Shift");
+    await new Promise(r => setTimeout(r, 700));
+    ok("30 the l→I swap opens the cage and frees the lion", window.game.state.flags.lionFreed &&
+        window.game.state.flags.wolfGone);
+    await go(940);
+    ok("31 after the wolf flees → the tower", window.game.state.scene === "tower");
+    // Act 3: the chest riddle gold → key → door
+    await this.teleport(230, 290);
+    await this.tap("f");
+    this.answer("gold");
+    ok("32 the riddle gold → key", window.game.state.flags.hasKey);
+    await this.teleport(560, 260);
+    await go(940);
+    ok("33 the door opens → the dragon", window.game.state.scene === "dragon");
+    // Act 4: talk to the dragon + case switch → the ending
+    await this.teleport(740, 250);
+    await this.tap("f");
+    await this.switchCase();
+    await new Promise(r => setTimeout(r, 2400));
+    ok("34 DRAGON shrinks → the ending", window.game.state.flags.dragonSmall &&
+        window.game.state.flags.won && window.game.state.flags.heroBig);
+    return res;
+  },
+};
+
+document.getElementById("btnCraft").onclick = doCraft;
+document.getElementById("btnClear").onclick = () => { returnAll(); renderCraft(); };
+document.getElementById("btnCombine").onclick = doCombine;
+document.getElementById("btnPick").onclick = crossSubmit;
+document.getElementById("btnNew").onclick = startNewGame;
+document.getElementById("btnContinue").onclick = continueGame;
+
+window.game.reset();
+showTitle();
+
+tick();
+</script>
+</body>
+</html>
