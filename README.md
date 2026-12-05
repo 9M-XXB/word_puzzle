@@ -1,6 +1,6 @@
 # The Letter i
 
-A browser puzzle adventure where English words form the world. Push movable words from one sentence into a blank in another; fixed words become walls. Letter locks, crafting, case changes, riddles, crosswords, and story choices support the box-pushing puzzles.
+A browser puzzle adventure where English words form the world. Move words from one sentence into a blank in another; fixed words shape the landscape. Letter locks, crafting, case changes, riddles, crosswords, and story choices deepen the journey.
 
 ## Play
 
@@ -30,13 +30,13 @@ The first Ctrl+S opens the save selector. After loading a slot, Ctrl+S quick-sav
 
 ## Chapter 0 tutorial
 
-The opening chapter teaches the core controls and existing mechanics through five box-pushing scenes: the room's word lock and case switch, the clearing's whole-word gathering and sword crafting, the smithy's crossword, the sentence gate, and the Cinder Room. After crafting the wooden sword, stand near either end of a harvestable word and F cuts the nearest end letter. In the Cinder Room, flint yields only the required F and I, ember yields only R and E, and the crafted FIRE burns W from `wheat` to reveal `heat` in the destination sentence.
+The opening chapter teaches the controls as part of i's story across five scenes. In the little room, push the chest-word out of its first sentence, then hold X and draw it down into the red blank. The clearing teaches whole-word gathering before the sword, loose letters, crafting, and combining materials. At the smithy, F cuts the nearest end-letter and opens the crossword; the sentence gate teaches word order, linked words, and R to restore a tangled line. In the Cinder Room, flint gives F then I, ember gives R then E, and crafted FIRE burns W from `wheat` to reveal `heat` in the waiting sentence. Ctrl+S keeps a copy of the journey.
 
-Chapters 1–10 each center on a box-pushing puzzle and combine it with branching choices, riddles, word locks, crosswords, letter cutting, case changes, or word splitting. Scene complexity rises toward three endings shaped by earlier choices. Each post-tutorial chapter shows a timer and adds a right-panel hint at 30 and 60 seconds of active play. The game has 15 scenes across 11 chapters, including Chapter 0.
+Chapters 1–10 each center on moving words between sentences and combine that action with branching choices, riddles, word locks, crosswords, letter cutting, case changes, or word splitting. Scene complexity rises toward three endings shaped by earlier choices. Each post-tutorial chapter shows a timer and adds a right-panel hint at 30 and 60 seconds of active play. The game has 15 scenes across 11 chapters, including Chapter 0.
 
 ## Audio and checks
 
-The score is a gentle Web Audio loop. Movement, box pushes, sword cuts, and letter breaks have separate synthesized sound effects. Audio starts after the first user gesture; the music can be muted with the in-game button.
+The score is a gentle Web Audio loop. Movement, word movement, sword cuts, and letter breaks have separate synthesized sound effects. Audio starts after the first user gesture; the music can be muted with the in-game button.
 
 To run the built-in playthrough, open the browser developer console and run:
 

@@ -4,9 +4,9 @@ The game is a single-file Canvas 2D project in `index.html`. `serve.py` is an op
 
 ## Main loop
 
-Every scene is a 12×5 word board. Movable word boxes and their collision bodies use the same fixed cell rectangle; blank targets use the same grid coordinates. Pushes are discrete, one-cell moves, and a line of adjacent movable words can be pushed together when the destination cells are clear. Hold X and move away from a word directly behind the player to pull it one cell forward. Fixed story words block movement. Press R to rebuild the current board after a bad push.
+Every scene is a 12×5 word board. Each movable word and its collision area use the same fixed cell; blank targets use those same coordinates. Words move one cell at a time, and adjacent movable words can travel together when the spaces ahead are clear. Hold X and move away from a word directly behind i to draw it one cell forward. Fixed story words block movement. Press R to restore the current scene's starting arrangement.
 
-The playable route has 15 scenes across 11 chapters. Chapter 0 is the five-scene tutorial: room, clearing, smithy, sentence gate, and Cinder Room. Chapters 1–10 each add a box-pushing puzzle and combine it with at least one of the original mechanics: case changes, word locks, letter cutting, a riddle, a crossword, word splitting, or a story choice. Puzzle complexity increases through the route, and the final choice depends on earlier decisions.
+The playable route has 15 scenes across 11 chapters. Chapter 0 is the five-scene story tutorial: in the room, push the chest-word out of its first sentence, then hold X and draw it down into the blank; later scenes teach letter gathering, crafting, cutting, sentence order, case changes, and the Cinder Room recipe. Chapters 1–10 each combine moving words between sentences with at least one other mechanic: case changes, word locks, letter cutting, a riddle, a crossword, word splitting, or a story choice. Puzzle complexity increases through the route, and the final choice depends on earlier decisions.
 
 After Chapter 0, each chapter has its own active-play timer. The right-hand objective panel reveals a scene-specific hint after 30 seconds and a second hint after 60 seconds. Time pauses while a dialog or puzzle panel is open and restarts when the scene is reset.
 

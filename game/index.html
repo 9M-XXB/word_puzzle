@@ -265,7 +265,7 @@ const G = {
   scene: "home",
   ui: "none",                                  // none | dialog | input | wordle | craft | cross | saves | burning
   flags: { homeDoorSeen:false, chestSolved:false, hasSwitch:false, homeDoorOpen:false,
-           homeChestPlaced:false, homeDoorCase:false,
+           homeChestPlaced:false, homeDoorCase:false, homePushTutorialDone:false, homePullTutorialDone:false,
            cinderWheatPlaced:false, cinderFireCrafted:false, cinderBurned:false, cinderOpen:false,
            cinderFlintTaken:false, cinderEmberTaken:false,
            cinderFlintF:false, cinderFlintI:false, cinderEmberR:false, cinderEmberE:false,
@@ -362,7 +362,7 @@ function setScene(name) {
   T.sceneElapsed = 0; T.hintLevel = 0; T.scrollObjective = false;
   T.fade = 1; seedMotes();
   ctx.font = `bold 56px ${FONT}`;
-  // Every chapter now uses the same cell-based box-pushing playfield.
+  // Every chapter now uses the same cell-based word-grid playfield.
   if (PUSH_SCENES[name]) { buildPushScene(name); return; }
   if (name === "home") {
     objects.push(wordObj("i's Room", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
@@ -703,11 +703,11 @@ const GRID_SCENES = {
 // Each board is a small manuscript: fixed sentence words block movement,
 // movable words leave one sentence and fill an outlined space in another.
 const PUSH_SCENES = {
-  home: { title:"The Little Room", intro:"The chest leaves “I found a chest inside the hut” and fills the blank in “Now push the ___ through the door.” Then open its word lock and the door's small o.", words:[["chest",4,1]], fixed:[["I",1,1],["found",2,1],["a",3,1],["inside",5,1],["the",6,1],["hut.",7,1],["Now",1,3],["push",2,3],["the",3,3],["through",5,3],["the",6,3],["door.",7,3]], pads:[[4,3]], start:[1,2], correct:"chest", flag:"homeChestPlaced", success:"“Now push the chest through the door.” The words describe what you did. The lock inside the chest still holds a key." },
-  yard: { title:"The Clearing", intro:"Move wood from “The storm left wood across the yard” into “Turn that fallen ___ into a sword.” Before the wooden sword is ready, press F beside each wood word to gather it whole. Then craft sword and wood and combine them at the bench.", words:[["wood",4,1]], fixed:[["The",1,1],["storm",2,1],["left",3,1],["across",5,1],["the",6,1],["yard.",7,1],["Turn",1,3],["that",2,3],["fallen",3,3],["into",5,3],["a",6,3],["sword.",7,3]], pads:[[4,3]], start:[1,2], correct:"wood", flag:"yardPushOpen", success:"“Turn that fallen wood into a sword.” The clearing's sentence becomes your next task." },
-  smithy: { title:"The Ruined Smithy", intro:"Move iron from “The forge needs iron for the door” into “At last the ___ breaks the latch.” With the wooden sword, stand near either end of anvil or iron and press F to cut the nearest end letter. Then solve the smithy's crossword.", words:[["iron",4,1]], fixed:[["The",1,1],["forge",2,1],["needs",3,1],["for",5,1],["the",6,1],["door.",7,1],["At",1,3],["last",2,3],["the",3,3],["breaks",5,3],["the",6,3],["latch.",7,3]], pads:[[4,3]], start:[1,2], correct:"iron", flag:"smithyIronPlaced", success:"“At last the iron breaks the latch.” The iron word frees the way; the crossword still guards it." },
-  gate: { title:"The Sentence Gate", intro:"The rule's words begin in “The rule reads: door opens key.” Push them into “Remember this rule: ___ ___ ___.” in the right order.", words:[["door",4,1],["opens",5,1],["key",6,1]], fixed:[["The",1,1],["rule",2,1],["reads:",3,1],[".",7,1],["Remember",1,3],["this",2,3],["rule:",3,3],[".",7,3]], pads:[[4,3],[5,3],[6,3]], start:[1,2], correct:"key opens door", flag:"gateOpen", success:"“Remember this rule: key opens door.” The sentence opens the gate." },
-  cinder: { title:"The Cinder Room", intro:"Move wheat from “The wheat feeds a fire” into “The ___ guides you home.” Press F on flint for only its required F and I, and on ember for only R and E. Craft fire with E, then press F beside the wheat. Your wooden sword will strike a spark; the flame deletes W and changes WHEAT into HEAT.", words:[["wheat",2,1]], fixed:[["The",1,1],["feeds",3,1],["a",4,1],["fire.",5,1],["The",1,3],["guides",3,3],["you",4,3],["home.",5,3]], pads:[[2,3]], start:[1,2], correct:"wheat", flag:"cinderWheatPlaced", success:"“The wheat guides you home.” The sentence is ready for a spark. Gather the letters for FIRE, then craft it." },
+  home: { title:"The Little Room", intro:"At daybreak, lowercase i wakes in a room where the sun's sentence has lost its chest. Arrows or WASD carry i across the page. Lean into the chest-word to push it out of its old line; it slips above you. Hold X and step down to draw it toward the red blank, one space at a time. The door's tiny o is still asleep.", words:[["chest",4,1]], fixed:[["I",1,1],["found",2,1],["a",3,1],["inside",5,1],["the",6,1],["hut.",7,1],["Now",1,3],["push",2,3],["the",3,3],["through",5,3],["the",6,3],["door.",7,3]], pads:[[4,3]], start:[1,2], correct:"chest", flag:"homeChestPlaced", success:"The chest settles into the sentence: “Now push the chest through the door.” The old words stir, as if they remember another way to move." },
+  yard: { title:"The Clearing", intro:"Beyond the door, the storm has left two fallen wood-words between the lines: “The storm left wood across the yard” and “Turn that fallen ___ into a sword.” Before the wooden sword is made, F gathers a nearby word whole; the broken chest's name is waiting back in the room. Loose s and r wake underfoot. E opens the satchel, where letters can become SWORD and WOOD; press F at the bench to join those words and wake a wooden blade. Ctrl+S opens four pages for keeping the journey; once one holds it, later saves return to that page.", words:[["wood",4,1]], fixed:[["The",1,1],["storm",2,1],["left",3,1],["across",5,1],["the",6,1],["yard.",7,1],["Turn",1,3],["that",2,3],["fallen",3,3],["into",5,3],["a",6,3],["sword.",7,3]], pads:[[4,3]], start:[1,2], correct:"wood", flag:"yardPushOpen", success:"“Turn that fallen wood into a sword.” The sentence has become a blade, and the first letter-cutting lesson waits at the smithy." },
+  smithy: { title:"The Ruined Smithy", intro:"The cold forge's sentence has lost its iron: “The forge needs iron for the door” and “At last the ___ breaks the latch.” The wooden sword can cut a word now. Stand by its left or right end and press F; the nearest end-letter flashes, then falls into Materials. Gather ANVIL across and IRON down from the anvil and iron words. F opens the latch's crossword; type both answers and press Enter.", words:[["iron",4,1]], fixed:[["The",1,1],["forge",2,1],["needs",3,1],["for",5,1],["the",6,1],["door.",7,1],["At",1,3],["last",2,3],["the",3,3],["breaks",5,3],["the",6,3],["latch.",7,3]], pads:[[4,3]], start:[1,2], correct:"iron", flag:"smithyIronPlaced", success:"“At last the iron breaks the latch.” Your little blade has turned the end of a word into the key to a crossword." },
+  gate: { title:"The Sentence Gate", intro:"The corridor has kept the rule in the wrong order: “The rule reads: door opens key.” Let the three words cross into “Remember this rule: ___ ___ ___.” Printed words are fixed; a line of touching movable words can travel together when the space ahead is clear. If the line tangles, R returns the words to their first places.", words:[["door",4,1],["opens",5,1],["key",6,1]], fixed:[["The",1,1],["rule",2,1],["reads:",3,1],[".",7,1],["Remember",1,3],["this",2,3],["rule:",3,3],[".",7,3]], pads:[[4,3],[5,3],[6,3]], start:[1,2], correct:"key opens door", flag:"gateOpen", success:"“Remember this rule: key opens door.” The sentence opens the gate, and the fire-lit room beyond is waiting." },
+  cinder: { title:"The Cinder Room", intro:"Ash has scattered the wheat between two lines: “The wheat feeds a fire” and “The ___ guides you home.” The wooden sword will take the nearest end-letter from ordinary words. Flint and ember keep a different recipe: press F at flint for F, then I; press F at ember for R, then E. E shapes FIRE from those four letters. Set WHEAT in its blank, then press F beside it: the wooden sword flashes, the spark takes W, and HEAT changes the sentence.", words:[["wheat",2,1]], fixed:[["The",1,1],["feeds",3,1],["a",4,1],["fire.",5,1],["The",1,3],["guides",3,3],["you",4,3],["home.",5,3]], pads:[[2,3]], start:[1,2], correct:"wheat", flag:"cinderWheatPlaced", success:"“The wheat guides you home.” The sentence is ready for a spark. Gather FIRE from flint and ember, then let the wooden sword carry its flame to the word." },
   village: { title:"The Village of i", intro:"Chapter 1 · The elder says the dragon erased the town's name from the book. Push the key into “The stronghold finally admits the ___.”, then stand by its small o and Shift it to O so the key can pass.", words:[["key",5,1]], fixed:[["The",1,1],["elder",2,1],["found",3,1],["a",4,1],["near",6,1],["the",7,1],["old",8,1],["wall.",9,1],["The",5,3],["stronghold",6,3],["finally",7,3],["admits",8,3],["the",9,3],[".",11,3],["The",1,4],["small",2,4],["o",3,4],["keeps",4,4],["keys",5,4],["out.",6,4]], pads:[[10,3]], start:[1,2], correct:"key", flag:"villageKeyPlaced", success:"“The stronghold finally admits the key.” Its small o grows into O, and the key fits through. The elder remembers the wolf-keeper who guards the forest road." , timedHints:["The key must reach the small o at the stronghold before Shift can change it.","Push the key to the o at (7,2), stand beside it, press Shift, then push the key through to the sentence blank."] },
   forest: { title:"The Dark Forest", intro:"Chapter 2 · The forest offers two answers to the wolf: “The wolf hears: spare” and “Or it cries: slay.” Push either into “I choose to ___ the wolf.”, then Shift beside the caged lion to change lion into Iion and clear the dangerous path.", words:[["spare",4,1],["slay",4,3]], fixed:[["The",1,1],["wolf",2,1],["hears:",3,1],[".",5,1],["Or",1,3],["it",2,3],["cries:",3,3],[".",5,3],["I",1,2],["choose",2,2],["to",3,2],["the",5,2],["wolf.",6,2]], pads:[[4,2]], start:[1,0], flag:"forestChoicePlaced", pick:{ spare:{flag:"mercy",value:true,text:"You move “spare” into the choice sentence. The wolf lowers its head and leaves. The forest will remember mercy."}, slay:{flag:"mercy",value:false,text:"You move “slay” into the choice sentence. The wolf vanishes into the ink. The forest will remember fear."} }, success:"The freed lion drives the wolf from the road. The tower rises beyond the trees.", timedHints:["The word in the choice blank records the branch; the lion still needs its case changed.","Place either spare or slay at the middle blank, then stand next to lion and press Shift. The lion's roar removes the wolf hazard."] },
   tower: { title:"The Dragon's Tower", intro:"Chapter 3 · A chest and a word-key guard the stair. Push key into “The dragon awaits a ___ from the stairs.”, solve the chest's four-letter riddle, take its golden key, then approach the stair lock.", words:[["key",5,1]], fixed:[["The",1,1],["chest",2,1],["hides",3,1],["a",4,1],["beneath",6,1],["the",7,1],["stairs.",8,1],["The",1,3],["dragon",2,3],["awaits",3,3],["a",4,3],["from",6,3],["the",7,3],["stairs.",8,3]], pads:[[5,3]], start:[1,2], correct:"key", flag:"towerKeyPlaced", success:"“The dragon awaits a key from the stairs.” The pushed word-key and the golden key turn the lock together.", timedHints:["The pushed key fills the sentence, but the stairs also need the small golden key inside the chest.","Push key to the lower blank, press F by the chest and answer GOLD, pick up the revealed key, then walk beside the stair lock."] },
@@ -747,7 +747,7 @@ function buildPushScene(name) {
     boxId:`${name}-${i}`,surgeryId:d.surgery?`${name}-word-${i}`:null,
     body:{x:0,y:0,w:GCELL-8,h:GCELL-8}});objects.push(b);setBlockCell(b,c,r);});
   addSceneMechanics(name);
-  G.hint=d.intro+"\nPush the outlined word into the red blank. Fixed sentence words are walls; press R to reset the board.";
+  G.hint=d.intro+( ["home","yard","smithy","gate","cinder"].includes(name) ? "" : "\nThe red blank marks where this sentence is waiting.");
 }
 function setupGrid(layout) {
   G.grid = { scene: G.scene, layout };
@@ -842,7 +842,7 @@ function gridCellBlocked(c,r) { return !!wallAtCell(c,r) || (!!holeAtCell(c,r)&&
 function canLeaveScene() {
   const f=G.flags;
   switch(G.scene) {
-    case "home": return f.homeChestPlaced&&f.chestSolved&&f.hasSwitch&&f.homeDoorCase;
+    case "home": return f.homeChestPlaced&&f.homePushTutorialDone&&f.homePullTutorialDone&&f.chestSolved&&f.hasSwitch&&f.homeDoorCase;
     case "yard": return f.yardPushOpen&&f.woodSword;
     case "smithy": return f.smithyIronPlaced&&f.smithyWordSolved;
     case "gate": return f.gateOpen;
@@ -874,22 +874,27 @@ function progressHint() {
   if(canLeaveScene()) return "The way east is open.";
   switch(G.scene) {
     case "home":
-      if(!f.homeChestPlaced) return "Push chest from its first sentence into the red blank in the next line.";
-      if(!f.chestSolved) return "Before you have the wooden sword, press F on the broken chest to gather the whole word into Materials. Then press F beside the pushed chest to solve its word lock.";
-      if(!f.hasSwitch) return "Pick up the key from the chest. It gives you the power to change case.";
-      return "Stand beside the door and press Shift to grow its o into O.";
+      if(!f.homePushTutorialDone) return "Stand beneath the chest-word and lean into it once to send it upward, out of its old sentence.";
+      if(!f.homeChestPlaced&&!f.homePullTutorialDone) return "It slipped above you. Walk to the space beneath it, hold X, and step down to draw it toward the red blank.";
+      if(f.homeChestPlaced&&!f.homePullTutorialDone) return "Now try the room's other motion: stand with the chest just behind you, hold X, and step away once so it follows.";
+      if(!f.homeChestPlaced&&f.homePullTutorialDone) return "Walk beneath the chest-word, hold X, and step down repeatedly until it reaches the red blank.";
+      if(!f.chestSolved) return f.brokenChestTaken
+        ? "The gathered letters spell CHEST. Press F beside the chest in the sentence; its lock asks what it is called."
+        : "The broken chest-word is brittle. Before you own a sword, stand near it and press F to gather its whole name. Then press F beside the chest in the sentence; its lock asks what it is called.";
+      if(!f.hasSwitch) return "The lock has yielded a key. Stand beside it and press F; its teeth can turn a lowercase letter into its capital form.";
+      return "The door's little o is the keyhole. Stand beside it and press Shift to grow it into O.";
     case "yard":
-      if(!f.yardPushOpen) return "Move wood out of the first sentence and into the blank in the sword sentence.";
-      return "Before the sword is ready, press F on each wood word to gather it whole. Collect loose s/r, craft sword and wood, then combine them at the bench. Afterward, F cuts the nearest end of a word.";
+      if(!f.yardPushOpen) return "The lower sentence is waiting for the fallen wood-word. Walk into it from a clear side to move it there.";
+      return "F gathers each nearby wood-word whole until the sword is made; walk over loose s and r too. Press E to shape SWORD and WOOD, switch to fusion, select both, and Combine.";
     case "smithy":
-      if(!f.smithyIronPlaced) return "Move iron from the forge's sentence into the blank in the latch sentence.";
-      return "With the wooden sword, stand near either end of anvil or iron and press F to cut that end letter. Then press F at the door to solve its crossword.";
-    case "gate": return "Move the rule's words into the blanks below to write “key opens door.”";
+      if(!f.smithyIronPlaced) return "The latch line is missing iron. Guide that word down from the forge's sentence.";
+      return "Stand by either end of ANVIL or IRON and press F to take the nearest letter. Gather ANVIL across and IRON down; press F at the latch, type both words, then press Enter.";
+    case "gate": return "The rule reads “door opens key.” Let the words settle into “key opens door.” Touching words travel together if the space beyond is clear; R restores their first places.";
     case "cinder":
       { const b=objects.find(o=>o.boxId==="cinder-0"),g=PUSH_SCENES.cinder.pads[0];
-      if(!f.cinderBurned&&(!b||b.cell.c!==g[0]||b.cell.r!==g[1])) return "Push WHEAT from its sentence into the blank in “The ___ guides you home.”"; }
-      if(!f.cinderFireCrafted) return "Press F on FLINT to collect its required F, then press F again for I. Do the same on EMBER for R and E, then press E to craft FIRE.";
-      if(!f.cinderBurned) return "Stand beside the placed WHEAT and press F. Your wooden sword will spark the crafted FIRE and burn away W.";
+      if(!f.cinderBurned&&(!b||b.cell.c!==g[0]||b.cell.r!==g[1])) return "WHEAT has slipped from the fire-line. Guide it into the red blank in “The ___ guides you home.”"; }
+      if(!f.cinderFireCrafted) return "FLINT gives F, then I; EMBER gives R, then E. Press F at each word for its letters, then E to shape FIRE.";
+      if(!f.cinderBurned) return "WHEAT is in its place. Stand beside it and press F; the wooden sword will strike the spark and let the fire take W.";
       return "The new sentence reads “The HEAT guides you home.” Head east.";
     case "village":
       if(!f.holeBig) return blockAtCell(6,2)?"The key waits at the small o. Stand beside it and press Shift to open the passage.":"Move the key into the stronghold sentence; stop at its small o.";
@@ -952,6 +957,11 @@ function updateSlot(b) {
     if (!sc) return;
     if (b.cell && b.cell.c === sc[0] && b.cell.r === sc[1]) b.slot = i;
   });
+  if(G.scene==="home") {
+    const chest=objects.find(o=>o.boxId==="home-0"),goal=slotCell(SLOTS[0]);
+    G.flags.homeChestPlaced=!!(chest&&goal&&chest.cell.c===goal[0]&&chest.cell.r===goal[1]);
+    refreshSceneFlags();
+  }
   if (GATE.choice && b.slot !== null) { endGame(b.word); return; }
   checkSentence();
 }
@@ -986,6 +996,7 @@ function gridStep(dx, dy,pulling=!!keys.x) {
   if (nr < 0 || nr >= GROWS || nc < 0) return;
   if (nc >= GCOLS) { if (r===2) tryGridExit(); return; }
   const front=blockAtCell(nc,nr),back=pulling?blockAtCell(c-dx,r-dy):null;
+  if(G.scene==="home"&&pulling&&back&&!G.flags.homePushTutorialDone) { G.hint=progressHint(); return; }
   if(!front&&gridCellBlocked(nc,nr)) return;
   let chain=[];
   if(front) {
@@ -993,6 +1004,11 @@ function gridStep(dx, dy,pulling=!!keys.x) {
     if(!chain.length) return;
   }
   if(back&&(back.burned||back.held)) pulling=false;
+  const didPull=!!(pulling&&back);
+  const firstHomePush=G.scene==="home"&&chain.length&&!G.flags.homePushTutorialDone;
+  const firstHomePull=G.scene==="home"&&didPull&&G.flags.homePushTutorialDone&&!G.flags.homePullTutorialDone;
+  if(firstHomePush) G.flags.homePushTutorialDone=true;
+  if(firstHomePull) G.flags.homePullTutorialDone=true;
   const moved=[];
   for(let i=chain.length-1;i>=0;i--) { setBlockCell(chain[i],chain[i].cell.c+dx,chain[i].cell.r+dy);moved.push(chain[i]); }
   if(pulling&&back) { setBlockCell(back,c,r);moved.push(back); }
@@ -1000,6 +1016,9 @@ function gridStep(dx, dy,pulling=!!keys.x) {
   playMoveSound(!!front||!!(pulling&&back));
   placePlayerCell(nc, nr);
   collectGridLetters();
+  if(firstHomePush) logLine("i leans into the chest-word. It slides one space, leaving its old sentence behind.");
+  if(firstHomePull) logLine("Holding X, i steps away. The chest-word follows into the space i left.");
+  if(G.scene==="home"&&(front||didPull)) G.hint=progressHint();
   if (hazardAtCell(nc,nr)&&!G.flags.wolfGone) die("A wolf caught you on the narrow path.");
 }
 function tryGridExit() {
@@ -1024,6 +1043,7 @@ function restartGridScene() {
   if (!G.grid || !d) return;
   const savedCuts=Object.fromEntries(objects.filter(o=>o.cutId).map(o=>[o.cutId,o.word]));
   const preservePlan=G.scene==="bridge"&&G.flags.bridgePlanCut;
+  if(G.scene==="home") { G.flags.homeChestPlaced=false;refreshSceneFlags(); }
   G.held=null;
   setScene(G.scene);
   for(const o of objects) if(o.cutId&&Object.prototype.hasOwnProperty.call(savedCuts,o.cutId)) {
@@ -1038,7 +1058,9 @@ function restartGridScene() {
     if(b) { b.word=G.flags.cinderBurned?"heat":"wheat";setBlockCell(b,goal[0],goal[1]); }
   }
   cutSession=null;T.swordSlash=null;
-  G.hint=d.intro+"\nBoard reset. Press R to reset again.";
+  G.hint=d.intro+(["home","yard","smithy","gate","cinder"].includes(G.scene)
+    ? "\nThe page returns its words to their first lines."
+    : "\nThe board is restored. Press R to reset again.");
   logLine("Reset the "+d.title.toLowerCase()+" board.");
 }
 function collectGridLetters() {
@@ -1137,7 +1159,10 @@ function checkSentence() {
     const gate = objects.find(o => o.gateDoor);
     if (gate) gate.color = "#5f5f78";
     flash();
-    showDialog(rule.text + "\n\n" + GATE.success);
+    const chapterZeroHomeMessage=G.scene==="home"&&G.flags.homePullTutorialDone
+      ? "The chest-word returns to its blank. The room has heard both ways a word can move."
+      : GATE.success;
+    showDialog(rule.text + "\n\n" + chapterZeroHomeMessage);
     G.hint = progressHint();
     persistSave(GATE.saveLabel||PLACE[G.scene]||G.scene);
     return;
@@ -1242,6 +1267,7 @@ function collectWholeWord(o) {
   G.hint=`Collected the whole word “${word}” into Materials. The wooden sword will let you cut single letters from either end.`;
   logLine(`Collected the whole word “${word}” into Materials.`);
   if(G.scene==="yard") yardHint();
+  else if(G.scene==="home") G.hint=progressHint();
   persistSave(PLACE[G.scene]);flash("#7a5a3e");render();
 }
 function collectHarvestSource(o) {
@@ -1652,6 +1678,7 @@ function openWordLock(cfg) {
 }
 function openTutChest() {
   if(G.grid&&!G.flags.homeChestPlaced) { showDialog("Move the chest into the blank in the second sentence before opening its word lock."); return; }
+  if(G.grid&&!G.flags.homePullTutorialDone) { G.hint=progressHint();showDialog("The chest-word has settled into the sentence. Hold X as you step away from it once; the room wants to hear how a word follows.");return; }
   if (G.flags.chestSolved) { showDialog("The chest is already empty."); return; }
   wordle.target="chest"; wordle.title="chest · word lock"; wordle.success="The word lock opens.";
   document.getElementById("wordleTitle").textContent = "chest · word lock";
@@ -1931,6 +1958,10 @@ function applySnapshot(s) {
   if(s.flags&&s.flags.homeDoorOpen&&!s.flags.homeChestPlaced) {
     G.flags.homeChestPlaced=true; G.flags.chestSolved=true; G.flags.hasSwitch=true; G.flags.homeDoorCase=true;
   }
+  if(s.flags&&!Object.prototype.hasOwnProperty.call(s.flags,"homePushTutorialDone")&&
+     (s.flags.homeChestPlaced||s.flags.chestSolved||s.flags.homeDoorOpen||s.flags.homeDoorCase)) {
+    G.flags.homePushTutorialDone=true;G.flags.homePullTutorialDone=true;
+  }
   if(s.flags&&s.flags.smithyOpen&&!s.flags.smithyIronPlaced) { G.flags.smithyIronPlaced=true; G.flags.smithyWordSolved=true; }
   if(s.flags&&s.flags.holeBig&&!s.flags.villageKeyPlaced) G.flags.villageKeyPlaced=true;
   if(s.flags&&s.flags.mercyChosen&&!s.flags.forestChoicePlaced) {
@@ -1995,7 +2026,7 @@ function startNewGame() {
   hideTitle();
   window.game.reset();
   persistSave("the little room");
-  showDialog("…daybreak.\nThe lowercase letter i wakes in a room made of words.\n\nThis is a story told through box pushing: use arrows or WASD to walk, push movable words into the red blanks, and push a line of adjacent words together if the space ahead is clear. Fixed words are walls. Hold X, then step away from a word behind you to pull it. R resets a board.\n\nBefore you craft the wooden sword, F gathers the whole nearby word into Materials. Afterward, stand near a word's left or right end and press F to cut the nearest end letter. Some scene-critical words give only their required letter. E opens Materials and the crafting bench; Shift changes a nearby letter's case. Later scenes add word locks, crosswords, riddles, and story choices.\n\nPress Ctrl+S to open four save spaces; after loading a save, Ctrl+S saves straight back to that slot.");
+  showDialog("…daybreak.\nThe book opens at a little room. Lowercase i wakes where the sun's sentence has been erased. A chest-word has slipped from its line, and the door's tiny o refuses to turn.\n\nThe words seem to notice i. One has drifted beneath the very sentence that calls for it.");
 }
 function continueGame() {
   if (!hasSavedWorlds()) { startNewGame(); return; }
@@ -2151,16 +2182,16 @@ function move(dx, dy) {
   // scene transitions
   if (G.scene === "home" && canLeaveScene() && P.x + P.w > W - 4) {
     enterScene("yard"); persistSave("the clearing");
-    showDialog("Outside the door is a small clearing. The sentence about the storm has lost its wood.\nMove wood into the sword sentence. Before the wooden sword is ready, F gathers each whole wood word; collect loose s/r, craft sword and wood, then combine them at the bench.");
+    showDialog("Beyond the opened door, the storm has turned the clearing into a scatter of broken lines. Wood lies between a sentence about the weather and one about a sword. Two loose letters glint in the grass; an old bench waits under the trees.");
   } else if (G.scene === "yard" && canLeaveScene() && P.x + P.w > W - 4) {
     enterScene("smithy"); persistSave("the smithy");
-    showDialog("i reaches the ruined smithy. Move iron from the forge sentence into the latch sentence. Now that the wooden sword is ready, stand near an end of anvil or iron and press F to cut that end letter; then pick the crossword lock.");
+    showDialog("The wooden sword carries i through the last trees. A ruined forge waits beyond them, cold and quiet; its iron sentence has lost a word, and a door's latch hangs loose.");
   } else if (G.scene === "smithy" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("gate"); persistSave("the sentence gate");
-    showDialog("Beyond the smithy the road narrows into a corridor.\nThe rule's words have split between two lines.\n\nMove them from “The rule reads: door opens key” into “Remember this rule: key opens door.” The world reads the completed sentence and opens the gate.");
+    showDialog("The latch lifts, and the smithy's dark gives way to a corridor. Three words lie beneath an old rule, arranged as if the page has forgotten what a key is for.");
   } else if (G.scene === "gate" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("cinder"); persistSave("the cinder room");
-    showDialog("The rule opens a door into a warm, soot-dark room. A line of wheat lies between two sentences.\n\nThis final lesson brings together pushing, required-letter gathering, crafting, and the wooden sword: F on flint gives only F and I; F on ember gives only R and E. Craft FIRE, then strike WHEAT to reveal HEAT and change the sentence. (Chapter 0 · The Cinder Room)");
+    showDialog("The rule swings open into a warm, soot-dark room. Wheat lies between two lines of writing; a piece of flint and an ember glow faintly in the ash.");
   } else if (G.scene === "cinder" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("village"); persistSave("the village");
     showDialog("The flame settles, leaving a new sentence behind: “The heat guides you home.”\n\n— CHAPTER 0 COMPLETE —\n\nThe village elder says a dragon stole the sun and erased the town's name from the book. A small o in the stronghold's sentence may be the way in. (Chapter 1 · The Village of i)");
@@ -2221,8 +2252,8 @@ function move(dx, dy) {
                          cy - (homeDoor.y + homeDoor.h / 2));
     if (d < 150) {
       G.flags.homeDoorSeen = true;
-      G.hint = "The door is locked: the keyhole o is too small for a key to turn in. Look at the chest.";
-      showDialog("door: … it won't budge.\nThere is a tiny keyhole o in it — too small to turn a key.\n(There is a chest in this room. Walk up to it and press F.)");
+      G.hint = "The little o in the keyhole is too small for the key. A broken chest-word lies among the floorboards.";
+      showDialog("The door murmurs: “My little o cannot turn a key. A broken chest-word lies among the floorboards; press F beside it and gather its whole name. The chest in the sentence may answer when you speak that name.”");
     }
   }
   // lethal words kill on contact (the wolf): this is the mistake the save points protect against
@@ -2262,12 +2293,12 @@ function harvestWood(o) {
 }
 function yardHint() {
   if (G.scene !== "yard") return;
-  if (G.flags.woodSword && G.flags.yardPushOpen) G.hint = "The wooden sword is done and the wood box is in place. Head east to the smithy.";
-  else if (G.flags.woodSword) G.hint = "The wooden sword is done. Move wood into the sentence blank before leaving.";
-  else if (G.flags.hasSword) G.hint = "sword is only an outline — craft a wood material too, then combine the two at the bench.";
+  if (G.flags.woodSword && G.flags.yardPushOpen) G.hint = "The wooden sword is filled with wood, and the sentence is whole. The smithy's door waits east.";
+  else if (G.flags.woodSword) G.hint = "The wooden sword is ready. Let the fallen wood-word settle in its red blank before leaving.";
+  else if (G.flags.hasSword) G.hint = "SWORD is only an outline. Shape WOOD too, switch to material fusion, select both, and Combine.";
   else if ([..."sword"].every(c => haveLetter(c) > 0))
-    G.hint = "Enough letters: press E to open the inventory and craft sword (the bench answers to F too).";
-  else G.hint = "Before the wooden sword is ready, press F on each wood word to gather it whole; walk over loose s/r letters too.";
+    G.hint = "The letters now spell SWORD. Press E to open the satchel and shape them into a word.";
+  else G.hint = "Before the sword is made, F gathers each nearby wood-word whole. Walk over the loose s and r to gather them too.";
 }
 function setCraftView(v) {
   craftView = v;
@@ -3137,7 +3168,7 @@ window.game = {
   reset() {
     G.scene = "home"; G.ui = "none";
     Object.assign(G.flags, { homeDoorSeen:false, chestSolved:false, hasSwitch:false,
-      homeDoorOpen:false, homeChestPlaced:false, homeDoorCase:false,
+      homeDoorOpen:false, homeChestPlaced:false, homeDoorCase:false,homePushTutorialDone:false,homePullTutorialDone:false,
       cinderWheatPlaced:false,cinderFireCrafted:false,cinderBurned:false,cinderOpen:false,
       cinderFlintTaken:false,cinderEmberTaken:false,
       cinderFlintF:false,cinderFlintI:false,cinderEmberR:false,cinderEmberE:false,
@@ -3264,12 +3295,12 @@ window.game = {
       while(o.word) await collectAt(o.cell.c,o.cell.r,o.word[0],"left");
     };
     this.reset(); this.hideDialog();
-    ok("01 New game opens on a cell-based box-pushing board",G.grid && G.grid.scene==="home");
+    ok("01 New game opens in the first word-grid room",G.grid && G.grid.scene==="home");
     const sentenceWalls=objects.filter(o=>o.gridWall);
     ok("02 Fixed story words form the blocking walls",sentenceWalls.length>0&&sentenceWalls.every(o=>o.sentenceWord&&!o.movable&&typeof o.word==="string")&&!sentenceWalls.some(o=>o.word==="·"));
     let first=objects.find(o=>o.movable);
     const firstRect=cellRect(first.cell.c,first.cell.r), goalCell=G.grid.layout.pads[0], goalRect=cellRect(goalCell[0],goalCell[1]);
-    ok("03 Box tile, collision body, and sentence blank share the same cell geometry",first && first.body.x===firstRect.x &&
+    ok("03 Word cell, collision body, and sentence blank share the same cell geometry",first && first.body.x===firstRect.x &&
       first.body.y===firstRect.y && first.body.w===firstRect.w && first.body.h===firstRect.h &&
       goalRect.x===GX0+goalCell[0]*GCELL+CELL_INSET && cellCenter(goalCell[0],goalCell[1]).x===SLOTS[0].x);
     this.step(-1,0); this.step(0,-1); this.step(0,-1);
@@ -3279,7 +3310,9 @@ window.game = {
     await this.tap("r");
     first=objects.find(o=>o.movable);
     ok("05 R resets a moved word and player to their starting cells",first.cell.c===4&&first.cell.r===1&&G.pc.c===1);
-    this.place("chest",0); this.hideDialog();
+    placePlayerCell(4,2);keys.x=true;
+    this.step(0,-1);this.step(0,1);this.step(0,1);this.step(0,1);
+    keys.x=false;this.hideDialog();
     ok("06 The chest sentence does not bypass its word lock",G.flags.homeChestPlaced&&!canLeaveScene());
     await collectWord(2,3,"chest");
     ok("07 Before getting the wooden sword, F gathers the whole broken chest word",G.flags.brokenChestTaken&&INV.letters.c===1&&INV.letters.h===1&&INV.letters.e===1&&INV.letters.s===1&&INV.letters.t===1);
