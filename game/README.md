@@ -77,6 +77,12 @@ The panel is one bench with three zones:
 - **Pads carry order**: three pads in front of the gate take one word each; a word dropped within reach snaps onto the nearest free pad. The pad index is the word order.
 - **Branches**: when all three pads are filled the sentence is read. Each of the six permutations has its own paragraph, shown as a centered dialog and written to the story log; only `key opens door` opens the gate (and ends Chapter 0). Every other order is a real branch of narration, not a failure state.
 
+## The adventure (11 chapters)
+
+Chapter 0 is the tutorial (hut → clearing → smithy → sentence gate); chapters 1–10 are the journey, each
+built from the mechanics already on the table — case switching, word locks, harvesting letters, the
+crossword, the sokoban sentence gate and the save points — with three endings chosen on the last page.
+
 ## Save points and death
 
 - **Save points are words you can rest at**: `bed` in the hut, `camp` in the clearing, `camp` in the dark forest. Press **F** next to one and the run is recorded there (scene, position, flags, letters, items).
@@ -98,7 +104,15 @@ The panel is one bench with three zones:
 | Act 1 | The village | The vertical word-wall `stronghold` has a hole made of a lowercase `o`; lowercase o is too narrow to squeeze through — press **Shift** to switch it to `O`, the hole grows, and you pass through the wall | **Case switch = object size change** (the author's o→O example) |
 | Act 2 | The dark forest | The cage only recognizes the word `lion`. Switch its first letter l to uppercase **I** (`Iion`) — in most fonts I and l look almost identical, so nothing appears to change, yet the cage no longer recognizes it; the lion comes out of the cage and roars the `wolf` blocking the road away. A `camp` nearby is the save point — and the wolf is lethal, so walking into it before the cage opens kills you and rewinds you to that camp | **I/l visual-identity swap** (the author's I/l example) + typography-driven puzzle |
 | Act 3 | The dragon's tower | The treasure chest poses a riddle (word-filling/riddle): "It glitters without fire, lies deep without earth; the dragon sleeps atop it." Answer `gold` to get the key and open the `door` into the tower | **Classic word-game level** (a riddle; the Wordle-style variant is already used in Chapter 0) |
-| Act 4 | The tower top | **DRAGON** presents itself in all caps, unmovable. Press **Shift** to switch it to lowercase `dragon` — its menace shrinks along with its font size; at the same moment, i is promoted to **I**, and the sun returns. **THE END** | **Case = identity/power** (narrative and mechanic fused) |
+| 4 | The tower top | **DRAGON** presents itself in all caps, unmovable. Press **Shift** to switch it to lowercase `dragon` — its menace shrinks along with its font size; i is promoted to **I** and the sun returns. The dragon then warns that the page itself is being erased by the **BLOT**. | **Case = identity/power** |
+| 5 | The Shore of Erasure | A sea of erased letters; a tide wall of words. Harvest the beached `lamp`, `fig` and `hat` for letters, then open the **word lock** with `light`. | **Word lock + materials** in a new context |
+| 6 | The Echo Cave | Three words — `the`, `cave`, `sings` — on the floor. Spell the sentence the cave answers to; the wrong orders each get their own short answer. | **Sokoban sentence** (second gate) |
+| 7 | The Paper Bridge | A gorge, one plank, and a word-lock carved as a **crossword** (`paper` across, `pen` down). Harvest both words for their letters first. | **Crossword #2 + materials** |
+| 8 | The Glass Library | A catalogue lock opens only to the one word that cannot be burned: the **word lock** target is `truth`; harvest `rust` and `hat` for letters. | **Word lock + materials** |
+| 9 | The Blot Field | The BLOT fills the field. Case is size: switch it to lowercase `blot` and step over the stain. | **Case switch (reverse shrink)** |
+| 10 | The Last Page | One pad, three words — `mend`, `rewrite`, `erase`. Push or carry one onto the page and the game ends in that ending. | **Sokoban choice → three endings** |
+
+**Endings** — three, chosen on the last page: **The Reprint** (`mend`: the old sentence is set again; i becomes I), **The Rewrite** (`rewrite`: a new sentence takes over; i stays lowercase as a first letter), **The Erasure** (`erase`: the page goes blank).
 
 ## Visual design
 
@@ -136,7 +150,7 @@ black type, one vermilion accent, printed rules — no gradients, no glows, no p
 
 ## Test record (2026-12-03 initial version; 2026-12-04 re-test after Chapter 0 parts 1–3 and the F / E key split)
 
-The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 41 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
+The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 58 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
 
 | # | Assertion | Result |
 |---|---|---|
@@ -180,7 +194,24 @@ The page has a built-in `game.testPlaythrough()` (real keyboard events + synchro
 | 38 | After the wolf flees → the tower | PASS |
 | 39 | The riddle gold → key | PASS |
 | 40 | The door opens → the dragon | PASS |
-| 41 | DRAGON shrinks → the ending | PASS |
+| 41 | DRAGON shrinks and the sun returns | PASS |
+| 42 | The tower leads to the shore | PASS |
+| 43 | The tide wall opens its word lock | PASS |
+| 44 | “light” opens the tide wall | PASS |
+| 45 | The shore leads into the cave | PASS |
+| 46 | “the cave sings” opens the stone door | PASS |
+| 47 | The cave opens onto the paper bridge | PASS |
+| 48 | The plank asks for a crossword | PASS |
+| 49 | Paper / pen solve the bridge | PASS |
+| 50 | The bridge leads to the glass library | PASS |
+| 51 | The shelf asks for a word lock | PASS |
+| 52 | “truth” opens the shelf | PASS |
+| 53 | The library leads to the blot field | PASS |
+| 54 | The BLOT shrinks to a blot | PASS |
+| 55 | The blot field leads to the last page | PASS |
+| 56 | Choosing “mend” gives the Reprint ending | PASS |
+| 57 | The Rewrite ending exists | PASS |
+| 58 | The Erasure ending exists | PASS |
 
 Real defects found and fixed during testing: the vertical word-wall's collision box wrongly used the whole word's width; `setScene` rebuilt objects and wiped case-switch results; `solids()` unconditionally treated doors as solid, so opening a door did nothing; the door latch was out of sync after a switch; rAF stops in background tabs, which broke movement in tests (the test now drives the synchronous `step()`); plus fixes on 2026-12-04: Enter could not close the dialog (the key event returned early at the UI gate).
 

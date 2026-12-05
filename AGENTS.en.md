@@ -72,6 +72,10 @@ These are the pitfalls that cost the most time while building the game; keep the
 - **Sokoban words**: blocks are pushed by walking into them (blocked blocks stop the player) or carried
   with F (pick up, put down at the hero's feet, snap to the nearest free pad). Pad index is the word
   order; every permutation of the three words is a legitimate narrative branch, only one opens the gate.
+- **Multi-chapter narrative reuses one toolkit**: word locks, the crossword and the sentence gate are
+  parameterised (`openWordLock`, `openCrossLock`, `setGate`), so a new chapter is scene data plus
+  transitions; chapter 10 turns "place a word" into an ending choice with `GATE.choice` and a single pad,
+  and `doorOpen` gained a generic `lockFlag`.
 - **Materials are the currency of every word game**: typing in the word lock or the crossword takes one
   copy, erasing returns it, a wrong guess or a rejected crossword refunds the whole attempt, and only a
   successful solve keeps the letters. Chapter 0 supplies letters on site (a broken `chest` in the hut
@@ -99,4 +103,5 @@ These are the pitfalls that cost the most time while building the game; keep the
 | 2026-12-04 | Chapter 0 tutorial in four parts (word lock, harvest & craft, crossword lock, sentence gate); case key moved to Shift; F interact / E inventory; centred prompts plus side story panel; bed/camp saves, lethal wolf, rewind; title screen with Continue; per-scene art direction and letter-shaped props; quest markers; published as a standalone repository. |
 | 2026-12-05 | Inventory rework: Materials → switchable work area (word crafting / material fusion) → dedicated item bar; fusion consumes the bar. Tests at 36. |
 | 2026-12-05 | Visual direction moved to a paper-and-ink look after *Word Game* (《文字游戏》): paper-toned scenes, black Georgia letters, a single vermilion accent (keyhole, quest `!`, wolf/dragon, errors), printed-rule borders and offset card shadows, no gradients or glows; word-lock feedback is black/red/grey; the horizon rule is outdoors only. 41/41 tests pass in stub and browser. Also fixed a missing `brokenChestTaken` reset (a new game still counted the chest as taken) and duplicated README sections. |
+| 2026-12-05 | word-world-puzzle expanded into an 11-chapter adventure (Chapter 0 + 10): Ch5 shore word lock `light`, Ch6 echo cave sentence `the cave sings`, Ch7 paper bridge crossword `paper`/`pen`, Ch8 glass library word lock `truth`, Ch9 blot field reverse case switch (`BLOT`→`blot`), Ch10 last page where one pad picks one of three endings (Reprint / Rewrite / Erasure). Word locks, the crossword and the gate are parameterised; the old dragon finale became chapter 4 and introduces the Blot. Tests at 58/58. |
 | 2026-12-05 | Letters became the shared currency of every word game: typing spends from Materials, erasing returns, a miss refunds the attempt and only a solve consumes. Chapter 0 now supplies letters on site (broken chest → c/h/e/s/t; anvil and iron in the smithy) and both puzzle panels show a Materials line. Fixed a duplicate-refund bug when re-typing the same letter into a paid crossing cell. Tests at 41/41. |
