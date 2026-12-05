@@ -99,7 +99,11 @@
   .chip:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 18px -8px #ffd76a55}
   .chip.slot{border-style:dashed;background:#141420;color:#c8c8dc}
   .chip .cnt{font-size:10px;color:var(--dim);margin-left:2px}
-  #items{display:flex;gap:12px;justify-content:center;margin:8px 0}
+  #work{border:1px solid #2a2a35;border-radius:12px;padding:8px 12px 6px;margin:10px 0 8px;background:#ffffff05}
+  #workFoot{display:flex;justify-content:flex-end;margin-top:6px}
+  #btnSwitch{font-size:11px;padding:3px 12px;border-radius:999px;opacity:.9}
+  #items{display:flex;gap:12px;justify-content:center;align-items:center;margin:6px 0 8px;min-height:118px;
+         padding:8px;border:1px solid #2a2a35;border-radius:12px;background:#0e0e15aa}
   .item{border:1px solid #3a3a52;border-radius:12px;padding:4px 6px;cursor:pointer;background:#14141c;
         box-shadow:inset 0 1px 0 #ffffff08;transition:transform .14s,border-color .14s,box-shadow .14s}
   .item:hover{transform:translateY(-2px)}
@@ -172,14 +176,22 @@
   <div id="craft">
     <div class="panel">
       <div class="wtitle">inventory · crafting bench</div>
-      <div class="wsub">Letter bag (click a letter to place it)</div>
+      <div class="wsub">Materials (letters — click one to place it)</div>
       <div id="bag"></div>
-      <div class="wsub">Arrangement (click a letter to take it back)</div>
-      <div id="slots"></div>
-      <div><button id="btnCraft">Craft</button><button id="btnClear">Clear</button></div>
-      <div class="wsub">Items (select two to combine)</div>
+      <div id="work">
+        <div id="viewCraft">
+          <div class="wsub">Word crafting (click a letter in the row to take it back)</div>
+          <div id="slots"></div>
+          <div><button id="btnCraft">Craft</button><button id="btnClear">Clear</button></div>
+        </div>
+        <div id="viewFuse" style="display:none">
+          <div class="wsub">Material fusion — pick two items in the item bar below, then combine</div>
+          <div><button id="btnCombine">Combine</button></div>
+        </div>
+        <div id="workFoot"><button id="btnSwitch">Switch to material fusion ▸</button></div>
+      </div>
+      <div class="wsub">Items</div>
       <div id="items"></div>
-      <div><button id="btnCombine">Combine</button></div>
       <div id="craftMsg"></div>
       <div class="wfoot">Esc / E to close</div>
     </div>
@@ -251,6 +263,7 @@ let wordleMessage = "";
 const INV = { letters: {}, items: [] };       // items: {kind:"sword"|"wood", material:null|"wood"}
 const bench = { cur: [], sel: [] };           // cur = letters laid out, sel = items picked up
 let craftMessage = "";
+let craftView = "craft";          // craft = word crafting, fuse = material fusion
 const RECIPES = { sword: "sword", wood: "wood" };
 const MATERIAL_COLOR = { wood: "#a8794a" };
 /* ---------- Chapter 0 crossword lockpick ---------- */
@@ -1053,9 +1066,17 @@ function yardHint() {
     G.hint = "Enough letters: press E to open the inventory and craft sword (the bench answers to F too).";
   else G.hint = "Press F on a wood to harvest it (w, o, o, d); walk over loose letters to pick them up.";
 }
+function setCraftView(v) {
+  craftView = v;
+  document.getElementById("viewCraft").style.display = v === "craft" ? "block" : "none";
+  document.getElementById("viewFuse").style.display = v === "fuse" ? "block" : "none";
+  document.getElementById("btnSwitch").textContent =
+    v === "craft" ? "Switch to material fusion ▸" : "◂ Switch to word crafting";
+}
 function openCraft() {
   G.ui = "craft";
   craftMessage = "Spell the letters into a word: a 5-letter weapon? a 4-letter material?";
+  setCraftView("craft");                     // the panel always opens on word crafting
   document.getElementById("craft").style.display = "flex";
   renderCraft();
 }
@@ -1797,6 +1818,8 @@ window.game = {
   get inv() { return { letters: { ...INV.letters }, items: INV.items.map(it => ({ ...it })) }; },
   get persisted() { return loadPersisted(); },
   get sentence() { return sentenceNow(); },
+  get craftView() { return craftView; },
+  toggleView() { setCraftView(craftView === "craft" ? "fuse" : "craft"); renderCraft(); },
   get gateOpen() { return G.flags.gateOpen; },
   place(word, i) {                       // simulate dragging a word onto pad i
     const b = objects.find(o => o.movable && o.word === word);
@@ -1911,85 +1934,93 @@ window.game = {
     ok("13 the loose letters s and r are picked up", this.inv.letters.s === 1 && this.inv.letters.r === 1);
     await this.tap("e");
     ok("14 E opens the inventory and crafting bench", window.game.state.ui === "craft");
+    ok("15 the inventory opens on the word-crafting view", window.game.craftView === "craft" &&
+        document.getElementById("viewFuse").style.display === "none" &&
+        document.getElementById("viewCraft").style.display === "block");
+    document.getElementById("btnSwitch").click();
+    ok("16 the switch button reveals the material-fusion view", window.game.craftView === "fuse" &&
+        document.getElementById("viewCraft").style.display === "none" &&
+        document.getElementById("viewFuse").style.display === "block");
+    document.getElementById("btnSwitch").click();
     await this.tap("Escape");
-    ok("15 crafting sword (outline only, transparent inside)",
+    ok("17 crafting sword (outline only, transparent inside)",
         this.craft("sword") && window.game.state.flags.hasSword &&
         this.inv.items.length === 1 && this.inv.items[0].material === null);
-    ok("16 crafting the material wood", this.craft("wood") && window.game.state.flags.hasWood);
-    ok("17 sword + wood combine into a wooden sword (material fills the outline)",
+    ok("18 crafting the material wood", this.craft("wood") && window.game.state.flags.hasWood);
+    ok("19 sword + wood combine into a wooden sword (material fills the outline)",
         this.combine("sword", "wood") && this.inv.items[0].material === "wood");
     await this.teleport(800, 300);
     await walkTo("smithy");
-    ok("18 leaving the clearing with the wooden sword → the smithy", window.game.state.scene === "smithy");
+    ok("20 leaving the clearing with the wooden sword → the smithy", window.game.state.scene === "smithy");
     this.hideDialog();
     // Chapter 0, part 3: the crossword lock
     await this.teleport(790, 240);
     await this.tap("f");
-    ok("19 the locked door opens the crossword", window.game.state.ui === "cross");
+    ok("21 the locked door opens the crossword", window.game.state.ui === "cross");
     await this.tap("d"); await this.tap("o"); await this.tap("g");
     await this.tap("Enter");
-    ok("20 a wrong answer is tinted red and stays locked", window.game.state.ui === "cross" &&
+    ok("22 a wrong answer is tinted red and stays locked", window.game.state.ui === "cross" &&
         !window.game.state.flags.smithyOpen);
-    ok("21 anvil / iron solved → the lock opens", await this.crossSolve());
+    ok("23 anvil / iron solved → the lock opens", await this.crossSolve());
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("gate");
-    ok("22 leaving the smithy → the sentence gate", window.game.state.scene === "gate");
+    ok("24 leaving the smithy → the sentence gate", window.game.state.scene === "gate");
     this.hideDialog();
     this.place("door", 0); this.place("key", 1); this.place("opens", 2);
-    ok("23 a wrong sentence is a branch, not an exit", window.game.sentence === "door key opens" &&
+    ok("25 a wrong sentence is a branch, not an exit", window.game.sentence === "door key opens" &&
         !window.game.gateOpen);
     this.hideDialog();
     this.place("key", 0); this.place("opens", 1); this.place("door", 2);
-    ok("24 'key opens door' opens the gate", window.game.gateOpen &&
+    ok("26 'key opens door' opens the gate", window.game.gateOpen &&
         window.game.sentence === "key opens door");
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("village");
-    ok("25 leaving the gate → the village (Chapter 0 complete)", window.game.state.scene === "village");
+    ok("27 leaving the gate → the village (Chapter 0 complete)", window.game.state.scene === "village");
     this.hideDialog();
     // Act 1: the lowercase o blocks the hero
     await this.teleport(700, 202);
     await go(940);
-    ok("26 the lowercase o blocks the hero", window.game.state.scene === "village" &&
+    ok("28 the lowercase o blocks the hero", window.game.state.scene === "village" &&
         window.game.player.x < 800);
     // switch case → pass the uppercase O
     await this.tap("Shift");
     await go(940);
-    ok("27 the uppercase O lets the hero through → the forest", window.game.state.scene === "forest");
+    ok("29 the uppercase O lets the hero through → the forest", window.game.state.scene === "forest");
     // Act 2: the camp saves, the wolf kills, the l→I swap opens the cage
     await this.teleport(120, 160);
     await this.tap("f");
-    ok("28 resting at the camp saves the run", !!window.game.save &&
+    ok("30 resting at the camp saves the run", !!window.game.save &&
         window.game.save.label === "the forest camp");
     this.hideDialog();
     await this.teleport(760, 300);
     window.game.step(0.1, 0);
-    ok("29 touching the wolf is fatal and rewinds to the camp", window.game.deaths === 1 &&
+    ok("31 touching the wolf is fatal and rewinds to the camp", window.game.deaths === 1 &&
         window.game.state.scene === "forest" &&
         Math.abs(window.game.state.player.x - 120) < 2);
     this.hideDialog();
     await this.teleport(230, 260);
     await this.tap("Shift");
     await new Promise(r => setTimeout(r, 700));
-    ok("30 the l→I swap opens the cage and frees the lion", window.game.state.flags.lionFreed &&
+    ok("32 the l→I swap opens the cage and frees the lion", window.game.state.flags.lionFreed &&
         window.game.state.flags.wolfGone);
     await go(940);
-    ok("31 after the wolf flees → the tower", window.game.state.scene === "tower");
+    ok("33 after the wolf flees → the tower", window.game.state.scene === "tower");
     // Act 3: the chest riddle gold → key → door
     await this.teleport(230, 290);
     await this.tap("f");
     this.answer("gold");
-    ok("32 the riddle gold → key", window.game.state.flags.hasKey);
+    ok("34 the riddle gold → key", window.game.state.flags.hasKey);
     await this.teleport(560, 260);
     await go(940);
-    ok("33 the door opens → the dragon", window.game.state.scene === "dragon");
+    ok("35 the door opens → the dragon", window.game.state.scene === "dragon");
     // Act 4: talk to the dragon + case switch → the ending
     await this.teleport(740, 250);
     await this.tap("f");
     await this.switchCase();
     await new Promise(r => setTimeout(r, 2400));
-    ok("34 DRAGON shrinks → the ending", window.game.state.flags.dragonSmall &&
+    ok("36 DRAGON shrinks → the ending", window.game.state.flags.dragonSmall &&
         window.game.state.flags.won && window.game.state.flags.heroBig);
     return res;
   },
@@ -1998,6 +2029,10 @@ window.game = {
 document.getElementById("btnCraft").onclick = doCraft;
 document.getElementById("btnClear").onclick = () => { returnAll(); renderCraft(); };
 document.getElementById("btnCombine").onclick = doCombine;
+document.getElementById("btnSwitch").onclick = () => {
+  setCraftView(craftView === "craft" ? "fuse" : "craft");
+  renderCraft();
+};
 document.getElementById("btnPick").onclick = crossSubmit;
 document.getElementById("btnNew").onclick = startNewGame;
 document.getElementById("btnContinue").onclick = continueGame;

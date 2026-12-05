@@ -54,6 +54,16 @@ The `python3` helper in `~/.zshrc` (added 2026-12-04, backup `~/.zshrc.bak-2026-
 - **Continue** restores that snapshot exactly (flags applied before the scene rebuilds) and also arms the death rewind at the same point. **New game** starts over and immediately saves at the bed, replacing the old record.
 - On `file://` some browsers restrict `localStorage`; if storage is unavailable the game still works but Continue stays disabled.
 
+## The inventory panel (E)
+
+The panel is one bench with three zones:
+
+- **Materials** (top) — the letters harvested so far, with counts; clicking one moves it into the word row.
+- **Work area** (middle) — two views switched by the pill button at its bottom-right (the panel always opens on the first):
+  - **Word crafting**: the arrangement row (one open slot after the last letter) plus Craft / Clear.
+  - **Material fusion**: pick two items in the item bar, then Combine. The bar is shared, so fusion always takes real crafted items.
+- **Items** (bottom) — a dedicated bar; everything crafted (the outlined sword, the wood material, the combined wooden sword) lives here and is what fusion consumes.
+
 ## The sentence gate (sokoban branching)
 
 - **Words are boxes**: in the gate room `key`, `opens` and `door` are movable — walking into one pushes it (sokoban rules: a word that cannot move stops the player), and pressing **F** near one picks it up; **F** again sets it down at the hero's feet.
@@ -111,7 +121,7 @@ The `python3` helper in `~/.zshrc` (added 2026-12-04, backup `~/.zshrc.bak-2026-
 
 ## Test record (2026-12-03 initial version; 2026-12-04 re-test after Chapter 0 parts 1–3 and the F / E key split)
 
-The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 34 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
+The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 36 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
 
 | # | Assertion | Result |
 |---|---|---|
@@ -129,26 +139,28 @@ The page has a built-in `game.testPlaythrough()` (real keyboard events + synchro
 | 12 | Taking wood apart yields w/o/o/d twice | PASS |
 | 13 | The loose letters s and r are picked up | PASS |
 | 14 | E opens the inventory and crafting bench | PASS |
-| 15 | Crafting sword (outline only, transparent inside) | PASS |
-| 16 | Crafting the material wood | PASS |
-| 17 | Sword + wood combine into a wooden sword (material fills the outline) | PASS |
-| 18 | Leaving the clearing with the wooden sword → the smithy | PASS |
-| 19 | The locked door opens the crossword | PASS |
-| 20 | A wrong answer is tinted red and stays locked | PASS |
-| 21 | Anvil / iron solved → the lock opens | PASS |
-| 22 | Leaving the smithy → the sentence gate | PASS |
-| 23 | A wrong sentence is a branch, not an exit | PASS |
-| 24 | 'key opens door' opens the gate | PASS |
-| 25 | Leaving the gate → the village (Chapter 0 complete) | PASS |
-| 26 | The lowercase o blocks the hero | PASS |
-| 27 | The uppercase O lets the hero through → the forest | PASS |
-| 28 | Resting at the camp saves the run | PASS |
-| 29 | Touching the wolf is fatal and rewinds to the camp | PASS |
-| 30 | The l→I swap opens the cage and frees the lion | PASS |
-| 31 | After the wolf flees → the tower | PASS |
-| 32 | The riddle gold → key | PASS |
-| 33 | The door opens → the dragon | PASS |
-| 34 | DRAGON shrinks → the ending | PASS |
+| 15 | The inventory opens on the word-crafting view | PASS |
+| 16 | The switch button reveals the material-fusion view | PASS |
+| 17 | Crafting sword (outline only, transparent inside) | PASS |
+| 18 | Crafting the material wood | PASS |
+| 19 | Sword + wood combine into a wooden sword (material fills the outline) | PASS |
+| 20 | Leaving the clearing with the wooden sword → the smithy | PASS |
+| 21 | The locked door opens the crossword | PASS |
+| 22 | A wrong answer is tinted red and stays locked | PASS |
+| 23 | Anvil / iron solved → the lock opens | PASS |
+| 24 | Leaving the smithy → the sentence gate | PASS |
+| 25 | A wrong sentence is a branch, not an exit | PASS |
+| 26 | 'key opens door' opens the gate | PASS |
+| 27 | Leaving the gate → the village (Chapter 0 complete) | PASS |
+| 28 | The lowercase o blocks the hero | PASS |
+| 29 | The uppercase O lets the hero through → the forest | PASS |
+| 30 | Resting at the camp saves the run | PASS |
+| 31 | Touching the wolf is fatal and rewinds to the camp | PASS |
+| 32 | The l→I swap opens the cage and frees the lion | PASS |
+| 33 | After the wolf flees → the tower | PASS |
+| 34 | The riddle gold → key | PASS |
+| 35 | The door opens → the dragon | PASS |
+| 36 | DRAGON shrinks → the ending | PASS |
 
 Real defects found and fixed during testing: the vertical word-wall's collision box wrongly used the whole word's width; `setScene` rebuilt objects and wiped case-switch results; `solids()` unconditionally treated doors as solid, so opening a door did nothing; the door latch was out of sync after a switch; rAF stops in background tabs, which broke movement in tests (the test now drives the synchronous `step()`); plus fixes on 2026-12-04: Enter could not close the dialog (the key event returned early at the UI gate).
 
