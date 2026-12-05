@@ -4,157 +4,138 @@
 <meta charset="utf-8">
 <title>Word World Puzzle · The Letter i</title>
 <style>
+  /* Word Game-inspired theme: paper, ink, one vermilion accent, printed rules.
+     No gradients, no glows, no shadows except a hard print-block offset. */
   :root{
-    --ink:#e8e8ee; --dim:#9a9aa8; --faint:#6a6a78; --line:#2b2b3a;
-    --gold:#ffd76a; --panel:#12121bee; --edge:#3a3a48;
+    --paper:#f7f4ec; --paper-deep:#fffdf6; --field:#ece7da;
+    --ink:#1c1c1a; --ink-soft:#4a473f; --faint:#8f8b80; --rule:#d9d3c2;
+    --red:#b3392f;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center;
-    font-family:Helvetica,Arial,sans-serif;color:var(--ink);
-    background:
-      radial-gradient(1100px 700px at 22% 8%, #1d2036 0%, transparent 60%),
-      radial-gradient(900px 700px at 88% 92%, #2a1c2c 0%, transparent 62%),
-      linear-gradient(160deg,#0c0c12 0%,#101018 45%,#0a0a10 100%)}
-  #app{display:flex;gap:16px;align-items:stretch;max-height:100%;padding:16px}
-  #wrap{position:relative;border-radius:16px;
-        box-shadow:0 30px 70px -30px #000, 0 0 0 1px #34344a, inset 0 0 0 1px #ffffff08;
-        overflow:hidden}
-  canvas{display:block;background:#14141c}
+    background:#e7e2d5;color:var(--ink);
+    font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+  #app{display:flex;gap:18px;align-items:stretch;max-height:100%;padding:18px}
+  #wrap{position:relative;background:var(--paper);border:2px solid var(--ink);
+        box-shadow:8px 8px 0 #1c1c1a14}
+  canvas{display:block;background:var(--paper)}
 
-  /* ---------- side panel ---------- */
-  #story{transition:opacity .3s;width:296px;height:540px;max-height:100%;padding:14px 16px;
-         border:1px solid var(--line);border-radius:16px;background:var(--panel);
-         backdrop-filter:blur(8px);box-shadow:0 30px 60px -34px #000, inset 0 1px 0 #ffffff0a;
-         font:13px/1.6 Helvetica,Arial,sans-serif;display:flex;flex-direction:column;gap:10px;overflow:hidden}
-  #story h1{margin:0;font-size:14px;letter-spacing:3px;font-weight:bold;
-            background:linear-gradient(90deg,#ffe9a8,#ffd76a 45%,#c9a2ff);
-            -webkit-background-clip:text;background-clip:text;color:transparent}
-  #story .place{align-self:flex-start;color:#c8c8d8;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;
-                border:1px solid var(--line);border-radius:999px;padding:2px 10px;background:#ffffff06}
-  #objective{position:relative;border:1px solid var(--line);border-left:3px solid var(--gold);
-             border-radius:10px;background:linear-gradient(180deg,#1a1a26,#15151e);
-             padding:9px 12px;color:#e6e6ee;min-height:56px;white-space:pre-line;
-             box-shadow:inset 0 1px 0 #ffffff08}
+  /* ---------- side panel: a printed page ---------- */
+  #story{width:300px;height:540px;max-height:100%;padding:14px 16px;
+         border:2px solid var(--ink);background:var(--paper);box-shadow:8px 8px 0 #1c1c1a14;
+         font:13px/1.65 -apple-system,"Helvetica Neue",Arial,sans-serif;
+         display:flex;flex-direction:column;gap:10px;overflow:hidden}
+  #story h1{margin:0;font:700 16px Georgia,"Times New Roman",serif;letter-spacing:3px;color:var(--ink)}
+  #story .place{align-self:flex-start;color:var(--ink);font:10px ui-monospace,Menlo,monospace;
+                letter-spacing:1.5px;text-transform:uppercase;border:1px solid var(--ink);padding:2px 8px}
+  #objective{border:1px solid var(--ink);border-left:4px solid var(--red);background:var(--paper-deep);
+             padding:8px 10px;color:var(--ink);min-height:56px;white-space:pre-line;font-size:12.5px}
   #storyLog{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
-            white-space:pre-line;color:#a8a8b4;font-size:12px;line-height:1.6;padding-right:4px}
-  #storyLog div{animation:fadeUp .35s ease both;border-bottom:1px dashed #ffffff08;padding:4px 0}
-  #storyLog .sep{color:#3a3a48}
-  #storyLog .death{color:#f08a90}
-  #storyLog .save{color:#8ad08a}
+            white-space:pre-line;color:var(--ink-soft);font-size:12px;line-height:1.6;padding-right:4px}
+  #storyLog div{border-bottom:1px dashed var(--rule);padding:4px 0}
+  #storyLog .death{color:var(--red)}
+  #storyLog .save{color:var(--ink);font-weight:600}
   #storyLog::-webkit-scrollbar{width:8px}
-  #storyLog::-webkit-scrollbar-thumb{background:#3a3a52;border-radius:99px}
+  #storyLog::-webkit-scrollbar-thumb{background:var(--ink);border-radius:0}
   #storyLog::-webkit-scrollbar-track{background:transparent}
-  #hint{border-top:1px solid var(--line);padding-top:10px;color:var(--dim);font:11px/1.7 Helvetica,Arial,sans-serif}
-  kbd{display:inline-block;min-width:16px;padding:1px 6px;margin:0 2px;border-radius:6px;
-      border:1px solid #45455c;border-bottom-width:2px;background:#1d1d28;color:#dcdce6;
-      font:10px Helvetica,Arial,sans-serif;box-shadow:inset 0 1px 0 #ffffff12}
-  #hud{position:absolute;left:0;right:0;top:0;padding:12px 16px;color:#cfcfd6;
-       font:14px/1.5 Helvetica,Arial,sans-serif;pointer-events:none;white-space:pre-line;text-shadow:0 2px 12px #000}
+  #hint{border-top:1px solid var(--ink);padding-top:9px;color:var(--faint);font:11px/1.7 -apple-system,Arial,sans-serif}
+  kbd{display:inline-block;min-width:16px;padding:1px 5px;margin:0 1px;border:1px solid var(--ink);
+      border-bottom-width:2px;background:var(--paper-deep);color:var(--ink);
+      font:10px ui-monospace,Menlo,monospace}
+  #hud{position:absolute;left:0;right:0;top:0;padding:12px 16px;color:var(--ink);
+       font:14px/1.5 -apple-system,Arial,sans-serif;pointer-events:none;white-space:pre-line}
 
-  /* ---------- overlays: shared glass panel ---------- */
-  #dialog,#input,#wordle,#craft,#cross{position:absolute;inset:0;background:radial-gradient(120% 120% at 50% 40%,#0007,#000c);
-       display:none;align-items:center;justify-content:center;backdrop-filter:blur(2px)}
+  /* ---------- overlays: white cards on a paper veil ---------- */
+  #dialog,#input,#wordle,#craft,#cross{position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+       background:#f7f4eccc}
   #dialog .panel,#input .panel,#wordle .panel,#craft .panel,#cross .panel{
-       background:linear-gradient(180deg,#191926f8,#101018f8);border:1px solid var(--edge);border-radius:16px;
-       padding:18px 22px;color:var(--ink);box-shadow:0 40px 80px -30px #000, inset 0 1px 0 #ffffff10;
-       animation:pop .22s cubic-bezier(.2,.9,.3,1.4) both;text-align:center}
-  #dialog .panel{max-width:74%;text-align:left;font:15px/1.75 Helvetica,Arial,sans-serif;white-space:pre-line;
-       border-left:3px solid #6f6f92}
-  #dialog .panel.death{border-color:#8a3a44;border-left-color:#ff5f6b;
-       background:linear-gradient(180deg,#26131af8,#150d10f8);animation:shake .4s ease both}
-  #dialog .foot,#input .foot{margin-top:12px;color:var(--faint);font-size:11px;letter-spacing:1px;text-align:left}
-  #input .panel{font:15px/1.75 Helvetica,Arial,sans-serif}
-  #input input{width:230px;font:18px Helvetica,Arial,sans-serif;color:#fff;background:#1b1b26;
-               border:1px solid #4a4a62;border-radius:10px;padding:7px 12px;outline:none;margin-top:10px;
-               box-shadow:inset 0 0 0 3px #ffffff05;transition:border-color .15s, box-shadow .15s}
-  #input input:focus{border-color:var(--gold);box-shadow:inset 0 0 0 3px #ffd76a22}
+       background:var(--paper-deep);border:2px solid var(--ink);padding:18px 22px;color:var(--ink);
+       box-shadow:8px 8px 0 #1c1c1a1c;animation:pop .18s ease both;text-align:center}
+  #dialog .panel{max-width:74%;text-align:left;font:15px/1.8 -apple-system,Arial,sans-serif;white-space:pre-line;
+       border-left:6px solid var(--ink)}
+  #dialog .panel.death{border-color:var(--red);border-left-color:var(--red);background:#fff6f4;animation:shake .35s ease both}
+  #dialog .foot,#input .foot{margin-top:10px;color:var(--faint);font:11px ui-monospace,Menlo,monospace;text-align:left}
+  #input .panel{font:15px/1.8 -apple-system,Arial,sans-serif}
+  #input input{width:230px;font:17px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--paper);
+               border:1.5px solid var(--ink);padding:7px 12px;outline:none;margin-top:10px}
+  #input input:focus{box-shadow:3px 3px 0 #1c1c1a22}
   #ending{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-          text-align:center;white-space:pre-line;font:20px/2 Helvetica,Arial,sans-serif;color:#f4f4f8;
-          background:radial-gradient(80% 80% at 50% 40%,#2a2440ee,#08080ce8);animation:fadeUp .8s ease both}
+          text-align:center;white-space:pre-line;font:18px/2.1 Georgia,"Times New Roman",serif;color:var(--ink);
+          background:var(--paper)}
+  #ending b{color:var(--red)}
 
-  .wtitle{font-size:18px;letter-spacing:3px;font-weight:bold;
-          background:linear-gradient(90deg,#ffe9a8,#ffd76a 40%,#8ad0ff);
-          -webkit-background-clip:text;background-clip:text;color:transparent}
-  .wsub{color:var(--dim);margin-top:4px;font-size:13px}
-  .wfoot{color:var(--faint);font-size:11px;margin-top:8px;letter-spacing:.5px}
+  .wtitle{font:700 17px Georgia,"Times New Roman",serif;letter-spacing:3px;color:var(--ink)}
+  .wsub{color:#6b675c;margin-top:4px;font-size:12px}
+  .wfoot{color:var(--faint);font-size:11px;margin-top:8px;font-family:ui-monospace,Menlo,monospace}
 
   /* ---------- word lock ---------- */
   #board{display:grid;grid-template-columns:repeat(5,48px);gap:7px;justify-content:center;margin:16px 0 12px}
-  .tile{width:48px;height:48px;border:2px solid #3a3a52;border-radius:10px;display:flex;align-items:center;justify-content:center;
-        font:bold 24px Helvetica,Arial,sans-serif;background:#16161f;color:#e8e8ee;
-        box-shadow:inset 0 1px 0 #ffffff0a;transition:transform .12s}
-  .tile.g{background:linear-gradient(180deg,#4f9b63,#2f6b40);border-color:#4f9b63;color:#eafff0;
-          box-shadow:0 6px 18px -8px #3f7d4f88,inset 0 1px 0 #ffffff26;animation:flip .4s ease both}
-  .tile.y{background:linear-gradient(180deg,#c1a04c,#8a6f2f);border-color:#c1a04c;color:#fff8e6;
-          box-shadow:0 6px 18px -8px #9a834088,inset 0 1px 0 #ffffff26;animation:flip .4s ease both}
-  .tile.n{background:#22222e;border-color:#2b2b3a;color:#7c7c8c;animation:flip .4s ease both}
-  #wordleMsg{color:#cfcfd6;white-space:pre-line;min-height:44px;font-size:13px}
+  .tile{width:48px;height:48px;border:2px solid var(--ink);display:flex;align-items:center;justify-content:center;
+        font:bold 24px ui-monospace,Menlo,monospace;background:var(--paper-deep);color:var(--ink);animation:flip .3s ease both}
+  .tile.g{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  .tile.y{background:var(--paper-deep);border-color:var(--red);color:var(--red)}
+  .tile.n{background:var(--field);border-color:var(--rule);color:var(--faint)}
+  #wordleMsg{color:var(--ink);white-space:pre-line;min-height:44px;font-size:13px}
 
   /* ---------- inventory ---------- */
   #bag,#slots{display:flex;gap:7px;justify-content:center;margin:8px 0;flex-wrap:wrap}
-  .chip{width:40px;height:40px;border:1px solid #45455e;border-radius:10px;
-        background:linear-gradient(180deg,#22222f,#171721);color:#eaeaf2;
-        font:bold 19px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;cursor:pointer;
-        box-shadow:inset 0 1px 0 #ffffff10,0 4px 12px -8px #000;transition:transform .12s,border-color .12s,box-shadow .12s}
-  .chip:hover{transform:translateY(-2px);border-color:var(--gold);box-shadow:0 8px 18px -8px #ffd76a55}
-  .chip.slot{border-style:dashed;background:#141420;color:#c8c8dc}
-  .chip .cnt{font-size:10px;color:var(--dim);margin-left:2px}
-  #work{border:1px solid #2a2a35;border-radius:12px;padding:8px 12px 6px;margin:10px 0 8px;background:#ffffff05}
+  .chip{width:40px;height:40px;border:1.5px solid var(--ink);background:var(--paper-deep);color:var(--ink);
+        font:bold 19px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;cursor:pointer;
+        transition:background .1s,color .1s}
+  .chip:hover{background:var(--ink);color:var(--paper)}
+  .chip.slot{border-style:dashed;background:transparent;color:var(--ink-soft)}
+  .chip .cnt{font-size:10px;color:var(--faint);margin-left:2px}
+  #work{border:1.5px solid var(--ink);padding:8px 12px 6px;margin:10px 0 8px;background:var(--paper-deep)}
   #workFoot{display:flex;justify-content:flex-end;margin-top:6px}
-  #btnSwitch{font-size:11px;padding:3px 12px;border-radius:999px;opacity:.9}
+  #btnSwitch{font-size:11px;padding:3px 12px}
   #items{display:flex;gap:12px;justify-content:center;align-items:center;margin:6px 0 8px;min-height:118px;
-         padding:8px;border:1px solid #2a2a35;border-radius:12px;background:#0e0e15aa}
-  .item{border:1px solid #3a3a52;border-radius:12px;padding:4px 6px;cursor:pointer;background:#14141c;
-        box-shadow:inset 0 1px 0 #ffffff08;transition:transform .14s,border-color .14s,box-shadow .14s}
-  .item:hover{transform:translateY(-2px)}
-  .item.sel{border-color:var(--gold);box-shadow:0 0 0 1px #ffd76a55,0 10px 24px -12px #ffd76a66}
+         padding:8px;border:1.5px solid var(--ink);background:var(--paper-deep)}
+  .item{border:1px solid var(--rule);padding:4px 6px;cursor:pointer;background:var(--paper-deep)}
+  .item:hover{border-color:var(--ink)}
+  .item.sel{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
   .item canvas{display:block}
-  .item .cap{font-size:11px;color:var(--dim)}
-  button{background:linear-gradient(180deg,#2e2e40,#20202e);color:#eaeaf2;border:1px solid #4a4a62;
-         border-radius:999px;padding:6px 18px;font:13px Helvetica,Arial,sans-serif;cursor:pointer;margin:3px 4px;
-         box-shadow:inset 0 1px 0 #ffffff14,0 8px 18px -12px #000;
-         transition:transform .12s,box-shadow .12s,border-color .12s}
-  button:hover{transform:translateY(-1px);border-color:var(--gold);box-shadow:0 10px 22px -12px #ffd76a66}
-  #craftMsg,#xMsg{color:#cfcfd6;min-height:36px;margin-top:6px;white-space:pre-line;font-size:13px}
+  .item .cap{font-size:11px;color:var(--faint);font-family:ui-monospace,Menlo,monospace}
+  button{background:var(--paper-deep);color:var(--ink);border:1.5px solid var(--ink);
+         padding:6px 18px;font:600 13px -apple-system,Arial,sans-serif;cursor:pointer;margin:3px 4px;
+         transition:background .1s,color .1s}
+  button:hover{background:var(--ink);color:var(--paper)}
+  #craftMsg,#xMsg{color:var(--ink);min-height:36px;margin-top:6px;white-space:pre-line;font-size:13px}
 
   /* ---------- crossword ---------- */
   #xgrid{display:grid;grid-template-columns:repeat(5,46px);gap:5px;justify-content:center;margin:14px 0}
-  .xc{width:46px;height:46px;border:1px solid #45455e;border-radius:9px;background:linear-gradient(180deg,#20202c,#171722);
-      color:#fff;font:bold 20px Helvetica,Arial,sans-serif;display:flex;align-items:center;justify-content:center;
-      position:relative;cursor:pointer;box-shadow:inset 0 1px 0 #ffffff10;transition:transform .1s,box-shadow .1s}
-  .xc:hover{transform:translateY(-1px)}
-  .xc.blk{background:transparent;border-color:transparent;box-shadow:none;cursor:default}
-  .xc.act{box-shadow:inset 0 0 0 2px var(--gold),0 0 18px -6px #ffd76a88}
-  .xc.bad{background:linear-gradient(180deg,#4a2430,#331922);border-color:#7a3040}
-  .xc .num{position:absolute;left:4px;top:1px;font:9px Helvetica,Arial,sans-serif;color:var(--dim)}
-  #xclues{display:flex;gap:22px;justify-content:center;text-align:left;font-size:13px;color:#cfcfd6}
-  #xclues div div{cursor:pointer;padding:2px 6px;border-radius:8px;transition:background .12s}
-  #xclues div div:hover{background:#ffffff0c}
-  #xclues .wrong{color:#f08a90}
-  #xclues b{color:var(--gold)}
+  .xc{width:46px;height:46px;border:1.5px solid var(--ink);background:var(--paper-deep);color:var(--ink);
+      font:bold 20px ui-monospace,Menlo,monospace;display:flex;align-items:center;justify-content:center;
+      position:relative;cursor:pointer}
+  .xc.blk{background:transparent;border-color:transparent;cursor:default}
+  .xc.act{box-shadow:inset 0 0 0 2px var(--red)}
+  .xc.bad{background:#fff1ee;border-color:var(--red);color:var(--red)}
+  .xc .num{position:absolute;left:4px;top:1px;font:9px ui-monospace,Menlo,monospace;color:var(--faint)}
+  #xclues{display:flex;gap:22px;justify-content:center;text-align:left;font-size:13px;color:var(--ink)}
+  #xclues div div{cursor:pointer;padding:2px 6px}
+  #xclues div div:hover{background:#1c1c1a0d}
+  #xclues .wrong{color:var(--red)}
+  #xclues b{color:var(--red)}
 
-  /* ---------- title screen ---------- */
+  /* ---------- title ---------- */
   #title{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-         text-align:center;padding:28px;
-         background:radial-gradient(95% 95% at 50% 40%, #141422f2 0%, #08080cfb 70%);
-         backdrop-filter:blur(3px);animation:fadeUp .5s ease both}
-  #title .t1{font:bold 44px Helvetica,Arial,sans-serif;letter-spacing:6px;
-             background:linear-gradient(90deg,#fff3cf,#ffd76a 40%,#9ad0ff);
-             -webkit-background-clip:text;background-clip:text;color:transparent;
-             filter:drop-shadow(0 0 22px #ffd76a55)}
-  #title .t2{margin-top:6px;color:#a8a8c0;font-size:10px;letter-spacing:7px;text-transform:uppercase}
-  #title .lead{margin:18px 0 2px;color:#cfcfd6;font-size:13px;line-height:1.8;max-width:430px}
+         text-align:center;padding:28px;background:var(--paper);animation:fadeUp .4s ease both}
+  #title .t1{font:800 46px Georgia,"Times New Roman",serif;letter-spacing:6px;color:var(--ink)}
+  #title .t2{margin-top:8px;color:var(--faint);font:10px ui-monospace,Menlo,monospace;letter-spacing:7px;text-transform:uppercase}
+  #title .rule{width:120px;border-top:3px solid var(--red);margin:16px 0 6px}
+  #title .lead{margin:10px 0 2px;color:var(--ink-soft);font-size:13px;line-height:1.9;max-width:430px}
   #title .btns{display:flex;gap:14px;margin-top:20px}
   #title button{font-size:14px;padding:9px 28px}
-  #title button.primary{background:linear-gradient(180deg,#4a3d1e,#2e2614);border-color:#ffd76a;color:#ffe9a8;
-                        box-shadow:0 10px 26px -14px #ffd76a88,inset 0 1px 0 #ffffff22}
-  #title button:disabled{opacity:.38;cursor:default;transform:none;box-shadow:none;border-color:#3a3a52}
-  #title .saveinfo{margin-top:12px;color:#7c7c8e;font-size:11px;min-height:14px}
-  #title .keys{margin-top:26px;color:#6a6a78;font-size:11px;letter-spacing:.4px}
-  @keyframes pop{from{transform:scale(.94) translateY(8px);opacity:0}to{transform:none;opacity:1}}
+  #title button.primary{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+  #title button.primary:hover{background:var(--red);border-color:var(--red)}
+  #title button:disabled{opacity:.35;cursor:default;background:var(--paper-deep);color:var(--ink)}
+  #title button:disabled:hover{background:var(--paper-deep);color:var(--ink)}
+  #title .saveinfo{margin-top:12px;color:var(--faint);font:11px ui-monospace,Menlo,monospace;min-height:14px}
+  #title .keys{margin-top:26px;color:var(--faint);font:11px ui-monospace,Menlo,monospace;letter-spacing:.4px}
+
+  @keyframes pop{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
   @keyframes fadeUp{from{transform:translateY(6px);opacity:0}to{transform:none;opacity:1}}
-  @keyframes flip{0%{transform:translateY(-4px) scale(.96)}60%{transform:translateY(1px) scale(1.03)}100%{transform:none}}
-  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
+  @keyframes flip{0%{transform:translateY(-3px)}100%{transform:none}}
+  @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}50%{transform:translateX(4px)}75%{transform:translateX(-2px)}}
 </style>
 </head>
 <body>
@@ -212,6 +193,7 @@
   <div id="title">
     <div class="t1">THE LETTER i</div>
     <div class="t2">Word World Puzzle</div>
+    <div class="rule"></div>
     <div class="lead">Every object in this world is an English word.<br>
       Its case is its power: a lowercase <b>o</b> is a hole too small — press <b>Shift</b> and it becomes <b>O</b>.</div>
     <div class="btns">
@@ -239,7 +221,7 @@
  */
 const cv = document.getElementById("cv"), ctx = cv.getContext("2d");
 const W = 960, H = 540, TITLE_H = 64;
-const FONT = "Helvetica, Arial, sans-serif";
+const FONT = "Georgia, 'Times New Roman', serif";
 
 /* ---------- state ---------- */
 const G = {
@@ -248,7 +230,7 @@ const G = {
   flags: { homeDoorSeen:false, chestSolved:false, hasSwitch:false, homeDoorOpen:false,
            wood0:false, wood1:false, gotS:false, gotR:false,
            hasSword:false, hasWood:false, woodSword:false, yardBlockedSeen:false,
-           smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null, brokenChestTaken:false, brokenChestTaken:false,
+           smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null, brokenChestTaken:false,
            holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
            doorOpen:false, dragonSmall:false, heroBig:false, won:false },
   player: { ch:"i", x:200, y:300, w:44, h:44 },   // w=44: wider than the small o hole (≈39), narrower than the big O hole (≈50)
@@ -267,7 +249,7 @@ const bench = { cur: [], sel: [] };           // cur = letters laid out, sel = i
 let craftMessage = "";
 let craftView = "craft";          // craft = word crafting, fuse = material fusion
 const RECIPES = { sword: "sword", wood: "wood" };
-const MATERIAL_COLOR = { wood: "#a8794a" };
+const MATERIAL_COLOR = { wood: "#7a5a3e" };
 /* ---------- Chapter 0 crossword lockpick ---------- */
 const CROSS_WORDS = [
   { num: 1, dir: "A", r: 1, c: 0, answer: "anvil",
@@ -479,13 +461,13 @@ function checkSentence() {
     G.flags.gateOpen = true;
     const gate = objects.find(o => o.gateDoor);
     if (gate) gate.color = "#5f5f78";
-    flash("#ffd76a");
+    flash();
     showDialog(rule.text + "\n\n▶ Chapter 0 is complete: walk east into the village.");
     G.hint = "The gate is open. Head east.";
     persistSave("the sentence gate");
     return;
   }
-  flash("#9ab8ff");
+  flash();
   showDialog(rule ? rule.text : "The gate reads “" + s + "” and shakes its head.\n(Three words, one order that works.)");
 }
 function tryPush(b, dx, dy) {
@@ -560,14 +542,14 @@ function tryInteract() {
     if (G.flags.brokenChestTaken) { showDialog("Only splinters are left — you took its letters already."); return; }
     G.flags.brokenChestTaken = true; o.alpha = 0.3;
     [..."chest"].forEach(addLetter);
-    flash("#c98a4a");
+    flash();
     showDialog("The chest is split and useless as a box — but its letters are still good.\nYou take them apart: c, h, e, s, t drop into your materials.");
     G.hint = "Materials: c h e s t. Word games spend letters from there.";
   } else if (o.interact === "harvestLetters") {
     if (o.taken) { showDialog("Only the shape is left — its letters are in your materials."); return; }
     o.taken = true; o.alpha = 0.35;
     [...o.letters].forEach(addLetter);
-    flash("#9ab8ff");
+    flash();
     const clue = o.letters === "anvil" ? " — the very thing 1 Across describes."
                                        : " — the very thing 2 Down describes.";
     showDialog("You take the " + o.letters + " apart and its letters drop into your materials" + clue);
@@ -589,7 +571,7 @@ function swapLion() {
   if (lion.word[0] === "l") lion.word = "I" + lion.word.slice(1);
   else lion.word = "l" + lion.word.slice(1);
   if (lion.word !== "lion" && !G.flags.lionFreed) {
-    flash("#e8b34a");
+    flash();
     G.flags.lionFreed = true;
     setTimeout(() => {
       const wolf = objects.find(o => o.wolf);
@@ -612,7 +594,7 @@ function trySwitchCase() {
     if (!G.flags.hasSwitch) { G.hint = "You cannot switch case yet… (look for the key inside the chest)"; return; }
     if (G.flags.homeDoorOpen) { G.hint = "The keyhole is already big. Push through (→)."; return; }
     door.word = setHole(door.word, door.holeIndex, true);
-    flash("#ffe9a8");
+    flash();
     G.flags.homeDoorOpen = true;
     door.color = "#5f5f78";
     G.hint = "The o inside door grew to O — the key turns and the door opens! Head east.";
@@ -630,7 +612,7 @@ function trySwitchCase() {
     if (d) {
       G.flags.dragonSmall = true;
       G.flags.heroBig = true;
-      flash("#ffd76a");
+      flash();
       setScene("dragon");
       G.player.ch = "I";                          // the hero is promoted in the same breath
       setTimeout(() => {
@@ -657,7 +639,7 @@ function trySwitchCase() {
       // definition and would reset the hole letter back to lowercase
       // (the real root cause of the earlier "the switch did nothing" bug)
       G.flags.holeBig = wall.word[wall.holeIndex] === "O";   // keep the scene-transition latch in sync
-      flash(G.flags.holeBig ? "#ffe9a8" : "#8a8aa8");
+      flash();
       G.hint = wall.word[wall.holeIndex] === "O"
         ? "The hole grew! Slip through it (→)" : "The hole shrank again.";
     }
@@ -696,7 +678,7 @@ function confirmUI() {
 function openTutChest() {
   if (G.flags.chestSolved) { showDialog("The chest is already empty."); return; }
   G.ui = "wordle";
-  wordleMessage = "Word lock on the chest: guess the name of this object.\nGreen = right letter in the right place; yellow = right letter, wrong place; grey = not in the word.";
+  wordleMessage = "Word lock on the chest: guess the name of this object.\nBlack = right letter in the right place; red = right letter, wrong place; grey = not in the word.";
   document.getElementById("wordle").style.display = "flex";
   renderWordle();
 }
@@ -750,7 +732,7 @@ function submitGuess() {
   wordle.spent = [];
   wordleMessage = wordle.rows.length >= 4
     ? "Not many rows left… Tip: this object is called 'chest'."
-    : "Green = right letter in the right place; yellow = right letter, wrong place; grey = not in the word.";
+    : "Black = right letter in the right place; red = right letter, wrong place; grey = not in the word.";
   renderWordle();
 }
 function renderWordle() {
@@ -774,7 +756,7 @@ function renderWordle() {
 }
 function chestOpened() {
   G.flags.chestSolved = true;
-  flash("#8ad08a");
+  flash();
   closeWordle();
   objects.push(wordObj("key", 320, 340, 34, {color:"#ffd76a", interact:"key", key:true}));
   G.hint = "The word lock opened — a key lies inside the chest. Walk over and press F to pick it up.";
@@ -889,7 +871,7 @@ function continueGame() {
 
 /* ---------- save points (the bed, the camps) ---------- */
 function savePoint(label, persist = true) {
-  flash("#8ad08a");
+  flash();
   G.save = { scene: G.scene, x: G.player.x, y: G.player.y, ch: G.player.ch, label,
              flags: JSON.parse(JSON.stringify(G.flags)),
              letters: JSON.parse(JSON.stringify(INV.letters)),
@@ -912,7 +894,7 @@ function restoreSave() {
 }
 function die(reason) {
   G.deaths++;
-  flash("#ff5f6b");
+  flash("#b3392f");
   const label = G.save ? G.save.label : "the beginning";
   restoreSave();
   G.hint = "Back at " + label + ". Nothing important was lost.";
@@ -922,7 +904,7 @@ function die(reason) {
 function win() {
   G.flags.won = true; setScene("dragon");
   const el = document.getElementById("ending");
-  el.innerHTML = "i became I.\nDRAGON shrank into a little dragon and hiccupped on its way out.\n\nSUN is back in the sky, and the world has colour again.\n\n— THE END —\n\n(refresh the page to start over)";
+  el.innerHTML = "i became I.\nDRAGON shrank into a little dragon and hiccupped on its way out.\n\nSUN is back in the sky, and the world has colour again.\n\n<b>— THE END —</b>\n\n(refresh the page to start over)";
   el.style.display = "flex";
 }
 
@@ -1154,7 +1136,7 @@ function doCraft() {
     renderCraft(); return;
   }
   INV.items.push({ kind: word, material: null });
-  flash(word === "sword" ? "#cfd6ff" : "#a8794a");
+  flash();
   if (word === "sword") {
     G.flags.hasSword = true;
     craftMessage = "sword is done — but it is only an outline, transparent inside.\nCraft a wood material as well, then select both items and press Combine.";
@@ -1175,7 +1157,7 @@ function doCombine() {
   INV.items = INV.items.filter(it => it !== mat);
   bench.sel = [];
   G.flags.woodSword = true;
-  flash("#ffd76a");
+  flash();
   craftMessage = `The colour of ${mat.kind} fills the outline of the sword — a wooden sword.\n(Head east out of the clearing, to the village.)`;
   yardHint(); renderCraft();
 }
@@ -1196,7 +1178,7 @@ function drawItemIcon(c, it) {
   if (it.kind === "wood") {                       // material: the whole word filled in
     x.font = `bold 34px ${FONT}`;
     x.fillStyle = MATERIAL_COLOR.wood; x.fillText("wood", 75, 75);
-    x.lineWidth = 1.4; x.strokeStyle = "#5a4020"; x.strokeText("wood", 75, 75);
+    x.lineWidth = 1.4; x.strokeStyle = "#1c1c1a"; x.strokeText("wood", 75, 75);
     return;
   }
   const fill = it.material ? MATERIAL_COLOR[it.material] : null;
@@ -1205,7 +1187,7 @@ function drawItemIcon(c, it) {
     x.translate(g.x, g.y); x.rotate(g.r * Math.PI / 180);
     x.font = `bold ${g.s}px ${FONT}`;
     if (fill) { x.fillStyle = fill; x.fillText(g.ch, 0, 0); }
-    x.lineWidth = 1.8; x.strokeStyle = fill ? "#5a4020" : "#dfe3ff";
+    x.lineWidth = 1.8; x.strokeStyle = "#1c1c1a";
     x.strokeText(g.ch, 0, 0);
     x.restore();
   }
@@ -1380,7 +1362,7 @@ function crossSubmit() {
 }
 function unlockSmithy() {
   G.flags.smithyOpen = true;
-  flash("#8ad08a");
+  flash();
   CROSS.solved = true;
   closeCross();
   const d = objects.find(o => o.smithDoor);
@@ -1441,149 +1423,110 @@ function renderCross() {
     : "Materials: (none left)";
 }
 
-/* ---------- render ---------- */
-/* Per-scene art direction: sky gradient, floor, grid, accent glow and drifting motes.
-   Geometry never changes here — only how the world is lit. */
+/* ---------- render: paper, ink, one vermilion accent ---------- */
+const INK = "#1c1c1a", FAINT = "#a49f92", RULE = "#d9d3c2", RED = "#b3392f", PAPER = "#f7f4ec";
+/* Per-scene paper tone and watermark word; the world stays black on paper. */
 const PALETTE = {
-  home:    { sky:["#2b2338","#131320"], floor:"#1a1926", grid:"#26213a", glow:"#ffd76a", mote:"#ffe9a8", mark:"i" },
-  yard:    { sky:["#17291f","#0d1418"], floor:"#142019", grid:"#1e3527", glow:"#8ad08a", mote:"#cfe9a8", mark:"wood" },
-  smithy:  { sky:["#2c1a19","#120d10"], floor:"#1d1416", grid:"#3a2122", glow:"#ff9a5a", mote:"#ffb46a", mark:"iron" },
-  village: { sky:["#1c2438","#0c1018"], floor:"#151b28", grid:"#223049", glow:"#9ab8ff", mote:"#cfe0ff", mark:"i" },
-  forest:  { sky:["#111b16","#070b0d"], floor:"#0f1713", grid:"#1a2b22", glow:"#6fd0a0", mote:"#a8ffd0", mark:"lion" },
-  tower:   { sky:["#181b2c","#0a0c15"], floor:"#121528", grid:"#242a4a", glow:"#b0c4ff", mote:"#e0e8ff", mark:"gold" },
-  dragon:  { sky:["#25152a","#090610"], floor:"#1a1024", grid:"#3a2050", glow:"#ff6a8a", mote:"#ffd0e0", mark:"DRAGON" },
+  home:    { bg:"#f8f5ed", mark:"i" },
+  yard:    { bg:"#f7f3e9", mark:"wood" },
+  smithy:  { bg:"#f5f0e5", mark:"iron" },
+  village: { bg:"#f7f4ec", mark:"i" },
+  forest:  { bg:"#f2f1e6", mark:"lion" },
+  tower:   { bg:"#f6f3ec", mark:"gold" },
+  dragon:  { bg:"#f7f2ea", mark:"DRAGON" },
 };
-const T = { t: 0, last: 0, fade: 0, flash: 0, flashColor: "#ffd76a", motes: [], trail: [] };
-function flash(color) { T.flash = 1; T.flashColor = color || "#ffd76a"; }
-function seedMotes() {
-  T.motes = [];
-  for (let i = 0; i < 46; i++) {
-    T.motes.push({ x: Math.random() * W, y: Math.random() * H,
-                   r: 0.6 + Math.random() * 2.2,
-                   vx: (Math.random() - .5) * 0.14, vy: -0.05 - Math.random() * 0.16,
-                   ph: Math.random() * Math.PI * 2 });
-  }
-}
+const T = { t: 0, last: 0, fade: 0, flash: 0, flashColor: INK, motes: [], trail: [] };
+function flash(color) { T.flash = 1; T.flashColor = color || INK; }
+function seedMotes() { T.motes = []; }
 function palette() {
-  if (G.scene === "dragon" && G.flags.won)
-    return { sky:["#2c3a5c","#121828"], floor:"#1b2438", grid:"#2e3e60", glow:"#ffd76a", mote:"#fff2cc", mark:"SUN" };
+  if (G.scene === "dragon" && G.flags.won) return { bg:"#fbf7eb", mark:"SUN" };
   return PALETTE[G.scene] || PALETTE.village;
 }
+function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
 function paintBackdrop(p, dt) {
-  const sky = ctx.createLinearGradient(0, 0, 0, H);
-  sky.addColorStop(0, p.sky[0]); sky.addColorStop(1, p.sky[1]);
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-  // floor plane with perspective lines
-  const fy = H * 0.62;
-  const fg = ctx.createLinearGradient(0, fy, 0, H);
-  fg.addColorStop(0, p.floor + "00"); fg.addColorStop(1, p.floor);
-  ctx.fillStyle = fg; ctx.fillRect(0, fy, W, H - fy);
-  ctx.save(); ctx.strokeStyle = p.grid; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
-  for (let i = 0; i < 9; i++) {
-    const y = fy + (H - fy) * Math.pow(i / 8, 1.7);
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
+  if (!G.room) {                                 // outdoors: one ruled horizon, like a page divider
+    ctx.save();
+    ctx.strokeStyle = FAINT; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+    ctx.setLineDash([10, 8]);
+    line(28, H * 0.66, W - 28, H * 0.66);
+    ctx.setLineDash([]);
+    ctx.restore();
   }
-  for (let i = -6; i <= 6; i++) {
-    ctx.beginPath(); ctx.moveTo(W / 2 + i * 60, fy); ctx.lineTo(W / 2 + i * 260, H); ctx.stroke();
-  }
-  ctx.restore();
-  // scene watermark word, huge and faint
+  // the scene's key word, printed huge and pale behind everything
   ctx.save();
-  ctx.translate(W * 0.5, H * 0.42); ctx.rotate(-0.07);
-  ctx.font = `bold 190px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.globalAlpha = 0.045; ctx.fillStyle = "#ffffff"; ctx.fillText(p.mark, 0, 0);
+  ctx.translate(W * 0.5, H * 0.42); ctx.rotate(-0.05);
+  ctx.font = `bold 180px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.globalAlpha = 0.05; ctx.fillStyle = INK; ctx.fillText(p.mark, 0, 0);
   ctx.restore();
   paintBoundary(p);
-  // drifting motes
-  ctx.save();
-  for (const m of T.motes) {
-    m.x += m.vx * dt * 0.06 + Math.sin((T.t + m.ph * 500) / 900) * 0.12;
-    m.y += m.vy * dt * 0.06;
-    if (m.y < -6) { m.y = H + 6; m.x = Math.random() * W; }
-    if (m.x < -6) m.x = W + 6; else if (m.x > W + 6) m.x = -6;
-    ctx.globalAlpha = 0.12 + 0.28 * (0.5 + 0.5 * Math.sin((T.t + m.ph * 800) / 620));
-    ctx.fillStyle = p.mote;
-    ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.restore();
-  // vignette
-  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.25, W / 2, H / 2, H * 0.95);
-  v.addColorStop(0, "#00000000"); v.addColorStop(1, "#000000aa");
-  ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
 }
-function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
 /* The only frames in the world are map boundaries: walls indoors, fence/trees outdoors. */
 function paintBoundary(p) {
   const m = 26, r = W - m, b = H - m;
   const inside = G.room;
-  ctx.save();
-  ctx.lineCap = "round";
-  ctx.strokeStyle = inside ? "#5c5c80" : "#46523f";
-  ctx.globalAlpha = inside ? 0.95 : 0.75;
-  ctx.lineWidth = 2.4;
-  ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14;
   const door = inside ? objects.find(o => o.body && (o.homeDoor || o.smithDoor || o.door)) : null;
+  ctx.save();
+  ctx.strokeStyle = inside ? INK : "#6f6a5c";
+  ctx.globalAlpha = inside ? 0.85 : 0.6;
+  ctx.lineWidth = inside ? 2 : 1.6;
   if (door) {
     const d = door.body;
     ctx.beginPath();
-    ctx.moveTo(m, m); ctx.lineTo(r, m); ctx.lineTo(r, d.y);        // wall down to the lintel
-    ctx.moveTo(r, d.y + d.h); ctx.lineTo(r, b); ctx.lineTo(m, b);  // wall from the threshold on
+    ctx.moveTo(m, m); ctx.lineTo(r, m); ctx.lineTo(r, d.y);
+    ctx.moveTo(r, d.y + d.h); ctx.lineTo(r, b); ctx.lineTo(m, b);
     ctx.lineTo(m, m);
     ctx.stroke();
-    ctx.lineWidth = 1.3; ctx.globalAlpha = inside ? 0.7 : 0.6;
+    ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
     ctx.beginPath();
     ctx.moveTo(m + 9, m + 9); ctx.lineTo(r - 9, m + 9); ctx.lineTo(r - 9, d.y);
     ctx.moveTo(r - 9, d.y + d.h); ctx.lineTo(r - 9, b - 9); ctx.lineTo(m + 9, b - 9);
     ctx.lineTo(m + 9, m + 9);
     ctx.stroke();
-    ctx.lineWidth = 2.6; ctx.globalAlpha = inside ? 0.95 : 0.75;
-    line(d.x - 8, d.y, r, d.y);                                    // lintel
-    line(d.x - 8, d.y + d.h, r, d.y + d.h);                        // threshold
-    line(d.x - 8, d.y, d.x - 8, d.y + d.h);                        // jamb facing the room
+    ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
+    line(d.x - 8, d.y, r, d.y);
+    line(d.x - 8, d.y + d.h, r, d.y + d.h);
+    line(d.x - 8, d.y, d.x - 8, d.y + d.h);
   } else {
     ctx.strokeRect(m, m, W - 2 * m, H - 2 * m);
-    ctx.lineWidth = 1.3; ctx.globalAlpha = inside ? 0.7 : 0.6;
+    ctx.lineWidth = 1; ctx.globalAlpha = 0.5;
     ctx.strokeRect(m + 9, m + 9, W - 2 * m - 18, H - 2 * m - 18);
   }
-  if (inside) {                                    // wall studs
-    ctx.lineWidth = 2;
+  if (inside) {                                   // wall studs
+    ctx.lineWidth = 1.6; ctx.globalAlpha = 0.7;
     for (let x = m; x <= r; x += 46) {
-      ctx.beginPath(); ctx.moveTo(x, m); ctx.lineTo(x, m + 18); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x, b - 18); ctx.lineTo(x, b); ctx.stroke();
+      line(x, m, x, m + 16);
+      line(x, b - 16, x, b);
     }
     for (let y = m + 46; y < b - 30; y += 46) {
-      ctx.beginPath(); ctx.moveTo(m, y); ctx.lineTo(m + 18, y); ctx.stroke();
-      if (!door || y < door.body.y || y > door.body.y + door.body.h) {
-        ctx.beginPath(); ctx.moveTo(r - 18, y); ctx.lineTo(r, y); ctx.stroke();
-      }
+      line(m, y, m + 16, y);
+      if (!door || y < door.body.y || y > door.body.y + door.body.h) line(r - 16, y, r, y);
     }
-  } else {                                         // fence posts or tree trunks
-    ctx.lineWidth = 2.2;
+  } else {                                        // fence posts / tree trunks
+    ctx.lineWidth = 1.6; ctx.globalAlpha = 0.55;
     for (let x = m + 20; x < r - 10; x += 62) {
-      ctx.beginPath(); ctx.moveTo(x, m); ctx.lineTo(x, m + 26); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(x + 10, b - 26); ctx.lineTo(x + 10, b); ctx.stroke();
+      line(x, m, x, m + 24);
+      line(x + 10, b - 24, x + 10, b);
     }
     for (let y = m + 34; y < b - 20; y += 58) {
-      ctx.beginPath(); ctx.moveTo(m, y); ctx.lineTo(m + 26, y); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(r - 26, y + 10); ctx.lineTo(r, y + 10); ctx.stroke();
+      line(m, y, m + 24, y);
+      line(r - 24, y + 10, r, y + 10);
     }
   }
   ctx.restore();
 }
 function keycapBadge(x, y, label, color) {
   ctx.save();
-  ctx.font = `bold 13px ${FONT}`;
+  ctx.font = `bold 12px ui-monospace, Menlo, monospace`;
   const w = ctx.measureText(label).width + 14, h = 20;
-  ctx.globalAlpha = 0.9;
-  ctx.fillStyle = "#101018dd"; ctx.strokeStyle = color; ctx.lineWidth = 1.2;
-  ctx.beginPath();
-  if (ctx.roundRect) ctx.roundRect(x - w / 2, y - h / 2, w, h, 6); else ctx.rect(x - w / 2, y - h / 2, w, h);
-  ctx.fill(); ctx.stroke();
-  ctx.fillStyle = color; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "#fffdf6"; ctx.strokeStyle = color || INK; ctx.lineWidth = 1.3;
+  ctx.fillRect(x - w / 2, y - h / 2, w, h);
+  ctx.strokeRect(x - w / 2, y - h / 2, w, h);
+  ctx.fillStyle = color || INK; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(label, x, y + 1);
   ctx.restore();
 }
-/* ---------- letter layouts: the word itself becomes the thing (no decorative frames) ---------- */
+/* letters drawn one at a time so the word can take the object's shape */
 function stackWord(o, x, top, cellH, size, holeBig) {
   const chars = [...o.word];
   ctx.save();
@@ -1591,13 +1534,9 @@ function stackWord(o, x, top, cellH, size, holeBig) {
   for (let i = 0; i < chars.length; i++) {
     const hole = i === o.holeIndex;
     const s = hole && holeBig ? size * 1.35 : size;
-    ctx.save();
     ctx.font = `bold ${s}px ${FONT}`;
-    ctx.shadowColor = hole ? "#ffd76a" : o.color;
-    ctx.shadowBlur = hole ? (holeBig ? 28 : 14) : 12;
-    ctx.fillStyle = hole && holeBig ? "#ffe9a8" : o.color;
+    ctx.fillStyle = hole ? RED : (o.lethal || o.dragon ? RED : INK);
     ctx.fillText(chars[i], x, top + cellH * (i + 0.5));
-    ctx.restore();
   }
   ctx.restore();
 }
@@ -1605,198 +1544,142 @@ function rowsWord(o, x, top, lineH, size) {
   const chars = [...o.word], half = Math.ceil(chars.length / 2);
   ctx.save();
   ctx.textAlign = "center"; ctx.font = `bold ${size}px ${FONT}`;
-  ctx.shadowColor = o.color; ctx.shadowBlur = 10; ctx.fillStyle = o.color;
+  ctx.fillStyle = INK;
   ctx.fillText(chars.slice(0, half).join(""), x, top + lineH * 0.8);
   ctx.fillText(chars.slice(half).join(""), x, top + lineH * 1.8);
   ctx.restore();
 }
-/* extra "life" that is part of the object, never a frame around a word */
 const GLYPH = {
-  forge(o, bob) {                                // embers rising out of the hearth word
+  forge(o, bob) {                                // embers, the one warm detail
     ctx.save();
     for (let i = 0; i < 5; i++) {
-      ctx.globalAlpha = 0.18 + 0.3 * Math.sin(T.t / 260 + i);
-      ctx.fillStyle = "#ffb46a"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 12;
+      ctx.globalAlpha = 0.2 + 0.3 * Math.sin(T.t / 300 + i);
+      ctx.fillStyle = RED;
       ctx.beginPath();
-      ctx.arc(o.x + 8 + i * (o.w - 16) / 4, o.y + o.h * 0.5 - 8 - 10 * ((T.t / 700 + i * 0.37) % 1), 2.6, 0, Math.PI * 2);
+      ctx.arc(o.x + 8 + i * (o.w - 16) / 4, o.y + o.h * 0.5 - 8 - 8 * ((T.t / 800 + i * 0.37) % 1), 2, 0, Math.PI * 2);
       ctx.fill();
     }
     ctx.restore();
   },
 };
-/* letters drawn one at a time so the word can take the object's shape */
 function drawShapedWord(o, bob) {
-  if (o.glyph === "bed") {                       // b (head) + e stretched into the mattress + d (foot)
+  if (o.glyph === "bed") {                       // b + a stretched e (mattress) + d
     const chars = [...o.word], baseY = o.y + o.h * 0.72 + bob;
     let x = o.x;
     for (let i = 0; i < chars.length; i++) {
       const w = ctx.measureText(chars[i]).width;
-      const big = i === 0 || i === 2;            // the ascenders of b and d read as head/foot boards
+      const big = i === 0 || i === 2;
       ctx.save();
       ctx.font = `bold ${big ? o.scale * 1.15 : o.scale}px ${FONT}`;
-      if (i === 1) {
-        ctx.translate(x, baseY); ctx.scale(2.15, 1); ctx.fillText(chars[i], 0, 0);
-      } else ctx.fillText(chars[i], x, baseY);
+      if (i === 1) { ctx.translate(x, baseY); ctx.scale(2.15, 1); ctx.fillText(chars[i], 0, 0); }
+      else ctx.fillText(chars[i], x, baseY);
       ctx.restore();
       x += w * (i === 1 ? 2.15 : 1);
     }
     return;
   }
-  if (o.glyph === "door") {                      // vertical d-o-o-r: one column of letters is the door
+  if (o.glyph === "door") {                      // a vertical d-o-o-r column; its second o is the keyhole
     const b = o.body, cell = 66, top = b.y + (b.h - cell * 4) / 2;
-    stackWord(o, b.x + b.w / 2, top, cell, 56, o.word[o.holeIndex] === "O");
-    // keyhole halo around the second o — light, not a frame
-    const cx = b.x + b.w / 2, cy = top + cell * 2.5;
     const open = o.word[o.holeIndex] === "O";
-    const pulse = 0.5 + 0.5 * Math.sin(T.t / 420);
+    stackWord(o, b.x + b.w / 2, top, cell, 56, open);
+    const cx = b.x + b.w / 2, cy = top + cell * 2.5;
     ctx.save();
-    ctx.strokeStyle = open ? "#ffe9a8" : "#ffd76a"; ctx.lineWidth = 1.8;
-    ctx.globalAlpha = open ? 0.9 : 0.45 + 0.25 * pulse;
-    ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = open ? 26 : 14;
-    ctx.setLineDash([3, 4]); ctx.lineDashOffset = -T.t / 34;
-    ctx.beginPath(); ctx.arc(cx, cy, open ? 26 : 19 + 2 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = RED; ctx.lineWidth = 1.6; ctx.globalAlpha = open ? 0.95 : 0.6;
+    ctx.setLineDash([3, 4]); ctx.lineDashOffset = -T.t / 40;
+    ctx.beginPath(); ctx.arc(cx, cy, open ? 26 : 20, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]); ctx.restore();
     return;
   }
-  if (o.glyph === "window") {                    // the letters themselves are the panes: two rows
-    rowsWord(o, o.x + o.w / 2, o.y + bob, 22, 22);
-    return;
-  }
-  if (o.glyph === "camp" || o.glyph === "cage") { // tall props read vertically
+  if (o.glyph === "window") { rowsWord(o, o.x + o.w / 2, o.y + bob, 22, 22); return; }
+  if (o.glyph === "camp" || o.glyph === "cage") {
     stackWord(o, o.x + o.w / 2, o.y - 10 + bob, 26, 30, false);
     if (o.glyph === "camp") {
-      ctx.save();
-      ctx.globalAlpha = 0.35 + 0.35 * Math.sin(T.t / 300);
-      ctx.fillStyle = "#ff9a5a"; ctx.shadowColor = "#ff9a5a"; ctx.shadowBlur = 14;
-      ctx.beginPath(); ctx.arc(o.x + o.w + 16, o.y + o.h + 22 + bob, 3.4, 0, Math.PI * 2); ctx.fill();
+      ctx.save(); ctx.globalAlpha = 0.45 + 0.3 * Math.sin(T.t / 320);
+      ctx.fillStyle = RED; ctx.beginPath();
+      ctx.arc(o.x + o.w + 16, o.y + o.h + 22 + bob, 2.6, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     return;
   }
   ctx.fillText(o.word, o.x, o.y + o.h * 0.72 + bob);
 }
-function drawPads() {
-  ctx.save();
-  SLOTS.forEach((s, i) => {
-    const taken = !!blockAt(i);
-    ctx.strokeStyle = taken ? "#ffd76a" : "#6a6a92";
-    ctx.globalAlpha = taken ? 0.9 : 0.55 + 0.2 * Math.sin(T.t / 500 + i);
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]); ctx.lineDashOffset = -T.t / 50;
-    ctx.beginPath();
-    if (ctx.roundRect) ctx.roundRect(s.x - 46, s.y - 24, 92, 48, 10);
-    else ctx.rect(s.x - 46, s.y - 24, 92, 48);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.globalAlpha = 0.5;
-    ctx.fillStyle = taken ? "#ffd76a" : "#8a8ab0";
-    ctx.font = `bold 11px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText(String(i + 1), s.x, s.y + 34);
-  });
-  ctx.restore();
-}
 function drawWord(o) {
   const P = G.player;
   const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
   const near = Math.hypot(cx - (P.x + P.w / 2), cy - (P.y + P.h / 2)) < 110;
-  const pulse = 0.5 + 0.5 * Math.sin(T.t / 420);
+  const pulse = 0.5 + 0.5 * Math.sin(T.t / 480);
+  const col = o.lethal || o.dragon ? RED : (o.type === "deco" || o.broken ? FAINT : INK);
   ctx.save();
   ctx.globalAlpha = o.alpha ?? 1;
-  if (o.vertical && o.hole) {                    // vertical wall: one letter per cell, stacked
+  if (o.vertical && o.hole) {                    // the word-wall: one letter per cell
     ctx.font = `bold ${o.scale}px ${FONT}`;
     const big = o.word[o.holeIndex] === "O";
-    ctx.shadowColor = big ? "#ffd76a" : "#8a8aa8"; ctx.shadowBlur = big ? 26 : 12;
-    ctx.fillStyle = o.color;
+    ctx.fillStyle = INK;
     const chars = [...o.word];
-    for (let i = 0; i < chars.length; i++) {
-      const glow = i === o.holeIndex ? 0.25 * pulse : 0;
-      ctx.globalAlpha = (o.alpha ?? 1) * (0.82 + 0.18 * Math.sin(T.t / 900 + i)) + glow;
-      ctx.fillText(chars[i], o.x + 6, i * CELL + CELL * 0.78);
-    }
+    for (let i = 0; i < chars.length; i++) ctx.fillText(chars[i], o.x + 6, i * CELL + CELL * 0.78);
     const [g0, g1] = holeBand(o);
-    ctx.globalAlpha = o.alpha ?? 1;
-    ctx.strokeStyle = big ? "#ffe9a8" : "#ffd76a"; ctx.lineWidth = big ? 2.4 : 1.6;
-    ctx.setLineDash([5, 5]); ctx.lineDashOffset = -T.t / 40;
-    ctx.shadowBlur = big ? 24 : 10; ctx.shadowColor = "#ffd76a";
+    ctx.strokeStyle = RED; ctx.lineWidth = big ? 2.2 : 1.4; ctx.globalAlpha = (o.alpha ?? 1) * (big ? 0.95 : 0.6);
+    ctx.setLineDash([5, 5]); ctx.lineDashOffset = -T.t / 50;
     ctx.strokeRect(o.x + 2, g0 + 4, o.w - 4, g1 - g0 - 8);
     ctx.setLineDash([]);
-    if (near) keycapBadge(o.x + o.w / 2, g0 - 16, "Shift", "#ffd76a");
+    if (near) keycapBadge(o.x + o.w / 2, g0 - 16, "Shift", RED);
     ctx.restore();
     return;
   }
-  if (o.fleeing) {
-    o.x += 6; o.alpha = Math.max(0, o.alpha - 0.02);
-  }
-  const bob = Math.sin(T.t / 620 + (o.x + o.y) / 90) * (o.type === "deco" ? 1 : 2.2);
+  if (o.fleeing) { o.x += 6; o.alpha = Math.max(0, o.alpha - 0.02); }
+  const bob = Math.sin(T.t / 900 + (o.x + o.y) / 90) * 0.8;
   ctx.font = `bold ${o.scale}px ${FONT}`;
-  if (o.lethal) {                                // danger aura
-    ctx.save();
-    ctx.globalAlpha = 0.16 + 0.14 * pulse;
-    ctx.fillStyle = "#ff4a5a"; ctx.shadowColor = "#ff4a5a"; ctx.shadowBlur = 40;
-    ctx.beginPath(); ctx.ellipse(cx, o.y + o.h * 0.8, o.w * 0.75, o.h * 0.55, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.restore();
-  }
-  if (o.dragon) {
-    ctx.save();
-    ctx.globalAlpha = 0.12 + 0.1 * pulse;
-    ctx.strokeStyle = o.color; ctx.lineWidth = 2; ctx.shadowColor = o.color; ctx.shadowBlur = 30;
-    ctx.beginPath(); ctx.ellipse(cx, o.y + o.h / 2, o.w * 0.85 + 18 * pulse, o.h * 0.9 + 12 * pulse, 0, 0, Math.PI * 2); ctx.stroke();
-    ctx.restore();
-  }
+  ctx.fillStyle = col;
   if (o.glyph && GLYPH[o.glyph]) GLYPH[o.glyph](o, bob, pulse);
-  ctx.shadowColor = o.color; ctx.shadowBlur = (o.interact || o.hole || o.dragon) ? 16 + 10 * pulse : 10;
-  ctx.fillStyle = o.color;
+  ctx.fillStyle = col;
   drawShapedWord(o, bob);
-  ctx.shadowBlur = 0;
-  // quest marker: a bobbing gold "!" over story characters and quest points
+  if (o.interact && !o.dragon) {                 // a printed underline, the only affordance
+    ctx.strokeStyle = o.broken ? FAINT : INK; ctx.lineWidth = 1.2;
+    ctx.globalAlpha = (o.alpha ?? 1) * (near ? 0.9 : 0.45);
+    line(o.x, o.y + o.h + 6 + bob, o.x + o.w, o.y + o.h + 6 + bob);
+    if (near) keycapBadge(o.x + o.w / 2, o.y - 18 - ((o.quest && !G.flags[o.quest]) ? 30 : 0) + bob, "F", INK);
+  }
+  // quest marker: a red "!" in a thin ring
   const qTop = o.body ? o.body.y : o.y;
   const questOn = o.quest && !G.flags[o.quest];
   if (questOn) {
-    const qb = Math.sin(T.t / 380) * 3;
+    const qb = Math.sin(T.t / 420) * 2;
     ctx.save();
-    ctx.font = `bold 26px ${FONT}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffe9a8"; ctx.shadowColor = "#ffd76a"; ctx.shadowBlur = 22;
+    ctx.fillStyle = RED; ctx.font = `bold 24px ${FONT}`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("!", cx, qTop - 26 + qb);
-    ctx.globalAlpha = 0.35 + 0.3 * pulse;
-    ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.arc(cx, qTop - 26 + qb, 15 + 2 * pulse, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = RED; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.5 + 0.25 * pulse;
+    ctx.beginPath(); ctx.arc(cx, qTop - 26 + qb, 15, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
   }
   if (o.glyph === "door" && o.hole && !doorOpen(o) && nearRect(o, 100))
-    keycapBadge(o.x + o.w / 2, o.body.y - 32 - (questOn ? 30 : 0), "Shift", "#ffd76a");
-  if (o.interact && !o.dragon) {                 // interactable: glowing baseline + key cap
-    const g = ctx.createLinearGradient(o.x, 0, o.x + o.w, 0);
-    g.addColorStop(0, "#ffd76a00"); g.addColorStop(.5, "#ffd76a" + (near ? "e6" : "80")); g.addColorStop(1, "#ffd76a00");
-    ctx.fillStyle = g;
-    ctx.fillRect(o.x, o.y + o.h + 4 + bob, o.w, 3);
-    if (near) keycapBadge(o.x + o.w / 2, o.y - 18 - (questOn ? 30 : 0) + bob, "F", "#ffe9a8");
-  }
+    keycapBadge(o.x + o.w / 2, o.body.y - 32 - (questOn ? 30 : 0), "Shift", RED);
+  ctx.restore();
+}
+function drawPads() {
+  ctx.save();
+  SLOTS.forEach((s, i) => {
+    const taken = !!blockAt(i);
+    ctx.strokeStyle = taken ? RED : FAINT;
+    ctx.globalAlpha = taken ? 0.9 : 0.55 + 0.2 * Math.sin(T.t / 500 + i);
+    ctx.lineWidth = 1.4;
+    ctx.setLineDash([6, 6]); ctx.lineDashOffset = -T.t / 60;
+    ctx.strokeRect(s.x - 46, s.y - 24, 92, 48);
+    ctx.setLineDash([]);
+    ctx.globalAlpha = 0.6; ctx.fillStyle = taken ? RED : FAINT;
+    ctx.font = `bold 11px ui-monospace, Menlo, monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(String(i + 1), s.x, s.y + 34);
+  });
   ctx.restore();
 }
 function drawPlayer() {
   const P = G.player, big = G.flags.heroBig;
-  T.trail.push({ x: P.x, y: P.y });
-  if (T.trail.length > 9) T.trail.shift();
   ctx.save();
-  for (let i = 0; i < T.trail.length; i++) {
-    const t = T.trail[i];
-    ctx.globalAlpha = 0.05 + 0.05 * (i / T.trail.length);
-    ctx.fillStyle = big ? "#ffe9a8" : "#c8c8e8";
-    ctx.font = `bold ${(big ? 64 : 56) * (0.6 + 0.4 * i / T.trail.length)}px italic ${FONT}`;
-    ctx.fillText(P.ch, t.x, t.y + P.h);
-  }
-  const bob = Math.sin(T.t / 260) * 2;
-  ctx.globalAlpha = 1;
-  ctx.shadowColor = big ? "#ffd76a" : "#a8b8ff"; ctx.shadowBlur = big ? 40 : 22;
-  ctx.font = `bold ${big ? 64 : 56}px italic ${FONT}`;
-  ctx.fillStyle = big ? "#fff3cf" : "#eef";
-  ctx.fillText(P.ch, P.x, P.y + P.h + bob);
-  // ground light under the hero
-  ctx.shadowBlur = 0;
-  const g = ctx.createRadialGradient(P.x + P.w / 2, P.y + P.h + 6, 2, P.x + P.w / 2, P.y + P.h + 6, 46);
-  g.addColorStop(0, (big ? "#ffd76a" : "#8a90ff") + "55"); g.addColorStop(1, "#00000000");
-  ctx.fillStyle = g;
-  ctx.beginPath(); ctx.ellipse(P.x + P.w / 2, P.y + P.h + 8, 46, 12, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
+  ctx.font = `bold ${big ? 64 : 56}px ${FONT}`;
+  ctx.fillStyle = big ? RED : INK;
+  ctx.fillText(P.ch, P.x, P.y + P.h);
   ctx.restore();
 }
 function render() {
@@ -1806,23 +1689,17 @@ function render() {
   const p = palette();
   paintBackdrop(p, dt);
   for (const o of objects) drawWord(o);
+  if (G.scene === "gate") drawPads();
   drawPlayer();
-  // case-switch / puzzle-solved flash
-  if (T.flash > 0.01) {
-    ctx.save();
-    ctx.globalAlpha = T.flash * 0.5;
-    const fg = ctx.createRadialGradient(W / 2, H / 2, 10, W / 2, H / 2, W * 0.7);
-    fg.addColorStop(0, T.flashColor); fg.addColorStop(1, "#00000000");
-    ctx.fillStyle = fg; ctx.fillRect(0, 0, W, H);
-    ctx.restore();
+  if (T.flash > 0.01) {                          // a vermilion ink-flash on important events
+    ctx.save(); ctx.globalAlpha = T.flash * 0.18;
+    ctx.fillStyle = T.flashColor; ctx.fillRect(0, 0, W, H); ctx.restore();
     T.flash *= 0.9;
   }
-  // scene transition veil
   if (T.fade > 0.01) {
-    ctx.save(); ctx.globalAlpha = T.fade; ctx.fillStyle = "#0b0b12"; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.save(); ctx.globalAlpha = T.fade; ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H); ctx.restore();
     T.fade *= 0.86;
   }
-  if (G.scene === "gate") drawPads();
   // the objective and the story text live in the side panel, not on the stage
   updateStory();
 }
@@ -1872,6 +1749,7 @@ window.game = {
       homeDoorOpen:false, wood0:false, wood1:false, gotS:false, gotR:false,
       hasSword:false, hasWood:false, woodSword:false, yardBlockedSeen:false,
       smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null,
+      brokenChestTaken:false,
       holeBig:false, lionFreed:false, wolfGone:false,
       hasKey:false, doorOpen:false, dragonSmall:false, heroBig:false, won:false });
     Object.assign(G.player, { ch:"i", x:200, y:300 });

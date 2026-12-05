@@ -102,16 +102,24 @@ The panel is one bench with three zones:
 
 ## Visual design
 
-- **Per-scene art direction**: each location has its own sky gradient, floor plane with perspective grid, accent colour, drifting motes and a giant faint watermark of the scene's key word (`i`, `wood`, `iron`, `lion`, `gold`, `DRAGON`); winning the game shifts the final scene to a dawn palette.
-- **Words are lit, not pasted**: every word carries a coloured glow that pulses on interactables, floats with a slow idle bob, and the wolf gets a red danger aura while the dragon gets a pulsing ring.
-- **The word takes the object's shape — no frames around words**: `door` is a single vertical column of `d-o-o-r`, and **its second `o` is the keyhole** (only the uppercase `O` opens wide; a dashed halo marks it); `bed` is `b` + a horizontally stretched `e` (the mattress) + `d`, whose ascenders read as the two boards; `window` is stacked into two rows of letters (the panes); `camp` and `cage` stand as vertical letter columns; `chest`, `bench`, `anvil` and `forge` stay plain words — only their glow and the forge's rising embers add life.
-- **The only frames in the world are map boundaries**: every scene is enclosed by one perimeter — walls with studs and a second course indoors (hut, smithy, tower), fence posts or tree trunks on the outside (clearing, village, forest, tower top). Nothing inside the map is boxed in.
-- **The door is set into the wall**: in the hut, the smithy and the tower the right wall physically opens where the door stands — the wall posts stop at the lintel and resume at the threshold, a jamb faces the room, and the `d-o-o-r` column fills the gap. The boundary also collides, so the doorway is the only way in or out; opening the door is what lets the hero leave.
-- **Quest markers**: story characters and quest points (`elder`, the caged `lion`, the `DRAGON`, the tutorial `chest`, the smithy `door`) carry a bobbing gold **!** inside a pulsing ring; each marker disappears as soon as its own quest flag is set. Key caps shift up so the two never overlap.
-- **Affordances appear only when relevant**: standing near something draws a small key cap above it (`F` to interact, `Shift` on the keyhole and the wall hole), and the dashed hole/keyhole markers animate their dash offset.
-- **Feedback**: solving a puzzle, switching case, crafting or combining fires a radial flash tinted by the event (gold for case switches, green for unlocks, red for death); scene changes fade through a dark veil.
-- **The hero leaves a trail**: the italic `i` bobs, glows and drags a short motion trail, plus a pool of light at its feet; as `I` the halo turns gold.
-- **UI chrome**: glass panels with backdrop blur, gradient titles, rounded tiles that flip on reveal, pill buttons that lift on hover, key caps in the legend and a styled scrollbar in the story column.
+The art direction follows the paper-and-ink look of *Word Game* (《文字游戏》, Team9): a light paper sheet,
+black type, one vermilion accent, printed rules — no gradients, no glows, no particles.
+
+- **Paper and ink**: every scene is a paper tone (`#f2f1e6`–`#f8f5ed`) with a giant pale watermark of its
+  key word behind everything; outdoors also gets one dashed horizon rule. The stage border is a hard 2px
+  ink line with a printed offset shadow, not a glow.
+- **Type does the drawing**: words are set in bold Georgia, so the stretched `e` of `bed`, the vertical
+  `d-o-o-r` column and the two-row `window` read as typeset objects rather than graphics.
+- **One accent**: vermilion `#b3392f` marks only the things that matter — the keyhole ring and its letter,
+  quest `!` markers, the wolf and the dragon, the active crossword cell, errors and deaths. Everything else
+  is ink or pale grey.
+- **Printed affordances**: proximity shows a small paper key cap (`F`, `Shift`) with an ink border, and
+  interactable words get a thin ink underline instead of a glow.
+- **Panels are cards**: dialogs, word lock, inventory and crossword are white paper cards with 2px ink
+  borders and an offset print shadow. Word-lock feedback is black (right place), vermilion (right letter),
+  grey (absent); a wrong crossword word turns red on paper.
+- **Motion is minimal**: a quick card pop, a short shake on death, a slow fade to paper between scenes, and
+  a low-opacity ink flash on important events.
 - Everything is still one file: CSS + Canvas 2D only, no images, no fonts, no libraries.
 
 ## Design notes
