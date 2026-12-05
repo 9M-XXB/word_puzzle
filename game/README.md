@@ -85,6 +85,58 @@ The panel is one bench with three zones:
 - **Pads carry order**: three pads in front of the gate take one word each; a word dropped within reach snaps onto the nearest free pad. The pad index is the word order.
 - **Branches**: when all three pads are filled the sentence is read. Each of the six permutations has its own paragraph, shown as a centered dialog and written to the story log; only `key opens door` opens the gate (and ends Chapter 0). Every other order is a real branch of narration, not a failure state.
 
+## Story v2 — the manuscript you edit (design)
+
+**The fiction that justifies the verbs.** The world is a manuscript. Every place you visit is one *paragraph*
+of it. The BLOT is deleting words; where a word is missing the world leaves a gap. Loose words can be pushed;
+the meaning of the paragraph is the physics of the place — a gap filled with the right word opens a door, a
+word cut short changes what the paragraph says. Capitals are not power in the main text any more: they are
+*uppercase ink*, a margin art kept in **side pages** (optional rooms) that yield materials and branch choices.
+
+**The main line is paragraph sokoban.** Each chapter shows a passage of several lines with generous leading.
+Most words are printed and immovable; two or three words are *loose* (movable), and the paragraph has one or
+more *gaps*. Push a loose word into a gap and the sentence re-reads; only the sentence the chapter needs will
+open the way. Wrong sentences are still sentences — they are read, answered and remembered.
+
+**Word surgery** (some chapters are cleared this way, the rest use it as a sub-step):
+- **Cutting letters off**: a printed word can lose a letter (`light` → `night` is a cut of `l`? no — `night`
+  is a cut of `g` in `nigght`; use honest examples: `stronghold` → `strong hold`? no). The rule: removing a
+  letter *changes the word*, and the paragraph re-reads with the new meaning (`stone` → `tone`, `plank` →
+  `plan`, `blot` → `bot`, `library` → `libary`? — only real words count).
+  Concrete: **`plank` − `k` = `plan`** (a plan bridges better than a plank), **`stone` − `s` = `tone`** (the
+  cave answers to a tone), **`DRAGON` − `drag`?** no — **`dragon` − `drag` = `on`** ("the dragon is on").
+- **Adding letters back**: loose letters can be pushed into a cut word to restore or extend it (`blot` +
+  `o` + `m` = `bloom`; `sun` + `e` = `sun e`? no — **`sun` + `g` = `sung`**).
+
+### The 11 chapters (main line = paragraphs; margins = optional)
+
+| Chapter | Paragraph you edit | Loose words / gap | Clear condition | Side margin (optional) |
+|---|---|---|---|---|
+| 0 · The Name Page | "i wakes on a bed. the chest says the key is inside. the door says no one leaves." | `key`, `opens`, `door`; 3 gaps | spell **the key opens the door** | bed page: the keyhole `o`→`O` (case switch) teaches the margin and gives c h e s t |
+| 1 · The Village | "the elder says the sun is gone. the wall stands between i and the road." | `wall` loose; gap says "the ___ is only a word" | push `wall` into the gap: a wall that is only a word can be stepped through | elder's margin: `stronghold`'s hole o→O yields letters |
+| 2 · The Forest | "a lion sits in a cage. a wolf sits on the road. the cage says only ___." | `lion` loose; gap | fill the gap with `lion` so the wolf believes the cage is open | lion's margin: l→I disguises the lion for a material cache; spare/slay choice |
+| 3 · The Tower Gate | printed riddle paragraph with a gap | the answer word is assembled from loose letters `g o l d` | **spell `gold`** into the gap | tower margin: `gold`+? case line |
+| 4 · The Tower Top | "the dragon sits on the sun. the sun cannot rise while the dragon is on it." | `dragon` loose + gap after "the" | **surgery**: cut `dragon` to `on` → "the dragon is on" re-reads as "the sun rises" | dragon's margin: DRAGON→dragon (case) collects the sun's letters |
+| 5 · The Shore of Erasure | "the tide eats the ____. the sea keeps what the light forgets." | `light` loose; gap | **surgery**: cut `light` to `night` and push it into the gap — the sea sleeps | shore margin: `shore` word lock for letters |
+| 6 · The Echo Cave | "the cave sings back whatever is ___." | `the`, `cave`, `sings` loose; gap | **the cave sings** (or the nonsense `sings cave the`, remembered as a new sentence) | cave margin: echo page for materials |
+| 7 · The Paper Bridge | "a plank lies across the gorge. a plank is not a ___." | `plank` loose; gap | **surgery**: cut `plank` to `plan` and push it in — a plan crosses | bridge margin: `paper`/`pen` crossword |
+| 8 · The Glass Library | "the library keeps every word. the one word that cannot burn is ___." | `truth` loose; gap | push `truth` into the gap | library margin: `shelf` word lock |
+| 9 · The Blot Field | "the blot eats the last line. a blot can still ___." | letters `b l o t o m` loose; gap | **adding letters back**: spell **`bloom`** — the blot becomes a flower | blot margin: `BLOT` letters for the side page |
+| 10 · The Last Page | "the page is blank. what is written here ends the book." | `mend`, `rewrite`, `erase` loose; one gap | place one word; endings resolved by the whole run | — |
+
+**Endings** — unchanged in spirit, now earned by the road: `mend` with mercy → **The Reprint**;
+`rewrite` after a nonsense sentence → **The Rewrite**; anything else → **The Erasure**.
+
+### Implementation plan (staged)
+
+1. **Paragraph renderer + loose words + gaps** — draw a multi-line passage with generous leading, mark gaps,
+   allow word blocks to be pushed (gridded) into gaps, validate the resulting sentence.
+2. **Surgery** — a printed word can be cut (its last letter drops as a loose letter) or extended by pushing a
+   loose letter into it; the paragraph re-reads.
+3. **Side margins** — optional rooms reusing the current case-switch, word-lock, crossword and pick mechanics;
+   they grant letters/flags only.
+4. **Convert the 11 chapters** to the tables above, keep the save/title/ending systems, and update the tests.
+
 ## The adventure (11 chapters)
 
 Chapter 0 is the tutorial (hut → clearing → smithy → sentence gate); chapters 1–10 are the journey, each
