@@ -1,13 +1,13 @@
 # Word World Puzzle · Idea Record
 
 > Proposed by: the author (2026-12-03) · Record compiled by: ZCode (coding agent, model GLM-5.3-Flash)
-> Status: **Idea record + first research round complete (2026-12-03) + lightweight web game prototype delivered — Chapter 0 tutorial finished (parts 1–4), four acts playable, 34/34 automated playthrough tests passing (2026-12-04)**. Everything in this folder is English; see §2 for how to open the game, §8 for the next steps, and [research-notes.md](research-notes.md) for the prior-art survey, the niche of the case-switch mechanic, the implementation routes and the story drafts.
+> Status: **Idea record and research complete; the playable game has been reworked around grid-aligned box pushing across all 11 chapters, with gentle procedural background music.** This current build supersedes the earlier prototype descriptions below. See [game/README.md](game/README.md) for current controls and scene objectives, and [research-notes.md](research-notes.md) for the original research round.
 > Scope: **a standalone idea** (rationale in §5).
 > Citation policy: prior-art facts follow the retrieval sources in [research-notes.md](research-notes.md) §1 (retrieval date 2026-12-03); the implementation routes and story drafts are stated under a "design/inference" label.
 
 ## 1. One-line summary
 
-A 2D puzzle game with a **fixed story**: the entire on-screen world is built from **English words** reshaped through animation effects and font/orientation adjustments; puzzles use classic English word games (Wordle, crosswords, etc.) as their level types, with **case switching** as the signature interaction.
+A 2D puzzle game with a **fixed story** where the world is built from English words and every chapter centers on **grid-based box pushing**. Sentence ordering, case changes, and story choices support the core pushing puzzles.
 
 ## 2. How to open the game
 
@@ -44,12 +44,12 @@ Without that helper the server prints `Serving HTTP on :: port <port> …` — r
 
 - **No server, no port at all**: double-click [game/index.html](game/index.html) — it also runs from `file://`. Single file, zero dependencies, zero asset files, no network calls.
 - **Any modern desktop browser** (Chrome / Edge / Safari / Firefox). The canvas is a fixed 960×540; there is no mobile layout.
-- **Keys**: `← → ↑ ↓ / WASD` move · `F` interact (and rest at a save point) · `E` inventory and crafting · `Shift` switch case · `Enter` confirm · `Esc` leave a panel.
+- **Keys**: `← → ↑ ↓ / WASD` move one cell and push boxes · `R` reset the current board · `Shift` change an adjacent box's case · `Enter` confirm. Use the **Music** button to mute the gentle synthesized background track.
 - **Screen layout**: the canvas is the world only — nothing textual is drawn on it. Prompts appear as a **centered dialog over the stage** and vanish on `Enter`; story text, the current objective, the save log and the key legend live in the **panel to the right of the stage**, outside the main view. Only the story log scrolls — the page itself never does.
-- **Look**: paper-and-ink art direction after *Word Game* (《文字游戏》) — light paper per scene, black serif letters, one vermilion accent for keyholes, quest **!**, the wolf/dragon and errors, printed-rule borders and offset card shadows, no gradients or glows; props take the object's shape purely through letter arrangement (`door` is a vertical `d-o-o-r` column whose second `o` is the keyhole; `bed` stretches its middle `e` into a mattress; `camp`/`cage` stand vertically; `window` is two rows of letters) and **the only frames are map boundaries** — walls indoors, fence/tree posts outside, with the `door` set into the wall as a real opening (lintel, threshold, jamb) that is the only way out. All CSS + Canvas 2D, still no assets.
-- **Save points and death**: `bed` (hut) and `camp` (clearing, forest) are save points — rest there with `F`. Walking into the `wolf` is fatal: a red death dialog appears and `Enter` puts you back at the last save point. The game auto-saves at the bed on start.
-- **Where you start**: the game opens on a title screen (New game / Continue); Continue resumes the last saved run (bed/camp rest points and scene borders auto-save to `localStorage`). Chapter 0 ends when the smithy crossword lock is picked; the four acts then run to **THE END**. There is no save system — refreshing restarts from the hut.
-- **Verify it yourself**: open the browser console and run `await game.testPlaythrough()`. It plays the whole game with real key events and prints 25 labelled PASS/FAIL lines (all PASS as of 2026-12-04). Other hooks: `game.state`, `game.inv`, `game.reset()`.
+- **Look**: paper-and-ink boards with black serif labels, a vermilion goal outline, soft scene watermarks and a gentle procedural soundtrack. Every box is drawn inside a fixed cell and every target uses the same cell rectangle. All CSS + Canvas 2D, with no external assets.
+- **Recovery and saves**: press `R` to reset a board after a bad push. Solved objectives and scene transitions save story progress; Continue rebuilds the current scene with its saved flags.
+- **Current game structure**: every scene is a 12×5 box-pushing board. Boxes, walls, and goal tiles share cell coordinates; the exit opens when that scene’s pushing objective is solved. The story has three possible endings.
+- **Grid check**: open the browser console and run `await game.testPlaythrough()` for the grid-focused 23-assertion playthrough check. Other hooks: `game.state`, `game.inv`, `game.reset()`.
 
 > Source code: [github.com/9M-XXB/word_puzzle](https://github.com/9M-XXB/word_puzzle)
 
