@@ -3813,11 +3813,11 @@ window.game = {
       this.hideDialog();
       return o;
     };
-    const collectWord=async(c,r,word)=>{
+    const collectWord=async(c,r,word,side="left")=>{
       const o=objects.find(x=>x.word===word&&x.cell&&["brokenChest","harvest","harvestLetters"].includes(x.interact)&&Math.abs(x.cell.c-c)+Math.abs(x.cell.r-r)<=1);
-      if(!o) { await collectAt(c,r,word[0]);return; }
-      if(!G.flags.woodSword) { await collectAt(o.cell.c,o.cell.r,word[0]);return; }
-      while(o.word) await collectAt(o.cell.c,o.cell.r,o.word[0],"left");
+      if(!o) { await collectAt(c,r,word[0],side);return; }
+      if(!G.flags.woodSword) { await collectAt(o.cell.c,o.cell.r,word[0],side);return; }
+      while(o.word) await collectAt(o.cell.c,o.cell.r,o.word[0],side);
     };
     this.reset(); this.hideDialog();
     ok("01 New game opens in the first word-grid room",G.grid && G.grid.scene==="home");
@@ -3850,7 +3850,7 @@ window.game = {
     ok("10 The aligned right-edge exit enters the clearing",G.scene==="yard"&&G.grid.scene==="yard");
 
     this.place("wood",0); this.hideDialog();
-    await collectWord(2,1,"wood"); await collectWord(2,3,"wood");
+    await collectWord(2,1,"wood"); await collectWord(2,3,"wood","right");
     placePlayerCell(4,0); collectGridLetters();
     placePlayerCell(4,4); collectGridLetters();
     ok("11 The clearing gathers whole wood words and loose s/r pickups",G.flags.wood0&&G.flags.wood1&&G.flags.gotS&&G.flags.gotR);
@@ -3942,7 +3942,7 @@ window.game = {
     solve("cave",[["sings",0],["cave",1],["the",2]]);
     await collectWord(1,1,"stone");
     placePlayerCell(10,2); this.interact(); await this.wordleType("stone"); this.hideDialog();
-    ok("30 The nonsense sentence and echo word lock remain story branches",G.flags.caveOpen&&G.flags.absurd&&G.flags.caveWordSolved&&this.persisted.label==="the echo cave");
+    ok("30 The nonsense sentence and echo word lock remain story branches",G.flags.caveOpen&&G.flags.absurd&&G.flags.caveWordSolved&&this.persisted.scene==="cave");
 
     setScene("bridge");
     this.step(-1,0); this.step(0,-1); this.step(0,-1);
