@@ -54,6 +54,13 @@ The `python3` helper in `~/.zshrc` (added 2026-12-04, backup `~/.zshrc.bak-2026-
 - **Continue** restores that snapshot exactly (flags applied before the scene rebuilds) and also arms the death rewind at the same point. **New game** starts over and immediately saves at the bed, replacing the old record.
 - On `file://` some browsers restrict `localStorage`; if storage is unavailable the game still works but Continue stays disabled.
 
+## Materials pay for every word game
+
+- **One currency**: the letters in Materials are the only way to fill any word game. Typing a letter in the word lock or the crossword takes one copy out of Materials; erasing it gives it back.
+- **Misses are free**: a wrong guess (word lock) or a rejected crossword returns every letter that was spent. Only a **successful** solve keeps the letters — so a failure never costs materials.
+- **Chapter 0 supplies the letters where they are needed**: a broken, useless `chest` sits in the hut and breaks down into c, h, e, s, t (exactly what the chest's word lock needs), and in the smithy the `anvil` and `iron` themselves can be taken apart into a, n, v, i, l and i, r, o, n (exactly what the crossword needs). Each source is a one-time harvest.
+- Both panels show a "Materials: …" line so you can see what you still hold.
+
 ## The inventory panel (E)
 
 The panel is one bench with three zones:
@@ -84,9 +91,9 @@ The panel is one bench with three zones:
 
 | Act | Scene | Puzzle | Validated mechanic |
 |---|---|---|---|
-| 0 · Part 1 | The hut | Wake up on the bed and walk around the hut with the arrow keys / WASD; the door is drawn as a vertical column of `d-o-o-r` and the keyhole is one of its own letters — the lowercase `o`, too small to turn a key in. Press **F** on the chest to open the **word lock** (a Wordle-style guessing screen): guess the object's name — `chest` (green/yellow/gray feedback, 6 tries, retry on failure). The **key** inside unlocks **Shift** case switching; press **Shift** by the door to turn that letter into `O` — the keyhole grows, and the door opens | **Movement + interaction + word lock + case-switch unlock** |
+| 0 · Part 1 | The hut | Wake up on the bed and walk around the hut with the arrow keys / WASD; the door is drawn as a vertical column of `d-o-o-r` and the keyhole is one of its own letters — the lowercase `o`, too small to turn a key in. Break the useless broken `chest` in the corner apart for c, h, e, s, t, then press **F** on the real chest to open the **word lock** (a Wordle-style guessing screen): guess the object's name — `chest` (green/yellow/gray feedback, 6 tries, retry on failure). The **key** inside unlocks **Shift** case switching; press **Shift** by the door to turn that letter into `O` — the keyhole grows, and the door opens | **Movement + interaction + word lock + case-switch unlock** |
 | 0 · Part 2 | The clearing outside | Press **F** to **break the two `wood` objects into letters** — w, o, o, d; walk over the scattered `s` and `r` on the ground to pick them up automatically; press **E** anywhere to open the **inventory and crafting bench** (the `bench` also answers to **F**), arrange letters into `sword` → you get a letter-sword that is **outline only, transparent inside**; then arrange letters into `wood` to get a material; select both items and press "Combine" → the outline fills with the wood's color, and the **wooden sword** is done. You cannot enter the village empty-handed: take the wooden sword and head east | **Harvest / word-splitting / arrangement crafting / letter-shaped item sprite / material fill** |
-| 0 · Part 3 | The ruined smithy | Cross the clearing to the `smithy`: the `forge`, the `anvil`, and the `iron` are all still where they were, and the eastern `door` is locked from the inside. Walk up and press **F** to pick the lock — beside the keyhole sits a **crossword**: 1 Across and 2 Down share one letter, and the answers are the two objects in plain sight inside (`anvil` / `iron`). A wrong entry flags the incorrect word red (a shared cell is not flagged when a correct word covers it); after three failures the "lock-pick manual" fills it in — the tutorial never hard-stops anyone. The lock opens → the road leads on to the **sentence gate** | **Crossword-as-lockpicking** (the pins turn only when both words align) |
+| 0 · Part 3 | The ruined smithy | Cross the clearing to the `smithy`: the `forge`, the `anvil`, and the `iron` are all still where they were, and the eastern `door` is locked from the inside. Take the `anvil` and `iron` apart for their letters, then walk up and press **F** to pick the lock — beside the keyhole sits a **crossword**: 1 Across and 2 Down share one letter, and the answers are the two objects in plain sight inside (`anvil` / `iron`). A wrong entry flags the incorrect word red (a shared cell is not flagged when a correct word covers it); after three failures the "lock-pick manual" fills it in — the tutorial never hard-stops anyone. The lock opens → the road leads on to the **sentence gate** | **Crossword-as-lockpicking** (the pins turn only when both words align) |
 | 0 · Part 4 | The sentence gate | A corridor where the exit is sealed by a sentence. Three words — `key`, `opens`, `door` — lie on the floor and three pads wait in front of the gate. **Push** a word by walking into it, or press **F** to carry one and **F** again to set it down on a pad. Different orders trigger different one-paragraph story branches (six permutations, each with its own text); only **`key opens door`** opens the gate → **Chapter 0 · End** | **Sokoban words → sentence branching** (order changes the story, the fixed ending stays fixed) |
 | Act 1 | The village | The vertical word-wall `stronghold` has a hole made of a lowercase `o`; lowercase o is too narrow to squeeze through — press **Shift** to switch it to `O`, the hole grows, and you pass through the wall | **Case switch = object size change** (the author's o→O example) |
 | Act 2 | The dark forest | The cage only recognizes the word `lion`. Switch its first letter l to uppercase **I** (`Iion`) — in most fonts I and l look almost identical, so nothing appears to change, yet the cage no longer recognizes it; the lion comes out of the cage and roars the `wolf` blocking the road away. A `camp` nearby is the save point — and the wolf is lethal, so walking into it before the cage opens kills you and rewinds you to that camp | **I/l visual-identity swap** (the author's I/l example) + typography-driven puzzle |
@@ -121,7 +128,7 @@ The panel is one bench with three zones:
 
 ## Test record (2026-12-03 initial version; 2026-12-04 re-test after Chapter 0 parts 1–3 and the F / E key split)
 
-The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 36 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
+The page has a built-in `game.testPlaythrough()` (real keyboard events + synchronous stepping); all 41 assertions PASS; run once under the Node DOM stub and once in the built-in browser:
 
 | # | Assertion | Result |
 |---|---|---|
@@ -131,36 +138,41 @@ The page has a built-in `game.testPlaythrough()` (real keyboard events + synchro
 | 04 | The title screen offers Continue from that save | PASS |
 | 05 | Continue restores the saved run | PASS |
 | 06 | New game restarts at the hut | PASS |
-| 07 | The chest opens the word lock | PASS |
-| 08 | Guessing 'chest' opens the lock | PASS |
-| 09 | Picking up the key unlocks Shift | PASS |
-| 10 | Shift turns the o inside door into O and the door opens | PASS |
-| 11 | Leaving the hut → the clearing | PASS |
-| 12 | Taking wood apart yields w/o/o/d twice | PASS |
-| 13 | The loose letters s and r are picked up | PASS |
-| 14 | E opens the inventory and crafting bench | PASS |
-| 15 | The inventory opens on the word-crafting view | PASS |
-| 16 | The switch button reveals the material-fusion view | PASS |
-| 17 | Crafting sword (outline only, transparent inside) | PASS |
-| 18 | Crafting the material wood | PASS |
-| 19 | Sword + wood combine into a wooden sword (material fills the outline) | PASS |
-| 20 | Leaving the clearing with the wooden sword → the smithy | PASS |
-| 21 | The locked door opens the crossword | PASS |
-| 22 | A wrong answer is tinted red and stays locked | PASS |
-| 23 | Anvil / iron solved → the lock opens | PASS |
-| 24 | Leaving the smithy → the sentence gate | PASS |
-| 25 | A wrong sentence is a branch, not an exit | PASS |
-| 26 | 'key opens door' opens the gate | PASS |
-| 27 | Leaving the gate → the village (Chapter 0 complete) | PASS |
-| 28 | The lowercase o blocks the hero | PASS |
-| 29 | The uppercase O lets the hero through → the forest | PASS |
-| 30 | Resting at the camp saves the run | PASS |
-| 31 | Touching the wolf is fatal and rewinds to the camp | PASS |
-| 32 | The l→I swap opens the cage and frees the lion | PASS |
-| 33 | After the wolf flees → the tower | PASS |
-| 34 | The riddle gold → key | PASS |
-| 35 | The door opens → the dragon | PASS |
-| 36 | DRAGON shrinks → the ending | PASS |
+| 07 | The broken chest yields c h e s t | PASS |
+| 08 | The chest opens the word lock | PASS |
+| 09 | Typing spends materials | PASS |
+| 10 | A wrong guess returns the letters | PASS |
+| 11 | Guessing 'chest' opens the lock and spends it | PASS |
+| 12 | Picking up the key unlocks Shift | PASS |
+| 13 | Shift turns the o inside door into O and the door opens | PASS |
+| 14 | Leaving the hut → the clearing | PASS |
+| 15 | Taking wood apart yields w/o/o/d twice | PASS |
+| 16 | The loose letters s and r are picked up | PASS |
+| 17 | E opens the inventory and crafting bench | PASS |
+| 18 | The inventory opens on the word-crafting view | PASS |
+| 19 | The switch button reveals the material-fusion view | PASS |
+| 20 | Crafting sword (outline only, transparent inside) | PASS |
+| 21 | Crafting the material wood | PASS |
+| 22 | Sword + wood combine into a wooden sword (material fills the outline) | PASS |
+| 23 | Leaving the clearing with the wooden sword → the smithy | PASS |
+| 24 | Anvil and iron yield their letters | PASS |
+| 25 | The locked door opens the crossword | PASS |
+| 26 | A wrong answer is tinted red and stays locked | PASS |
+| 27 | Anvil / iron solved → the lock opens | PASS |
+| 28 | The solved crossword spends its letters | PASS |
+| 29 | Leaving the smithy → the sentence gate | PASS |
+| 30 | A wrong sentence is a branch, not an exit | PASS |
+| 31 | 'key opens door' opens the gate | PASS |
+| 32 | Leaving the gate → the village (Chapter 0 complete) | PASS |
+| 33 | The lowercase o blocks the hero | PASS |
+| 34 | The uppercase O lets the hero through → the forest | PASS |
+| 35 | Resting at the camp saves the run | PASS |
+| 36 | Touching the wolf is fatal and rewinds to the camp | PASS |
+| 37 | The l→I swap opens the cage and frees the lion | PASS |
+| 38 | After the wolf flees → the tower | PASS |
+| 39 | The riddle gold → key | PASS |
+| 40 | The door opens → the dragon | PASS |
+| 41 | DRAGON shrinks → the ending | PASS |
 
 Real defects found and fixed during testing: the vertical word-wall's collision box wrongly used the whole word's width; `setScene` rebuilt objects and wiped case-switch results; `solids()` unconditionally treated doors as solid, so opening a door did nothing; the door latch was out of sync after a switch; rAF stops in background tabs, which broke movement in tests (the test now drives the synchronous `step()`); plus fixes on 2026-12-04: Enter could not close the dialog (the key event returned early at the UI gate).
 

@@ -121,6 +121,7 @@ language is described and implemented here directly, in [game/index.html](game/i
 - [x] English-only folder — ✔ 2026-12-04: folder renamed to `word-world-puzzle`, all docs and in-game text in English (see §2)
 - [x] UI rework + save points — ✔ 2026-12-04: prompts moved to a centered dialog (Enter dismisses), story text and objective moved to a side panel outside the stage, `bed`/`camp` rest points record the run (scene, position, flags, letters, items), the wolf is lethal and death rewinds to the last save point; tests expanded to 28
 - [x] Sentence gate (sokoban branching) — ✔ 2026-12-04: a Chapter 0 corridor where `key` / `opens` / `door` can be pushed or carried with F onto three pads; the pad order reads as a sentence, six permutations give six short story branches, and only `key opens door` opens the gate (Chapter 0 ends there)
+- [x] Materials as the word-game currency — ✔ 2026-12-05: every letter typed in the word lock or the crossword is taken from Materials (erasing returns it, a miss refunds the whole attempt, only success keeps it); Chapter 0 supplies the letters on the spot (broken `chest` in the hut; `anvil` and `iron` in the smithy)
 - [x] Inventory rework — ✔ 2026-12-05: the E panel now has a **Materials** section, a work area with two views (word crafting / material fusion, switched by the pill button at its bottom-right, default word crafting), and a dedicated **item bar** at the bottom that holds crafted items and supplies fusion
 - [x] Title screen + persistent save — ✔ 2026-12-04: New game / Continue on a title page, saves at `bed`/`camp` and on every scene transition (localStorage), Continue restores the snapshot and re-arms the death rewind; tests at 31
 - [x] Launcher script — ✔ 2026-12-04 ([game/serve.py](game/serve.py)): picks a free port, prints a copy-ready `Open:` address, opens the browser; `--port` / `--no-browser` / `--host`
@@ -146,7 +147,8 @@ language is described and implemented here directly, in [game/index.html](game/i
 | Centered prompt dialog, side story panel, save points (`bed` / `camp`) and fatal-wolf rewind | ✔ 2026-12-04 (28/28 tests) |
 | Visual pass: scene palettes, lit words, danger auras, key-cap hints, flash and fade effects, glass UI panels | ✔ 2026-12-04 |
 | Title screen (New game / Continue) and persistent saving via `localStorage` | ✔ 2026-12-04 |
-| Two-view inventory: Materials, word crafting / material fusion switch, dedicated item bar | ✔ 2026-12-05 (36/36 tests) |
+| Two-view inventory: Materials, word crafting / material fusion switch, dedicated item bar | ✔ 2026-12-05 |
+| Materials as the currency of every word game (spend on typing, refund on a miss) with on-site sources | ✔ 2026-12-05 (41/41 tests) |
 | Sentence gate: pushable/carryable words, ordered pads, six narrative branches, `key opens door` opens the gate | ✔ 2026-12-04 (34/34 tests) |
 | Minimal o/O switch rendering demo | ✔ merged into the game above (act 1) |
 | Wordle-style board level integrated into the main line, level white-box expansion | Not started |

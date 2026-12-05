@@ -170,6 +170,7 @@
       <div class="wsub">Guess the name of this object (5 letters)</div>
       <div id="board"></div>
       <div id="wordleMsg"></div>
+      <div id="wordleBag" class="wfoot"></div>
       <div class="wfoot">Type a letter · Enter submits · Backspace deletes · Esc leaves</div>
     </div>
   </div>
@@ -204,6 +205,7 @@
       <div id="xclues"></div>
       <div><button id="btnPick">Pick</button></div>
       <div id="xMsg"></div>
+      <div id="crossBag" class="wfoot"></div>
       <div class="wfoot">Click a cell or a clue · just type · ← → ↑ ↓ move · Backspace erase · Enter picks · Esc leaves</div>
     </div>
   </div>
@@ -246,7 +248,7 @@ const G = {
   flags: { homeDoorSeen:false, chestSolved:false, hasSwitch:false, homeDoorOpen:false,
            wood0:false, wood1:false, gotS:false, gotR:false,
            hasSword:false, hasWood:false, woodSword:false, yardBlockedSeen:false,
-           smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null,
+           smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null, brokenChestTaken:false, brokenChestTaken:false,
            holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
            doorOpen:false, dragonSmall:false, heroBig:false, won:false },
   player: { ch:"i", x:200, y:300, w:44, h:44 },   // w=44: wider than the small o hole (≈39), narrower than the big O hole (≈50)
@@ -257,7 +259,7 @@ const G = {
   dark: true,
 };
 /* ---------- Chapter 0 word lock (Wordle-style guessing) ---------- */
-const wordle = { target: "chest", rows: [], cur: "" };
+const wordle = { target: "chest", rows: [], cur: "", spent: [] };
 let wordleMessage = "";
 /* ---------- Chapter 0 inventory / crafting bench ---------- */
 const INV = { letters: {}, items: [] };       // items: {kind:"sword"|"wood", material:null|"wood"}
@@ -311,6 +313,10 @@ function setScene(name) {
     objects.push(wordObj("bed", 90, 330, 40, {color:"#7d8ab0", interact:"save", saveLabel:"the bed", glyph:"bed"}));
     objects.push(wordObj("window", 430, 150, 26, {color:"#5a5a6e", type:"deco", glyph:"window"}));
     objects.push(wordObj("chest", 270, 420, 46, {color:"#c98a4a", interact:"tutChest", quest:"chestSolved"}));
+    // a broken, useless chest: its letters are the tutorial's first materials
+    objects.push(wordObj("chest", 120, 452, 34,
+        {color:"#7a6450", alpha: G.flags.brokenChestTaken ? 0.3 : 0.8,
+         interact:"brokenChest", broken:true}));
     // the door is drawn tall, and its second o is the keyhole: o too small, O turns
     objects.push(wordObj(setHole("door", 2, G.flags.homeDoorOpen), 800, 232, 52,
         {solid:true, door:true, homeDoor:true, hole:true, holeIndex:2, glyph:"door",
@@ -337,8 +343,8 @@ function setScene(name) {
   } else if (name === "smithy") {
     objects.push(wordObj("The Ruined Smithy", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
     objects.push(wordObj("forge", 150, 200, 44, {color:"#8a6a5a", glyph:"forge"}));
-    objects.push(wordObj("anvil", 150, 400, 46, {color:"#9aa4b8", interact:"lookAnvil"}));
-    objects.push(wordObj("iron", 430, 300, 38, {color:"#9aa4b8", interact:"lookIron"}));
+    objects.push(wordObj("anvil", 150, 400, 46, {color:"#9aa4b8", interact:"harvestLetters", letters:"anvil"}));
+    objects.push(wordObj("iron", 430, 300, 38, {color:"#9aa4b8", interact:"harvestLetters", letters:"iron"}));
     objects.push(wordObj("door", 800, 232, 52,
         {solid:true, door:true, smithDoor:true, interact:"lock", glyph:"door", quest:"smithyOpen",
          body:{ x:830, w:104, y:150, h:346 },
@@ -550,6 +556,22 @@ function tryInteract() {
     G.hint = "Progress saved at " + label + ".";
   } else if (o.interact === "lock") {
     openCross();
+  } else if (o.interact === "brokenChest") {
+    if (G.flags.brokenChestTaken) { showDialog("Only splinters are left — you took its letters already."); return; }
+    G.flags.brokenChestTaken = true; o.alpha = 0.3;
+    [..."chest"].forEach(addLetter);
+    flash("#c98a4a");
+    showDialog("The chest is split and useless as a box — but its letters are still good.\nYou take them apart: c, h, e, s, t drop into your materials.");
+    G.hint = "Materials: c h e s t. Word games spend letters from there.";
+  } else if (o.interact === "harvestLetters") {
+    if (o.taken) { showDialog("Only the shape is left — its letters are in your materials."); return; }
+    o.taken = true; o.alpha = 0.35;
+    [...o.letters].forEach(addLetter);
+    flash("#9ab8ff");
+    const clue = o.letters === "anvil" ? " — the very thing 1 Across describes."
+                                       : " — the very thing 2 Down describes.";
+    showDialog("You take the " + o.letters + " apart and its letters drop into your materials" + clue);
+    G.hint = "Every letter a word game asks for is paid out of Materials.";
   } else if (o.interact === "lookAnvil") {
     showDialog("anvil: a dented block of iron.\n(This is what 1 Across is talking about.)");
   } else if (o.interact === "lookIron") {
@@ -679,6 +701,8 @@ function openTutChest() {
   renderWordle();
 }
 function closeWordle() {
+  wordle.spent.forEach(ch => addLetter(ch));   // nothing is lost by leaving mid-word
+  wordle.spent = []; wordle.cur = "";
   G.ui = "none";
   document.getElementById("wordle").style.display = "none";
 }
@@ -686,10 +710,20 @@ function wordleKey(e) {
   if (e.key === "Escape") { closeWordle(); return; }
   if (e.key === "Enter") { submitGuess(); return; }
   if (e.key === "Backspace") {
-    if (wordle.cur) wordle.cur = wordle.cur.slice(0, -1);
+    if (wordle.cur) {
+      wordle.cur = wordle.cur.slice(0, -1);
+      const ch = wordle.spent.pop();
+      if (ch) addLetter(ch);
+    }
     renderWordle(); return;
   }
   if (/^[a-zA-Z]$/.test(e.key) && wordle.cur.length < 5) {
+    const ch = e.key.toLowerCase();
+    if (!takeLetter(ch)) {
+      wordleMessage = "You have no \u201c" + e.key.toUpperCase() + "\u201d left in your materials.";
+      renderWordle(); return;
+    }
+    wordle.spent.push(ch);
     wordle.cur += e.key.toUpperCase();
     renderWordle();
   }
@@ -711,7 +745,9 @@ function submitGuess() {
   }
   wordle.rows.push([...guess].map((ch, i) => ({ ch, state: state[i] })));
   wordle.cur = "";
-  if (guess === answer) { chestOpened(); return; }
+  if (guess === answer) { wordle.spent = []; chestOpened(); return; }   // success spends the letters
+  wordle.spent.forEach(ch => addLetter(ch));                           // a miss costs nothing
+  wordle.spent = [];
   wordleMessage = wordle.rows.length >= 4
     ? "Not many rows left… Tip: this object is called 'chest'."
     : "Green = right letter in the right place; yellow = right letter, wrong place; grey = not in the word.";
@@ -731,6 +767,10 @@ function renderWordle() {
   }
   board.innerHTML = html;
   document.getElementById("wordleMsg").textContent = wordleMessage;
+  const have = INV.letters;
+  document.getElementById("wordleBag").textContent = Object.keys(have).length
+    ? "Materials: " + Object.keys(have).sort().map(ch => ch.toUpperCase() + " " + have[ch]).join(" · ")
+    : "Materials: (none left)";
 }
 function chestOpened() {
   G.flags.chestSolved = true;
@@ -1051,6 +1091,12 @@ function move(dx, dy) {
 /* ---------- Chapter 0 · gathering and crafting (bag / bench / glyph items) ---------- */
 function addLetter(ch) { INV.letters[ch] = (INV.letters[ch] || 0) + 1; }
 function haveLetter(ch) { return INV.letters[ch] || 0; }
+function takeLetter(ch) {                       // every word game pays from the same materials
+  ch = ch.toLowerCase();
+  if (!INV.letters[ch]) return false;
+  INV.letters[ch]--; if (!INV.letters[ch]) delete INV.letters[ch];
+  return true;
+}
 function harvestWood(o) {
   if (G.flags[o.woodFlag]) { showDialog("Only a hollow stump is left — the letters have all been harvested."); return; }
   G.flags[o.woodFlag] = true; o.alpha = 0.3;
@@ -1253,13 +1299,31 @@ function crossKey(e) {
   if (e.key === "Escape") { closeCross(); return; }
   if (e.key === "Enter") { crossSubmit(); return; }
   if (e.key === "Backspace") {
+    const erase = k => {
+      const v = CROSS.fill[k];
+      if (!v) return false;
+      if (v.paid) addLetter(v.ch.toLowerCase());
+      delete CROSS.fill[k];
+      return true;
+    };
     const k = xkey(CROSS.active.r, CROSS.active.c);
-    if (CROSS.fill[k]) CROSS.fill[k] = "";
-    else { stepActive(-1); CROSS.fill[xkey(CROSS.active.r, CROSS.active.c)] = ""; }
+    if (!erase(k)) { stepActive(-1); erase(xkey(CROSS.active.r, CROSS.active.c)); }
     renderCross(); return;
   }
   if (/^[a-zA-Z]$/.test(e.key)) {
-    CROSS.fill[xkey(CROSS.active.r, CROSS.active.c)] = e.key.toUpperCase();
+    const k = xkey(CROSS.active.r, CROSS.active.c);
+    const prev = CROSS.fill[k];
+    const ch = e.key.toUpperCase(), lower = ch.toLowerCase();
+    if (prev && prev.paid && prev.ch.toLowerCase() === lower) {
+      stepActive(1); renderCross(); return;      // same letter already paid for: keep it
+    }
+    if (!haveLetter(lower)) {
+      xMessage = "You have no \u201c" + ch + "\u201d letters left — harvest some first.";
+      renderCross(); return;
+    }
+    if (prev && prev.paid) addLetter(prev.ch.toLowerCase());
+    takeLetter(lower);
+    CROSS.fill[k] = { ch, paid: true };
     stepActive(1); renderCross(); return;
   }
   const dir = { ArrowLeft: "A", ArrowRight: "A", ArrowUp: "D", ArrowDown: "D" }[e.key];
@@ -1270,19 +1334,38 @@ function crossKey(e) {
   }
 }
 function fillWord(w) {
-  for (let i = 0; i < w.answer.length; i++)
-    CROSS.fill[xkey(w.dir === "A" ? w.r : w.r + i, w.dir === "A" ? w.c + i : w.c)] = w.answer[i].toUpperCase();
+  for (let i = 0; i < w.answer.length; i++) {
+    const k = xkey(w.dir === "A" ? w.r : w.r + i, w.dir === "A" ? w.c + i : w.c);
+    if (!CROSS.fill[k]) CROSS.fill[k] = { ch: w.answer[i].toUpperCase(), paid: false };
+  }
 }
 function crossSubmit() {
+  // pay for letters left as ghosts by an earlier miss
+  for (const k in CROSS.fill) {
+    const v = CROSS.fill[k];
+    if (v && !v.paid) {
+      if (!takeLetter(v.ch.toLowerCase())) {
+        xMessage = "You are out of \u201c" + v.ch + "\u201d letters — harvest more.";
+        renderCross(); return;
+      }
+      v.paid = true;
+    }
+  }
   const bad = CROSS_WORDS.filter(w => {
     for (let i = 0; i < w.answer.length; i++) {
       const r = w.dir === "A" ? w.r : w.r + i, c = w.dir === "A" ? w.c + i : w.c;
-      if (CROSS.fill[xkey(r, c)] !== w.answer[i].toUpperCase()) return true;
+      const cell = CROSS.fill[xkey(r, c)];
+      if (!cell || cell.ch !== w.answer[i].toUpperCase()) return true;
     }
     return false;
   }).map(w => w.num);
   CROSS.bad = bad;
-  if (!bad.length) { unlockSmithy(); return; }
+  if (!bad.length) { unlockSmithy(); return; }          // success spends the letters
+  // a miss costs nothing: everything goes back, the glyphs stay as ghosts
+  for (const k in CROSS.fill) {
+    const v = CROSS.fill[k];
+    if (v && v.paid) { addLetter(v.ch.toLowerCase()); v.paid = false; }
+  }
   CROSS.tries++;
   if (CROSS.tries >= 3) {                  // the tutorial never dead-ends: after three misses the lock-pick manual fills it in
     CROSS_WORDS.forEach(fillWord);
@@ -1332,7 +1415,8 @@ function renderCross() {
       cell.appendChild(n);
     }
     const letter = document.createElement("span");
-    letter.textContent = CROSS.fill[xkey(r, c)] || "";
+    const cellVal = CROSS.fill[xkey(r, c)];
+    letter.textContent = cellVal ? cellVal.ch : "";
     cell.appendChild(letter);
     cell.onclick = () => { CROSS.active = { r, c, dir: start && start.dir === "D" ? "D" : "A" }; renderCross(); };
     grid.appendChild(cell);
@@ -1351,6 +1435,10 @@ function renderCross() {
     clues.appendChild(col);
   }
   document.getElementById("xMsg").textContent = xMessage;
+  const have = INV.letters;
+  document.getElementById("crossBag").textContent = Object.keys(have).length
+    ? "Materials: " + Object.keys(have).sort().map(ch => ch.toUpperCase() + " " + have[ch]).join(" · ")
+    : "Materials: (none left)";
 }
 
 /* ---------- render ---------- */
@@ -1818,6 +1906,7 @@ window.game = {
   get inv() { return { letters: { ...INV.letters }, items: INV.items.map(it => ({ ...it })) }; },
   get persisted() { return loadPersisted(); },
   get sentence() { return sentenceNow(); },
+  get cross() { return { fill: JSON.parse(JSON.stringify(CROSS.fill)), bad: [...CROSS.bad], tries: CROSS.tries }; },
   get craftView() { return craftView; },
   toggleView() { setCraftView(craftView === "craft" ? "fuse" : "craft"); renderCraft(); },
   get gateOpen() { return G.flags.gateOpen; },
@@ -1897,19 +1986,34 @@ window.game = {
         window.game.state.ui === "dialog" && Math.round(window.game.player.x) === 200 &&
         !window.game.state.flags.chestSolved);
     this.hideDialog();
+    // materials first: the broken chest supplies c h e s t for the word lock
+    await this.teleport(140, 420);
+    await this.tap("f");
+    ok("07 the broken chest yields c h e s t", window.game.state.flags.brokenChestTaken &&
+        this.inv.letters.c === 1 && this.inv.letters.h === 1 && this.inv.letters.e === 1 &&
+        this.inv.letters.s === 1 && this.inv.letters.t === 1);
+    this.hideDialog();
     await this.teleport(300, 380);
     await this.tap("f");
-    ok("07 the chest opens the word lock", window.game.state.ui === "wordle");
+    ok("08 the chest opens the word lock", window.game.state.ui === "wordle");
+    await this.tap("s"); await this.tap("h"); await this.tap("c");
+    await this.tap("e"); await this.tap("t");
+    ok("09 typing spends materials", Object.keys(this.inv.letters).length === 0);
+    await this.tap("Enter");                       // SHCET is wrong
+    ok("10 a wrong guess returns the letters", !window.game.state.flags.chestSolved &&
+        this.inv.letters.c === 1 && this.inv.letters.h === 1 && this.inv.letters.e === 1 &&
+        this.inv.letters.s === 1 && this.inv.letters.t === 1);
     await this.wordleType("chest");
-    ok("08 guessing 'chest' opens the lock", window.game.state.flags.chestSolved);
+    ok("11 guessing 'chest' opens the lock and spends it", window.game.state.flags.chestSolved &&
+        Object.keys(this.inv.letters).length === 0);
     this.hideDialog();
     await this.teleport(320, 260);
     await this.tap("f");
-    ok("09 picking up the key unlocks Shift", window.game.state.flags.hasSwitch);
+    ok("12 picking up the key unlocks Shift", window.game.state.flags.hasSwitch);
     this.hideDialog();
     await this.teleport(760, 300);
     await this.tap("Shift");
-    ok("10 Shift turns the o inside door into O and the door opens", window.game.state.flags.homeDoorOpen);
+    ok("13 Shift turns the o inside door into O and the door opens", window.game.state.flags.homeDoorOpen);
     const walkTo = async (scene) => {
       for (let i = 0; i < 200; i++) {
         window.game.step(3.2, 0);
@@ -1917,7 +2021,7 @@ window.game = {
       }
     };
     await walkTo("yard");
-    ok("11 leaving the hut → the clearing", window.game.state.scene === "yard");
+    ok("14 leaving the hut → the clearing", window.game.state.scene === "yard");
     this.hideDialog();
     // Chapter 0, part 2: gathering and crafting
     await this.teleport(190, 270);
@@ -1926,101 +2030,112 @@ window.game = {
     await this.teleport(310, 440);
     await this.tap("f");
     this.hideDialog();
-    ok("12 taking wood apart yields w/o/o/d twice", window.game.state.flags.wood0 &&
+    ok("15 taking wood apart yields w/o/o/d twice", window.game.state.flags.wood0 &&
         window.game.state.flags.wood1 && this.inv.letters.w === 2 &&
         this.inv.letters.o === 4 && this.inv.letters.d === 2);
     await this.teleport(520, 190); window.game.step(0.1, 0);
     await this.teleport(640, 410); window.game.step(0.1, 0);
-    ok("13 the loose letters s and r are picked up", this.inv.letters.s === 1 && this.inv.letters.r === 1);
+    ok("16 the loose letters s and r are picked up", this.inv.letters.s === 1 && this.inv.letters.r === 1);
     await this.tap("e");
-    ok("14 E opens the inventory and crafting bench", window.game.state.ui === "craft");
-    ok("15 the inventory opens on the word-crafting view", window.game.craftView === "craft" &&
+    ok("17 E opens the inventory and crafting bench", window.game.state.ui === "craft");
+    ok("18 the inventory opens on the word-crafting view", window.game.craftView === "craft" &&
         document.getElementById("viewFuse").style.display === "none" &&
         document.getElementById("viewCraft").style.display === "block");
     document.getElementById("btnSwitch").click();
-    ok("16 the switch button reveals the material-fusion view", window.game.craftView === "fuse" &&
+    ok("19 the switch button reveals the material-fusion view", window.game.craftView === "fuse" &&
         document.getElementById("viewCraft").style.display === "none" &&
         document.getElementById("viewFuse").style.display === "block");
     document.getElementById("btnSwitch").click();
     await this.tap("Escape");
-    ok("17 crafting sword (outline only, transparent inside)",
+    ok("20 crafting sword (outline only, transparent inside)",
         this.craft("sword") && window.game.state.flags.hasSword &&
         this.inv.items.length === 1 && this.inv.items[0].material === null);
-    ok("18 crafting the material wood", this.craft("wood") && window.game.state.flags.hasWood);
-    ok("19 sword + wood combine into a wooden sword (material fills the outline)",
+    ok("21 crafting the material wood", this.craft("wood") && window.game.state.flags.hasWood);
+    ok("22 sword + wood combine into a wooden sword (material fills the outline)",
         this.combine("sword", "wood") && this.inv.items[0].material === "wood");
     await this.teleport(800, 300);
     await walkTo("smithy");
-    ok("20 leaving the clearing with the wooden sword → the smithy", window.game.state.scene === "smithy");
+    ok("23 leaving the clearing with the wooden sword → the smithy", window.game.state.scene === "smithy");
     this.hideDialog();
     // Chapter 0, part 3: the crossword lock
+    await this.teleport(150, 370);
+    await this.tap("f");
+    this.hideDialog();
+    await this.teleport(430, 270);
+    await this.tap("f");
+    this.hideDialog();
+    ok("24 anvil and iron yield their letters", this.inv.letters.a === 1 && this.inv.letters.n === 2 &&
+        this.inv.letters.v === 1 && this.inv.letters.i === 2 && this.inv.letters.l === 1 &&
+        this.inv.letters.r === 1 && this.inv.letters.o === 2);
     await this.teleport(790, 240);
     await this.tap("f");
-    ok("21 the locked door opens the crossword", window.game.state.ui === "cross");
+    ok("25 the locked door opens the crossword", window.game.state.ui === "cross");
     await this.tap("d"); await this.tap("o"); await this.tap("g");
     await this.tap("Enter");
-    ok("22 a wrong answer is tinted red and stays locked", window.game.state.ui === "cross" &&
+    ok("26 a wrong answer is tinted red and stays locked", window.game.state.ui === "cross" &&
         !window.game.state.flags.smithyOpen);
-    ok("23 anvil / iron solved → the lock opens", await this.crossSolve());
+    ok("27 anvil / iron solved → the lock opens", await this.crossSolve());
+    ok("28 the solved crossword spends its letters", Object.keys(this.inv.letters).sort().join("") === "io" &&
+        this.inv.letters.i === 1 && this.inv.letters.o === 1);
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("gate");
-    ok("24 leaving the smithy → the sentence gate", window.game.state.scene === "gate");
+    ok("29 leaving the smithy → the sentence gate", window.game.state.scene === "gate");
     this.hideDialog();
     this.place("door", 0); this.place("key", 1); this.place("opens", 2);
-    ok("25 a wrong sentence is a branch, not an exit", window.game.sentence === "door key opens" &&
+    ok("30 a wrong sentence is a branch, not an exit", window.game.sentence === "door key opens" &&
         !window.game.gateOpen);
     this.hideDialog();
     this.place("key", 0); this.place("opens", 1); this.place("door", 2);
-    ok("26 'key opens door' opens the gate", window.game.gateOpen &&
+    ok("31 'key opens door' opens the gate", window.game.gateOpen &&
         window.game.sentence === "key opens door");
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("village");
-    ok("27 leaving the gate → the village (Chapter 0 complete)", window.game.state.scene === "village");
+    ok("32 leaving the gate → the village (Chapter 0 complete)", window.game.state.scene === "village");
     this.hideDialog();
     // Act 1: the lowercase o blocks the hero
     await this.teleport(700, 202);
     await go(940);
-    ok("28 the lowercase o blocks the hero", window.game.state.scene === "village" &&
+    ok("33 the lowercase o blocks the hero", window.game.state.scene === "village" &&
         window.game.player.x < 800);
     // switch case → pass the uppercase O
     await this.tap("Shift");
     await go(940);
-    ok("29 the uppercase O lets the hero through → the forest", window.game.state.scene === "forest");
+    ok("34 the uppercase O lets the hero through → the forest", window.game.state.scene === "forest");
     // Act 2: the camp saves, the wolf kills, the l→I swap opens the cage
     await this.teleport(120, 160);
     await this.tap("f");
-    ok("30 resting at the camp saves the run", !!window.game.save &&
+    ok("35 resting at the camp saves the run", !!window.game.save &&
         window.game.save.label === "the forest camp");
     this.hideDialog();
     await this.teleport(760, 300);
     window.game.step(0.1, 0);
-    ok("31 touching the wolf is fatal and rewinds to the camp", window.game.deaths === 1 &&
+    ok("36 touching the wolf is fatal and rewinds to the camp", window.game.deaths === 1 &&
         window.game.state.scene === "forest" &&
         Math.abs(window.game.state.player.x - 120) < 2);
     this.hideDialog();
     await this.teleport(230, 260);
     await this.tap("Shift");
     await new Promise(r => setTimeout(r, 700));
-    ok("32 the l→I swap opens the cage and frees the lion", window.game.state.flags.lionFreed &&
+    ok("37 the l→I swap opens the cage and frees the lion", window.game.state.flags.lionFreed &&
         window.game.state.flags.wolfGone);
     await go(940);
-    ok("33 after the wolf flees → the tower", window.game.state.scene === "tower");
+    ok("38 after the wolf flees → the tower", window.game.state.scene === "tower");
     // Act 3: the chest riddle gold → key → door
     await this.teleport(230, 290);
     await this.tap("f");
     this.answer("gold");
-    ok("34 the riddle gold → key", window.game.state.flags.hasKey);
+    ok("39 the riddle gold → key", window.game.state.flags.hasKey);
     await this.teleport(560, 260);
     await go(940);
-    ok("35 the door opens → the dragon", window.game.state.scene === "dragon");
+    ok("40 the door opens → the dragon", window.game.state.scene === "dragon");
     // Act 4: talk to the dragon + case switch → the ending
     await this.teleport(740, 250);
     await this.tap("f");
     await this.switchCase();
     await new Promise(r => setTimeout(r, 2400));
-    ok("36 DRAGON shrinks → the ending", window.game.state.flags.dragonSmall &&
+    ok("41 DRAGON shrinks → the ending", window.game.state.flags.dragonSmall &&
         window.game.state.flags.won && window.game.state.flags.heroBig);
     return res;
   },
