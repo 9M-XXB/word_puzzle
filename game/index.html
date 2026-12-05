@@ -232,6 +232,7 @@ const G = {
            hasSword:false, hasWood:false, woodSword:false, yardBlockedSeen:false,
            smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null, brokenChestTaken:false,
            shoreOpen:false, caveOpen:false, bridgeOpen:false, libraryOpen:false, blotOpen:false,
+           mercy:null, mercyChosen:false, absurd:false,
            ending:null,
            holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
            doorOpen:false, dragonSmall:false, heroBig:false, won:false },
@@ -382,7 +383,9 @@ function setScene(name) {
     // the wolf does not block like a wall: walking into it is fatal (that is the mistake the tutorial punishes)
     objects.push(wordObj("wolf", 780, 320, 52,
         {color:"#b05a5a", wolf:true, lethal:!G.flags.wolfGone}));
-    G.hint = G.flags.lionFreed ? "The wolf has fled. Keep going east."
+    addMercyChoice();
+    G.hint = G.flags.lionFreed ? (G.flags.mercyChosen ? "The forest yields. Head east."
+        : "The cornered wolf waits. Put “spare” or “slay” on the pad to decide.")
                                : "A wolf blocks the path. Perhaps something in this forest can scare it off.";
   } else if (name === "tower") {
     objects.push(wordObj("The Dragon's Tower", 60, 96, 30, {color:"#7d7d8a", type:"deco"}));
@@ -406,15 +409,16 @@ function setScene(name) {
     G.hint = G.flags.shoreOpen ? "The water has parted. Head east."
         : "A tide wall of words. Harvest the beached lamp, fig and hat for letters, then try the lock.";
   } else if (name === "cave") {
-    setGate({ correct: "the cave sings", openFlag: "caveOpen", choice: false,
+    setGate({ correct: "the cave sings", alt: "sings cave the", openFlag: "caveOpen", choice: false,
       success: "▶ Chapter 6: the cave has taught you its sentence. Walk east.",
+      rules2: null,
       rules: {
         "the cave sings": { open: true, text: "The cave sings back.\nStone loosens into a door." },
         "cave the sings": { text: "The cave answers with a shrug: it does not know who “the” is here." },
         "sings the cave": { text: "The cave sings the word “the” until it wears out. Nothing opens." },
         "the sings cave": { text: "A cave that sings a cave. The echo laughs and stops." },
         "cave sings the": { text: "The cave sings “the”. The sentence hangs without a subject." },
-        "sings cave the": { text: "Singing, cave, the — the words refuse to be a sentence." },
+        "sings cave the": { open: true, text: "Singing, cave, the — the cave is so delighted by the nonsense that it laughs itself open.\n(You have written something no one meant.)" },
       } });
     objects.push(wordObj("The Echo Cave", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
     const order = G.flags.caveOpen ? ["the", "cave", "sings"] : null;
@@ -455,11 +459,14 @@ function setScene(name) {
     G.hint = G.flags.libraryOpen ? "The shelf has stepped aside. Head east."
         : "A catalogue lock in a library of glass. Harvest rust and hat for letters, then try the lock.";
   } else if (name === "blot") {
+    setGate({ slots: [{ x: 400, y: 420 }, { x: 510, y: 420 }, { x: 620, y: 420 }, { x: 730, y: 420 }],
+              rules: {}, spell: "bolt", openFlag: "blotOpen", door: null,
+              success: "B O L T — the blot becomes a bolt, and a bolt is a small hard thing that rolls away.\nThe way east is open." });
     objects.push(wordObj("The Blot Field", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
     objects.push(wordObj("camp", 120, 180, 38, {color:"#c08a4a", interact:"save", saveLabel:"the blot camp", glyph:"camp"}));
-    objects.push(wordObj(G.flags.blotOpen ? "blot" : "BLOT", 620, 300, G.flags.blotOpen ? 40 : 110,
-        {solid: !G.flags.blotOpen, color:"#c04040", blot:true, interact:"blot", quest:"blotOpen",
-         caseSw:true}));
+    if (!G.flags.blotOpen)
+      objects.push(wordObj("BLOT", 620, 260, 110,
+          {solid: true, color:"#c04040", blot:true, interact:"blot", quest:"blotOpen"}));
     objects.push(wordObj("door", 830, 232, 52,
         {solid:true, door:true, glyph:"door", lockFlag:"blotOpen", body:{ x:830, w:104, y:150, h:346 }}));
     G.hint = G.flags.blotOpen ? "The blot is small enough to step over. Head east."
@@ -472,7 +479,8 @@ function setScene(name) {
       objects.push(wordObj(w, x, y, 40, {color:"#cfd6ff", movable:true, interact:"grab",
            body:{ x, y: y - 28, w:0, h:40 }}));
     });
-    G.hint = "Three words, one page. Push or carry one onto the pad — it becomes the ending.";
+    G.hint = "Three words, one page. What you did on the road decides what they can become.\n"
+      + "Mercy: " + (G.flags.mercy ? "given" : "not given") + " · New sentence: " + (G.flags.absurd ? "written" : "not written");
   } else if (name === "dragon") {
     objects.push(wordObj(G.flags.dragonSmall ? "dragon" : "DRAGON",
                          620, 300, G.flags.dragonSmall ? 40 : 96,
@@ -524,14 +532,16 @@ let SENTENCE_RULES = {
 const GATE_CHAPTER0 = { correct: "key opens door", openFlag: "gateOpen", choice: false,
   success: "▶ Chapter 0 is complete: walk east into the village.", door: "gateDoor" };
 let GATE = { ...GATE_CHAPTER0 };
+const GATE_TYPES = { pick: null, spell: null, alt: null };
 const GATE0_RULES = SENTENCE_RULES;
 function slotAt(i) { return SLOTS[i]; }
 function blockAt(i) {
   return objects.find(o => o.movable && o.slot === i) || null;
 }
 function sentenceNow() {
-  const words = [0, 1, 2].map(i => { const b = blockAt(i); return b ? b.word : null; });
-  return words.every(Boolean) ? words.join(" ") : null;
+  const words = SLOTS.map((_, i) => { const b = blockAt(i); return b ? b.word : null; });
+  if (!words.every(Boolean)) return null;
+  return GATE.spell ? words.join("") : words.join(" ");
 }
 function snapBlock(b) {
   b.slot = null;
@@ -555,7 +565,31 @@ function checkSentence() {
   G.flags.lastSentence = s;
   const rule = SENTENCE_RULES[s];
   logLine("“" + s + "”", "save");
-  if (rule && rule.open && s === GATE.correct) {
+  if (GATE.pick) {                                  // a choice: the word you place decides a flag
+    const hit = GATE.pick[s];
+    if (hit && !G.flags.mercyChosen) {
+      G.flags.mercyChosen = true;
+      G.flags[hit.flag] = hit.value;
+      flash(); showDialog(hit.text);
+      G.hint = "The forest yields. Head east.";
+      persistSave("the dark forest");
+    }
+    return;
+  }
+  if (GATE.spell) {                                 // spell a word out of single letters
+    if (s.toLowerCase() !== GATE.spell) {
+      flash(); showDialog("The letters read “" + s + "” — not a word anything here answers to.");
+      return;
+    }
+    G.flags[GATE.openFlag] = true;
+    flash();
+    showDialog(GATE.success);
+    G.hint = "The letters have re-formed. The way east is open.";
+    persistSave("the blot field");
+    return;
+  }
+  if (rule && rule.open && (s === GATE.correct || s === GATE.alt)) {
+    if (GATE.alt && s === GATE.alt) G.flags.absurd = true;   // a nonsense sentence is still a choice
     G.flags[GATE.openFlag] = true;
     const gate = objects.find(o => o.gateDoor);
     if (gate) gate.color = "#5f5f78";
@@ -571,9 +605,10 @@ function checkSentence() {
 /* configure the gate for a scene: pads, word rules and the sentence that opens it */
 function setGate(cfg) {
   SLOTS = cfg.slots || [{ x: 470, y: 420 }, { x: 580, y: 420 }, { x: 690, y: 420 }];
-  SENTENCE_RULES = cfg.rules;
-  GATE = { correct: cfg.correct, openFlag: cfg.openFlag, choice: !!cfg.choice,
-           success: cfg.success, door: cfg.door || "gateDoor" };
+  SENTENCE_RULES = cfg.rules || {};
+  GATE = { correct: cfg.correct || "", openFlag: cfg.openFlag || "", choice: !!cfg.choice,
+           pick: cfg.pick || null, spell: cfg.spell || null, alt: cfg.alt || null,
+           success: cfg.success || "", door: cfg.door === undefined ? "gateDoor" : cfg.door };
 }
 function tryPush(b, dx, dy) {
   const nx = b.x + dx, ny = b.y + dy;
@@ -591,6 +626,20 @@ function tryPush(b, dx, dy) {
   b.slot = null;
   snapBlock(b);
   return true;
+}
+
+/* a word can be taken apart into single-letter blocks (sokoban letters) */
+function splitWord(o) {
+  const chars = [...o.word];
+  objects = objects.filter(x => x !== o);
+  chars.forEach((ch, i) => {
+    const x = 180 + i * 80, y = 330;
+    objects.push(wordObj(ch, x, y, 40,
+        {color:"#c04040", movable:true, interact:"grab", letter:true,
+         body:{ x, y: y - 28, w:0, h:40 }}));
+  });
+  flash();
+  G.hint = "Four letters on the ground. Spell what the blot could become.";
 }
 
 /* ---------- interaction ---------- */
@@ -645,7 +694,8 @@ function tryInteract() {
       showDialog(o.lock.success); logLine(o.lock.success, "save"); persistSave(o.lock.title);
     }, "Fill both words and the pins align. The answers are the things here.");
   } else if (o.interact === "blot") {
-    showDialog("BLOT: I am the stain left when a sentence is deleted.\nYou cannot fight a stain with a sword — but you can change its size.\n(Try Shift.)");
+    showDialog("BLOT: I am the stain left when a sentence is deleted.\nEvery blot is only letters pressed together. Take me apart, if you like.\n(You could spell something smaller — something that rolls away.)");
+    splitWord(o);
   } else if (o.interact === "bench") {
     openCraft();
   } else if (o.interact === "save") {
@@ -682,6 +732,21 @@ function tryInteract() {
   }
 }
 
+function addMercyChoice() {
+  if (!G.flags.lionFreed || G.flags.mercyChosen) return;
+  if (objects.some(o => o.movable && o.word === "spare")) return;
+  setGate({ slots: [{ x: 480, y: 420 }], rules: {}, pick: {
+    spare: { flag: "mercy", value: true,
+             text: "You set the word “spare” on the ground.\nThe wolf reads it, lowers its head, and trots off without a sound.\n(The forest will remember this.)" },
+    slay:  { flag: "mercy", value: false,
+             text: "You set the word “slay” on the ground.\nThe wolf reads it, and the word does what words do here.\n(You do not look at the result for long.)" },
+  } });
+  objects.push(wordObj("spare", 360, 200, 40,
+      {color:"#cfd6ff", movable:true, interact:"grab", body:{ x:360, y:172, w:0, h:40 }}));
+  objects.push(wordObj("slay", 620, 200, 40,
+      {color:"#cfd6ff", movable:true, interact:"grab", body:{ x:620, y:172, w:0, h:40 }}));
+  G.hint = "The cornered wolf waits. Put “spare” or “slay” on the pad to decide.";
+}
 function swapLion() {
   const lion = objects.find(o => o.lion);
   if (!lion || G.flags.lionFreed) return;
@@ -696,6 +761,7 @@ function swapLion() {
       G.flags.wolfGone = true;
       G.hint = "lion roars — the wolf runs with its tail between its legs! Keep going east.";
       showDialog("The cage no longer recognises 'Iion' — the lock is open!\nlion: Hero, that wolf blocking your road — I will shout it away for you.");
+      addMercyChoice();
     }, 300);
   }
 }
@@ -717,17 +783,6 @@ function trySwitchCase() {
     G.hint = "The o inside door grew to O — the key turns and the door opens! Head east.";
     showDialog("The second letter of d-o-o-r grew from o to O.\nThat letter was always the keyhole.\nYou turn the key — click. The door cracks open and light pours in.\n(→ walk through)");
     return;
-  }
-  if (G.scene === "blot" && !G.flags.blotOpen) {
-    const b = nearest(objects, o => o.blot, 260);
-    if (b) {
-      b.word = "blot"; b.scale = 40; b.solid = false; b.interact = null;
-      G.flags.blotOpen = true; flash();
-      showDialog("B L O T becomes blot — and a small blot is only a small stain.\nYou step over it. The way east is open.");
-      G.hint = "The blot is small enough to step over. Head east.";
-      persistSave("the blot field");
-      return;
-    }
   }
   // Act 2: near the caged lion, switch the case of its first letter
   if (G.scene === "forest") {
@@ -1054,8 +1109,15 @@ const ENDINGS = {
   rewrite: "You write a new sentence over the blank.\nThe world shifts to fit it: new doors, new words, the same ink.\n\ni stays lowercase — not a capital, but the first letter of a new line.\n\n<b>— ENDING: THE REWRITE —</b>\n\n(refresh to start over)",
   erase: "You let the page go blank.\nThe blot drinks the last line, and the quiet after it is enormous.\n\nSomewhere, another hand is picking up a pen.\n\n<b>— ENDING: THE ERASURE —</b>\n\n(refresh to start over)",
 };
-function endGame(kind) {
+function resolveEnding(word) {
+  if (word === "erase") return "erase";
+  if (word === "mend") return G.flags.mercy ? "mend" : "erase";       // a cruel hand cannot reprint
+  if (word === "rewrite") return G.flags.absurd ? "rewrite" : "mend"; // no new sentence → the old one
+  return "erase";
+}
+function endGame(word) {
   if (G.flags.won) return;
+  const kind = resolveEnding(word);
   G.flags.won = true; G.flags.ending = kind;
   logLine("The last page reads: “" + kind + "”.", "save");
   persistSave("the last page");
@@ -1185,7 +1247,7 @@ function move(dx, dy) {
     showDialog("Past the stain, the manuscript runs out of paper.\nOne blank page is left, and three words lie on it.\n\n(Chapter 10 · The Last Page)");
   } else if (G.scene === "village" && P.x + P.w > W - 4 && G.flags.holeBig) {
     G.player.x = 30; setScene("forest"); persistSave("the forest");
-  } else if (G.scene === "forest" && P.x + P.w > W - 4 && G.flags.wolfGone) {
+  } else if (G.scene === "forest" && P.x + P.w > W - 4 && G.flags.wolfGone && G.flags.mercyChosen) {
     G.player.x = 30; setScene("tower"); persistSave("the tower");
   } else if (G.scene === "tower" && G.flags.doorOpen && P.x + P.w > W - 4) {
     G.player.x = 30; setScene("dragon"); persistSave("the tower top");
@@ -1935,6 +1997,7 @@ window.game = {
       smithyOpen:false, lockSeen:false, gateOpen:false, lastSentence:null,
       brokenChestTaken:false,
       shoreOpen:false, caveOpen:false, bridgeOpen:false, libraryOpen:false, blotOpen:false,
+      mercy:null, mercyChosen:false, absurd:false,
       ending:null,
       holeBig:false, lionFreed:false, wolfGone:false,
       hasKey:false, doorOpen:false, dragonSmall:false, heroBig:false, won:false });
@@ -1999,6 +2062,7 @@ window.game = {
     return true;
   },
   showTitle, startNewGame, continueGame, persistSave, endGame,
+  previewEnding: resolveEnding,
   get save() { return G.save; },
   get deaths() { return G.deaths; },
   get log() { return [...document.getElementById("storyLog").children].map(d => d.className + "|" + d.textContent); },
@@ -2186,91 +2250,101 @@ window.game = {
     ok("37 the l→I swap opens the cage and frees the lion", window.game.state.flags.lionFreed &&
         window.game.state.flags.wolfGone);
     await go(940);
-    ok("38 after the wolf flees → the tower", window.game.state.scene === "tower");
+    this.hideDialog();
+    this.place("spare", 0);
+    ok("38 sparing the wolf is remembered", window.game.state.flags.mercy === true &&
+        window.game.state.flags.mercyChosen);
+    this.hideDialog();
+    await go(940);
+    ok("39 after the wolf flees → the tower", window.game.state.scene === "tower");
     // Act 3: the chest riddle gold → key → door
     await this.teleport(230, 290);
     await this.tap("f");
     this.answer("gold");
-    ok("39 the riddle gold → key", window.game.state.flags.hasKey);
+    ok("40 the riddle gold → key", window.game.state.flags.hasKey);
     await this.teleport(560, 260);
     await go(940);
-    ok("40 the door opens → the dragon", window.game.state.scene === "dragon");
+    ok("41 the door opens → the dragon", window.game.state.scene === "dragon");
     // Act 4: talk to the dragon + case switch → the ending
     await this.teleport(740, 250);
     await this.tap("f");
     await this.switchCase();
     await new Promise(r => setTimeout(r, 2400));
-    ok("41 DRAGON shrinks and the sun returns", window.game.state.flags.dragonSmall &&
+    ok("42 DRAGON shrinks and the sun returns", window.game.state.flags.dragonSmall &&
         window.game.state.flags.heroBig && !window.game.state.flags.won);
     this.hideDialog();
     // Chapter 5: the shore
     await this.teleport(740, 250);
     await walkTo("shore");
-    ok("42 the tower leads to the shore", window.game.state.scene === "shore");
+    ok("43 the tower leads to the shore", window.game.state.scene === "shore");
     this.hideDialog();
     for (const [px, py] of [[200, 370], [360, 290], [500, 370]]) {
       await this.teleport(px, py); await this.tap("f"); this.hideDialog();
     }
     await this.teleport(680, 270);
     await this.tap("f");
-    ok("43 the tide wall opens its word lock", window.game.state.ui === "wordle");
+    ok("44 the tide wall opens its word lock", window.game.state.ui === "wordle");
     await this.wordleType("light");
-    ok("44 “light” opens the tide wall", window.game.state.flags.shoreOpen);
+    ok("45 “light” opens the tide wall", window.game.state.flags.shoreOpen);
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("cave");
-    ok("45 the shore leads into the cave", window.game.state.scene === "cave");
+    ok("46 the shore leads into the cave", window.game.state.scene === "cave");
     this.hideDialog();
-    this.place("the", 0); this.place("cave", 1); this.place("sings", 2);
-    ok("46 “the cave sings” opens the stone door", window.game.state.flags.caveOpen);
+    this.place("sings", 0); this.place("cave", 1); this.place("the", 2);
+    ok("47 the nonsense sentence opens the cave and is remembered",
+        window.game.state.flags.caveOpen && window.game.state.flags.absurd === true);
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("bridge");
-    ok("47 the cave opens onto the paper bridge", window.game.state.scene === "bridge");
+    ok("48 the cave opens onto the paper bridge", window.game.state.scene === "bridge");
     this.hideDialog();
     for (const [px, py] of [[220, 370], [400, 290]]) {
       await this.teleport(px, py); await this.tap("f"); this.hideDialog();
     }
     await this.teleport(660, 270);
     await this.tap("f");
-    ok("48 the plank asks for a crossword", window.game.state.ui === "cross");
-    ok("49 paper / pen solve the bridge", await this.crossSolve() && window.game.state.flags.bridgeOpen);
+    ok("49 the plank asks for a crossword", window.game.state.ui === "cross");
+    ok("50 paper / pen solve the bridge", await this.crossSolve() && window.game.state.flags.bridgeOpen);
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("library");
-    ok("50 the bridge leads to the glass library", window.game.state.scene === "library");
+    ok("51 the bridge leads to the glass library", window.game.state.scene === "library");
     this.hideDialog();
     for (const [px, py] of [[220, 370], [400, 290]]) {
       await this.teleport(px, py); await this.tap("f"); this.hideDialog();
     }
     await this.teleport(660, 270);
     await this.tap("f");
-    ok("51 the shelf asks for a word lock", window.game.state.ui === "wordle");
+    ok("52 the shelf asks for a word lock", window.game.state.ui === "wordle");
     await this.wordleType("truth");
-    ok("52 “truth” opens the shelf", window.game.state.flags.libraryOpen);
+    ok("53 “truth” opens the shelf", window.game.state.flags.libraryOpen);
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("blot");
-    ok("53 the library leads to the blot field", window.game.state.scene === "blot");
+    ok("54 the library leads to the blot field", window.game.state.scene === "blot");
     this.hideDialog();
-    await this.teleport(700, 250);
-    await this.tap("Shift");
-    ok("54 the BLOT shrinks to a blot", window.game.state.flags.blotOpen);
+    await this.teleport(700, 230);
+    await this.tap("f");
+    this.hideDialog();
+    this.place("B", 0); this.place("O", 1); this.place("L", 2); this.place("T", 3);
+    ok("55 the BLOT is taken apart and spelled into BOLT", window.game.state.flags.blotOpen);
     this.hideDialog();
     await this.teleport(820, 300);
     await walkTo("lastpage");
-    ok("55 the blot field leads to the last page", window.game.state.scene === "lastpage");
+    ok("56 the blot field leads to the last page", window.game.state.scene === "lastpage");
     this.hideDialog();
     this.place("mend", 0);
-    ok("56 choosing “mend” gives the Reprint ending", window.game.state.flags.won &&
-        window.game.state.flags.ending === "mend");
+    ok("57 “mend” after mercy and a new sentence gives the Reprint ending",
+        window.game.state.flags.won && window.game.state.flags.ending === "mend");
+    ok("58 the road unlocks the other resolutions",
+        window.game.previewEnding("rewrite") === "rewrite" &&
+        window.game.previewEnding("erase") === "erase");
     this.reset();
-    window.game.endGame("rewrite");
-    ok("57 the Rewrite ending exists", window.game.state.flags.won &&
-        window.game.state.flags.ending === "rewrite");
-    this.reset();
+    ok("59 a cruel, literal run cannot reprint", window.game.previewEnding("mend") === "erase" &&
+        window.game.previewEnding("rewrite") === "mend");
     window.game.endGame("erase");
-    ok("58 the Erasure ending exists", window.game.state.flags.won &&
+    ok("60 the Erasure ending exists", window.game.state.flags.won &&
         window.game.state.flags.ending === "erase");
     this.reset();
     return res;

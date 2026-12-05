@@ -123,6 +123,7 @@ language is described and implemented here directly, in [game/index.html](game/i
 - [x] Sentence gate (sokoban branching) — ✔ 2026-12-04: a Chapter 0 corridor where `key` / `opens` / `door` can be pushed or carried with F onto three pads; the pad order reads as a sentence, six permutations give six short story branches, and only `key opens door` opens the gate (Chapter 0 ends there)
 - [x] Materials as the word-game currency — ✔ 2026-12-05: every letter typed in the word lock or the crossword is taken from Materials (erasing returns it, a miss refunds the whole attempt, only success keeps it); Chapter 0 supplies the letters on the spot (broken `chest` in the hut; `anvil` and `iron` in the smithy)
 - [x] Inventory rework — ✔ 2026-12-05: the E panel now has a **Materials** section, a work area with two views (word crafting / material fusion, switched by the pill button at its bottom-right, default word crafting), and a dedicated **item bar** at the bottom that holds crafted items and supplies fusion
+- [x] Choice-driven branches — ✔ 2026-12-05: sokoban words reorder sentences and can even be dismantled into letters to spell a new word (chapter 9: `BLOT` → `bolt`); choices made along the way (spare/slay the wolf in chapter 2, the sensible or nonsense sentence in chapter 6) decide which endings are reachable at the last page
 - [x] Full adventure — ✔ 2026-12-05: eleven chapters (the tutorial plus ten chapters), each using the mechanics already built (case switch, word lock, harvesting, the crossword, the sokoban sentence gate, save points), with three endings chosen on the last page (`mend` / `rewrite` / `erase`); tests at 58
 - [x] Title screen + persistent save — ✔ 2026-12-04: New game / Continue on a title page, saves at `bed`/`camp` and on every scene transition (localStorage), Continue restores the snapshot and re-arms the death rewind; tests at 31
 - [x] Launcher script — ✔ 2026-12-04 ([game/serve.py](game/serve.py)): picks a free port, prints a copy-ready `Open:` address, opens the browser; `--port` / `--no-browser` / `--host`
@@ -150,7 +151,7 @@ language is described and implemented here directly, in [game/index.html](game/i
 | Title screen (New game / Continue) and persistent saving via `localStorage` | ✔ 2026-12-04 |
 | Two-view inventory: Materials, word crafting / material fusion switch, dedicated item bar | ✔ 2026-12-05 |
 | Materials as the currency of every word game (spend on typing, refund on a miss) with on-site sources | ✔ 2026-12-05 |
-| Eleven-chapter adventure (Chapter 0 + 10) with three endings | ✔ 2026-12-05 (58/58 tests) |
+| Eleven-chapter adventure (Chapter 0 + 10) with choice-driven, three-ending resolution | ✔ 2026-12-05 (60/60 tests) |
 | Sentence gate: pushable/carryable words, ordered pads, six narrative branches, `key opens door` opens the gate | ✔ 2026-12-04 (34/34 tests) |
 | Minimal o/O switch rendering demo | ✔ merged into the game above (act 1) |
 | Wordle-style board level integrated into the main line, level white-box expansion | Not started |
