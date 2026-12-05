@@ -61,6 +61,14 @@ The `python3` helper in `~/.zshrc` (added 2026-12-04, backup `~/.zshrc.bak-2026-
 - **Chapter 0 supplies the letters where they are needed**: a broken, useless `chest` sits in the hut and breaks down into c, h, e, s, t (exactly what the chest's word lock needs), and in the smithy the `anvil` and `iron` themselves can be taken apart into a, n, v, i, l and i, r, o, n (exactly what the crossword needs). Each source is a one-time harvest.
 - Both panels show a "Materials: …" line so you can see what you still hold.
 
+## Sokoban rooms are grids
+
+Every sentence gate (the Chapter 0 gate, the echo cave, the blot's letter spell and the last page) is a
+**12×5 grid of cells** drawn on the paper. The hero moves **one cell per key press** — she cannot stand
+between cells, and a word block always fills the cell it occupies, so walking into a word pushes it instead
+of overlapping it. A block that cannot move (cell behind it occupied or off the grid) stops the hero.
+`F` still lifts a word; dropping it puts it on the hero's current cell, snapping to a pad if that is a pad.
+
 ## The inventory panel (E)
 
 The panel is one bench with three zones:

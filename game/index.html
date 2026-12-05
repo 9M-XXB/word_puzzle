@@ -240,6 +240,8 @@ const G = {
   save: null,          // last save point: {scene, x, y, flags, letters, items, label}
   deaths: 0,
   held: null,          // word block carried with F (sentence room)
+  grid: null,          // non-null in sokoban rooms: the player moves cell by cell
+  pc: { c: 1, r: 3 },  // player cell
 
   dark: true,
 };
@@ -294,8 +296,13 @@ function setHole(word, i, big) {
   c[i] = big ? c[i].toUpperCase() : c[i].toLowerCase();
   return c.join("");
 }
+function enterScene(name) {
+  setScene(name);
+  if (G.grid) placePlayerCell(G.grid.layout.start[0], G.grid.layout.start[1]);
+  else G.player.x = 30;
+}
 function setScene(name) {
-  G.scene = name; objects = [];
+  G.scene = name; objects = []; G.grid = null;
   G.room = name === "home" || name === "smithy" || name === "tower" || name === "gate";
   T.fade = 1; seedMotes();
   ctx.font = `bold 56px ${FONT}`;
@@ -348,13 +355,12 @@ function setScene(name) {
       door: GATE_CHAPTER0.door, success: GATE_CHAPTER0.success, rules: GATE0_RULES });
     objects.push(wordObj("The Sentence Gate", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
     // three movable words and three pads in front of the gate
-    const order = G.flags.gateOpen ? ["key", "opens", "door"] : null;
-    const start = { key: [200, 190], opens: [400, 190], door: [620, 190] };
-    ["key", "opens", "door"].forEach((w, i) => {
-      const pos = order ? [SLOTS[i].x, SLOTS[i].y] : start[w];
-      objects.push(wordObj(w, pos[0], pos[1], 44,
-          {color:"#cfd6ff", movable:true, interact:"grab", slot: order ? i : null,
-           body:{ x:pos[0], y:pos[1] - 30, w:0, h:44 }}));
+    const G0 = GRID_SCENES.gate;
+    setupGrid(G0);
+    G0.words.forEach(([w, c, r]) => {
+      const b = wordObj(w, 0, 0, 26, {color:"#cfd6ff", movable:true, interact:"grab",
+          body:{ x:0, y:0, w:0, h:26 }});
+      objects.push(b); setBlockCell(b, c, r);
     });
     objects.push(wordObj("door", 830, 232, 52,
         {solid:true, door:true, gateDoor:true, glyph:"door", hole:true, holeIndex:2, quest:"gateOpen",
@@ -421,13 +427,12 @@ function setScene(name) {
         "sings cave the": { open: true, text: "Singing, cave, the — the cave is so delighted by the nonsense that it laughs itself open.\n(You have written something no one meant.)" },
       } });
     objects.push(wordObj("The Echo Cave", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
-    const order = G.flags.caveOpen ? ["the", "cave", "sings"] : null;
-    const start = { the: [180, 190], cave: [400, 190], sings: [620, 190] };
-    ["the", "cave", "sings"].forEach((w, i) => {
-      const pos = order ? [SLOTS[i].x, SLOTS[i].y] : start[w];
-      objects.push(wordObj(w, pos[0], pos[1], 44,
-          {color:"#cfd6ff", movable:true, interact:"grab", slot: order ? i : null,
-           body:{ x:pos[0], y:pos[1] - 30, w:0, h:44 }}));
+    const G0 = GRID_SCENES.cave;
+    setupGrid(G0);
+    G0.words.forEach(([w, c, r]) => {
+      const b = wordObj(w, 0, 0, 26, {color:"#cfd6ff", movable:true, interact:"grab",
+          body:{ x:0, y:0, w:0, h:26 }});
+      objects.push(b); setBlockCell(b, c, r);
     });
     objects.push(wordObj("door", 830, 232, 52,
         {solid:true, door:true, gateDoor:true, glyph:"door", body:{ x:830, w:104, y:150, h:346 }}));
@@ -459,25 +464,38 @@ function setScene(name) {
     G.hint = G.flags.libraryOpen ? "The shelf has stepped aside. Head east."
         : "A catalogue lock in a library of glass. Harvest rust and hat for letters, then try the lock.";
   } else if (name === "blot") {
-    setGate({ slots: [{ x: 400, y: 420 }, { x: 510, y: 420 }, { x: 620, y: 420 }, { x: 730, y: 420 }],
+    const G0 = GRID_SCENES.blot;
+    setGate({ slots: G0.pads.map(([c, r]) => ({ cell: [c, r], x: cellCenter(c, r).x, y: cellCenter(c, r).y })),
               rules: {}, spell: "bolt", openFlag: "blotOpen", door: null,
               success: "B O L T — the blot becomes a bolt, and a bolt is a small hard thing that rolls away.\nThe way east is open." });
+    setupGrid(G0);
     objects.push(wordObj("The Blot Field", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
     objects.push(wordObj("camp", 120, 180, 38, {color:"#c08a4a", interact:"save", saveLabel:"the blot camp", glyph:"camp"}));
-    if (!G.flags.blotOpen)
-      objects.push(wordObj("BLOT", 620, 260, 110,
+    if (!G.flags.blotOpen) {
+      const ctr = cellCenter(6, 1);
+      objects.push(wordObj("BLOT", ctr.x - 132, ctr.y + 40, 110,
           {solid: true, color:"#c04040", blot:true, interact:"blot", quest:"blotOpen"}));
+    } else {
+      G0.words.forEach(([w, c, r]) => {
+        const b = wordObj(w, 0, 0, 28, {color:"#c04040", movable:true, interact:"grab", letter:true,
+            body:{ x:0, y:0, w:0, h:28 }});
+        objects.push(b); setBlockCell(b, c, r);
+      });
+    }
     objects.push(wordObj("door", 830, 232, 52,
         {solid:true, door:true, glyph:"door", lockFlag:"blotOpen", body:{ x:830, w:104, y:150, h:346 }}));
     G.hint = G.flags.blotOpen ? "The blot is small enough to step over. Head east."
         : "A giant BLOT fills the field. Case is size — what would a lowercase blot be?";
   } else if (name === "lastpage") {
-    setGate({ correct: "", openFlag: "", choice: true, door: null,
-      success: "", slots: [{ x: 480, y: 420 }], rules: {} });
+    const G0 = GRID_SCENES.lastpage;
+    setGate({ correct: "", openFlag: "", choice: true, door: null, success: "", rules: {},
+      slots: G0.pads.map(([c, r]) => ({ cell: [c, r], x: cellCenter(c, r).x, y: cellCenter(c, r).y })) });
+    setupGrid(G0);
     objects.push(wordObj("The Last Page", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
-    [["mend", 180, 200], ["rewrite", 380, 200], ["erase", 620, 200]].forEach(([w, x, y]) => {
-      objects.push(wordObj(w, x, y, 40, {color:"#cfd6ff", movable:true, interact:"grab",
-           body:{ x, y: y - 28, w:0, h:40 }}));
+    G0.words.forEach(([w, c, r]) => {
+      const b = wordObj(w, 0, 0, 26, {color:"#cfd6ff", movable:true, interact:"grab",
+          body:{ x:0, y:0, w:0, h:26 }});
+      objects.push(b); setBlockCell(b, c, r);
     });
     G.hint = "Three words, one page. What you did on the road decides what they can become.\n"
       + "Mercy: " + (G.flags.mercy ? "given" : "not given") + " · New sentence: " + (G.flags.absurd ? "written" : "not written");
@@ -512,12 +530,99 @@ addEventListener("keydown", e => {
     return;
   }
   if (G.ui !== "none") return;
+  if (G.grid) {
+    const gd = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0],
+                 ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] }[normKey(e.key)];
+    if (gd) { syncCellFromPlayer(); gridStep(gd[0], gd[1]); return; }
+  }
   if (e.key === "Shift") { trySwitchCase(); return; }   // case switching has its own key
   if (normKey(e.key) === "e") { openCraft(); return; }  // E opens the inventory and crafting bench from anywhere
   if (normKey(e.key) === "f") tryInteract();
   if (e.key === "Enter") confirmUI();
 });
 addEventListener("keyup", e => { keys[normKey(e.key)] = false; });
+
+/* ---------- the sokoban grid ---------- */
+const GCELL = 64, GX0 = 92, GY0 = 150, GCOLS = 12, GROWS = 5;
+const GRID_SCENES = {
+  gate: { words: [["key", 2, 1], ["opens", 4, 1], ["door", 6, 1]],
+          pads: [[2, 3], [4, 3], [6, 3]], start: [1, 3] },
+  cave: { words: [["the", 2, 1], ["cave", 4, 1], ["sings", 6, 1]],
+          pads: [[2, 3], [4, 3], [6, 3]], start: [1, 3] },
+  blot: { words: [["B", 2, 1], ["L", 3, 1], ["O", 4, 1], ["T", 5, 1]],
+          pads: [[3, 3], [4, 3], [5, 3], [6, 3]], start: [1, 3], split: true },
+  lastpage: { words: [["mend", 3, 1], ["rewrite", 5, 1], ["erase", 7, 1]],
+              pads: [[5, 3]], start: [1, 3] },
+};
+function setupGrid(layout) {
+  G.grid = { scene: G.scene, layout };
+  placePlayerCell(layout.start[0], layout.start[1]);
+  SLOTS.forEach(s => { const sc = slotCell(s); if (sc) { s.x = cellCenter(sc[0], sc[1]).x; s.y = cellCenter(sc[0], sc[1]).y; } });
+}
+function cellXY(c, r) { return { x: GX0 + c * GCELL, y: GY0 + r * GCELL }; }
+function cellCenter(c, r) { const p = cellXY(c, r); return { x: p.x + GCELL / 2, y: p.y + GCELL / 2 }; }
+function blockAtCell(c, r) { return objects.find(o => o.movable && o.cell && o.cell.c === c && o.cell.r === r) || null; }
+function setBlockCell(b, c, r) {
+  b.cell = { c, r };
+  const ctr = cellCenter(c, r);
+  b.x = ctr.x - b.w / 2;
+  b.y = ctr.y - b.h / 2;
+  if (b.body) { b.body.x = b.x; b.body.y = b.y; b.body.w = b.w; b.body.h = b.h; }
+}
+function placePlayerCell(c, r) {
+  const ctr = cellCenter(c, r);
+  G.pc = { c, r };
+  G.player.x = ctr.x - G.player.w / 2;
+  G.player.y = ctr.y - G.player.h / 2;
+}
+function slotCell(s) { return s.cell || null; }
+function updateSlot(b) {
+  b.slot = null;
+  SLOTS.forEach((s, i) => {
+    const sc = slotCell(s);
+    if (!sc) return;
+    if (b.cell && b.cell.c === sc[0] && b.cell.r === sc[1] && !blockAt(i)) b.slot = i;
+  });
+  if (GATE.choice && b.slot === 0) { endGame(b.word); return; }
+  checkSentence();
+}
+function syncCellFromPlayer() {
+  const cx = G.player.x + G.player.w / 2, cy = G.player.y + G.player.h / 2;
+  let c = Math.round((cx - GX0 - GCELL / 2) / GCELL);
+  let r = Math.round((cy - GY0 - GCELL / 2) / GCELL);
+  G.pc = { c: Math.max(0, Math.min(GCOLS - 1, c)), r: Math.max(0, Math.min(GROWS - 1, r)) };
+}
+function gridStep(dx, dy) {
+  if (!G.grid || G.ui !== "none" || G.flags.won) return;
+  let { c, r } = G.pc;
+  const nc = c + dx, nr = r + dy;
+  if (nr < 0 || nr >= GROWS || nc < 0) return;
+  if (nc >= GCOLS) { tryGridExit(); return; }
+  const b = blockAtCell(nc, nr);
+  if (b) {
+    const bc = nc + dx, br = nr + dy;
+    if (bc < 0 || bc >= GCOLS || br < 0 || br >= GROWS) return;
+    if (blockAtCell(bc, br)) return;
+    setBlockCell(b, bc, br);
+    updateSlot(b);
+  }
+  placePlayerCell(nc, nr);
+}
+function tryGridExit() {
+  const before = G.scene, ox = G.player.x;
+  G.player.x = W - G.player.w - 2;      // satisfy the usual right-edge transition test
+  move(0, 0);
+  if (G.scene === before) G.player.x = ox;
+}
+function gridDrop() {
+  const b = G.held;
+  if (!b) return;
+  const { c, r } = G.pc;
+  if (blockAtCell(c, r)) { G.hint = "That cell is taken."; return; }
+  G.held = null;
+  setBlockCell(b, c, r);
+  updateSlot(b);
+}
 
 /* ---------- the sentence gate: sokoban word blocks ---------- */
 let SLOTS = [{ x: 470, y: 420 }, { x: 580, y: 420 }, { x: 690, y: 420 }];
@@ -633,10 +738,12 @@ function splitWord(o) {
   const chars = [...o.word];
   objects = objects.filter(x => x !== o);
   chars.forEach((ch, i) => {
-    const x = 180 + i * 80, y = 330;
-    objects.push(wordObj(ch, x, y, 40,
+    const b = wordObj(ch, 0, 0, 28,
         {color:"#c04040", movable:true, interact:"grab", letter:true,
-         body:{ x, y: y - 28, w:0, h:40 }}));
+         body:{ x:0, y:0, w:0, h:28 }});
+    objects.push(b);
+    if (G.grid) setBlockCell(b, 2 + i, 1);
+    else { b.x = 180 + i * 80; b.y = 330; }
   });
   flash();
   G.hint = "Four letters on the ground. Spell what the blot could become.";
@@ -672,11 +779,14 @@ function tryInteract() {
     harvestWood(o);
   } else if (o.interact === "grab") {
     if (G.held === o) {                         // put it down at your feet, then snap to a pad
-      G.held = null;
-      o.x = G.player.x + G.player.w / 2 - o.w / 2;
-      o.y = G.player.y + G.player.h - o.h;
-      if (o.body) { o.body.x = o.x; o.body.y = o.y; }
-      snapBlock(o);
+      if (G.grid) { gridDrop(); }
+      else {
+        G.held = null;
+        o.x = G.player.x + G.player.w / 2 - o.w / 2;
+        o.y = G.player.y + G.player.h - o.h;
+        if (o.body) { o.body.x = o.x; o.body.y = o.y; }
+        snapBlock(o);
+      }
     } else if (G.held) {
       G.hint = "You are already carrying “" + G.held.word + "” — press F on it to set it down.";
     } else {
@@ -742,9 +852,9 @@ function addMercyChoice() {
              text: "You set the word “slay” on the ground.\nThe wolf reads it, and the word does what words do here.\n(You do not look at the result for long.)" },
   } });
   objects.push(wordObj("spare", 360, 200, 40,
-      {color:"#cfd6ff", movable:true, interact:"grab", body:{ x:360, y:172, w:0, h:40 }}));
+      {color:"#cfd6ff", movable:true, interact:"grab", body:{ x:300, y:172, w:120, h:40 }}));
   objects.push(wordObj("slay", 620, 200, 40,
-      {color:"#cfd6ff", movable:true, interact:"grab", body:{ x:620, y:172, w:0, h:40 }}));
+      {color:"#cfd6ff", movable:true, interact:"grab", body:{ x:590, y:172, w:90, h:40 }}));
   G.hint = "The cornered wolf waits. Put “spare” or “slay” on the pad to decide.";
 }
 function swapLion() {
@@ -1211,46 +1321,46 @@ function move(dx, dy) {
   P.y = Math.max(TITLE_H, Math.min(H - P.h - 20, P.y));
   // scene transitions
   if (G.scene === "home" && G.flags.homeDoorOpen && P.x + P.w > W - 4) {
-    G.player.x = 30; setScene("yard"); persistSave("the clearing");
+    enterScene("yard"); persistSave("the clearing");
     showDialog("Outside the door there is a small clearing.\nLetters lie scattered on the ground — everything in this world can be taken apart into letters and spelled back into words.\n\n▶ Goal: gather enough letters and craft a sword at the bench.");
   } else if (G.scene === "yard" && P.x + P.w > W - 4) {
     if (G.flags.woodSword) {
-      G.player.x = 30; setScene("smithy"); persistSave("the smithy");
+      enterScene("smithy"); persistSave("the smithy");
       showDialog("i walks into a ruined smithy, the fresh wooden sword in hand.\nThe door to the east is locked, and a crossword is carved beside the keyhole — one word across, one down.\n(Walk up to the door and press F to pick it.)");
     } else if (!G.flags.yardBlockedSeen) {
       G.flags.yardBlockedSeen = true;
       showDialog("Someone at the village gate stares at the… emptiness in your hand.\nNobody talks about heroes with an empty-handed visitor.\n(At the bench: spell the letters into sword, then give it a material.)");
     }
   } else if (G.scene === "smithy" && P.x + P.w > W - 4 && G.flags.smithyOpen) {
-    G.player.x = 30; setScene("gate"); persistSave("the sentence gate");
+    enterScene("gate"); persistSave("the sentence gate");
     showDialog("Beyond the smithy the road narrows into a corridor.\nThree words lie on the floor, and the far door is sealed by a sentence.\n\nLong ago this world was written down, and it still reads what is set before it:\nspell the way out and it will open.\n\n▶ Push a word by walking into it, or press F to carry it, then F again to set it on a pad.");
   } else if (G.scene === "gate" && P.x + P.w > W - 4 && G.flags.gateOpen) {
-    G.player.x = 30; setScene("village"); persistSave("the village");
+    enterScene("village"); persistSave("the village");
     showDialog("The gate accepts the sentence and lets you through.\n\n— CHAPTER 0 COMPLETE —\n\nA wooden sword in hand, a lock picked, a sentence written.\nIn the wind at the village gate someone whispers the name DRAGON.\n(press Enter to continue)");
   } else if (G.scene === "dragon" && P.x + P.w > W - 4) {
-    G.player.x = 30; setScene("shore"); persistSave("the shore");
+    enterScene("shore"); persistSave("the shore");
     showDialog("The tower stairs end at a grey shore where the sea is made of erased letters.\nA tide wall of words closes the way east — and behind it, the BLOT keeps eating.\n\n(Chapter 5 · The Shore of Erasure)");
   } else if (G.scene === "shore" && P.x + P.w > W - 4 && G.flags.shoreOpen) {
-    G.player.x = 30; setScene("cave"); persistSave("the echo cave");
+    enterScene("cave"); persistSave("the echo cave");
     showDialog("Beyond the tide wall the road enters a cave that repeats everything you spell.\n\n(Chapter 6 · The Echo Cave)");
   } else if (G.scene === "cave" && P.x + P.w > W - 4 && G.flags.caveOpen) {
-    G.player.x = 30; setScene("bridge"); persistSave("the paper bridge");
+    enterScene("bridge"); persistSave("the paper bridge");
     showDialog("The cave opens onto a gorge crossed by a single plank of paper.\n\n(Chapter 7 · The Paper Bridge)");
   } else if (G.scene === "bridge" && P.x + P.w > W - 4 && G.flags.bridgeOpen) {
-    G.player.x = 30; setScene("library"); persistSave("the glass library");
+    enterScene("library"); persistSave("the glass library");
     showDialog("Across the bridge: a library of glass, every book a window onto a word.\n\n(Chapter 8 · The Glass Library)");
   } else if (G.scene === "library" && P.x + P.w > W - 4 && G.flags.libraryOpen) {
-    G.player.x = 30; setScene("blot"); persistSave("the blot field");
+    enterScene("blot"); persistSave("the blot field");
     showDialog("The library's last shelf admits you to a field of ink stains.\nOne of them is the BLOT.\n\n(Chapter 9 · The Blot Field)");
   } else if (G.scene === "blot" && P.x + P.w > W - 4 && G.flags.blotOpen) {
-    G.player.x = 30; setScene("lastpage"); persistSave("the last page");
+    enterScene("lastpage"); persistSave("the last page");
     showDialog("Past the stain, the manuscript runs out of paper.\nOne blank page is left, and three words lie on it.\n\n(Chapter 10 · The Last Page)");
   } else if (G.scene === "village" && P.x + P.w > W - 4 && G.flags.holeBig) {
-    G.player.x = 30; setScene("forest"); persistSave("the forest");
+    enterScene("forest"); persistSave("the forest");
   } else if (G.scene === "forest" && P.x + P.w > W - 4 && G.flags.wolfGone && G.flags.mercyChosen) {
-    G.player.x = 30; setScene("tower"); persistSave("the tower");
+    enterScene("tower"); persistSave("the tower");
   } else if (G.scene === "tower" && G.flags.doorOpen && P.x + P.w > W - 4) {
-    G.player.x = 30; setScene("dragon"); persistSave("the tower top");
+    enterScene("dragon"); persistSave("the tower top");
   }
   // pick up the key + open the door by proximity (an overlap test would be blocked outside the door and could never fire)
   const door = objects.find(o => o.door && !o.homeDoor && !o.smithDoor);
@@ -1706,6 +1816,15 @@ function paintBackdrop(p, dt) {
   ctx.globalAlpha = 0.05; ctx.fillStyle = INK; ctx.fillText(p.mark, 0, 0);
   ctx.restore();
   paintBoundary(p);
+  if (G.grid) {                                   // sokoban rooms are ruled into cells
+    ctx.save();
+    ctx.strokeStyle = RULE; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
+    ctx.setLineDash([2, 6]);
+    for (let c = 0; c <= GCOLS; c++) line(GX0 + c * GCELL, GY0, GX0 + c * GCELL, GY0 + GROWS * GCELL);
+    for (let r = 0; r <= GROWS; r++) line(GX0, GY0 + r * GCELL, GX0 + GCOLS * GCELL, GY0 + r * GCELL);
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
 }
 /* The only frames in the world are map boundaries: walls indoors, fence/trees outdoors. */
 function paintBoundary(p) {
@@ -1959,7 +2078,7 @@ function followHeld() {
 }
 function stepGame() {
   followHeld();
-  if (G.ui === "none" && !G.flags.won) {
+  if (G.ui === "none" && !G.flags.won && !G.grid) {
     let dx = 0, dy = 0;
     if (keys.ArrowLeft || keys.a) dx = -3.2;
     if (keys.ArrowRight || keys.d) dx = 3.2;
@@ -1983,7 +2102,12 @@ window.game = {
   teleport(x, y) { G.player.x = x; G.player.y = y; },
   setScene, interact() { tryInteract(); },
   switchCase() { trySwitchCase(); },
-  step(dx, dy) { followHeld(); move(dx, dy); render(); },   // advance one frame synchronously (for tests, independent of rAF)
+  step(dx, dy) {
+    followHeld();
+    if (G.grid) { syncCellFromPlayer(); gridStep(Math.sign(dx), Math.sign(dy)); }
+    else move(dx, dy);
+    render();
+  },   // advance one frame synchronously (for tests, independent of rAF)
   answer(v) { openRiddle();
     document.getElementById("answer").value = v;
     document.getElementById("answer").dispatchEvent(
@@ -2324,7 +2448,7 @@ window.game = {
     await walkTo("blot");
     ok("54 the library leads to the blot field", window.game.state.scene === "blot");
     this.hideDialog();
-    await this.teleport(700, 230);
+    await this.teleport(500, 220);
     await this.tap("f");
     this.hideDialog();
     this.place("B", 0); this.place("O", 1); this.place("L", 2); this.place("T", 3);

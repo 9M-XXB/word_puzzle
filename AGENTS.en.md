@@ -72,6 +72,7 @@ These are the pitfalls that cost the most time while building the game; keep the
 - **Sokoban words**: blocks are pushed by walking into them (blocked blocks stop the player) or carried
   with F (pick up, put down at the hero's feet, snap to the nearest free pad). Pad index is the word
   order; every permutation of the three words is a legitimate narrative branch, only one opens the gate.
+- **Sokoban is a real grid**: every sentence room is a 12×5 cell grid; the hero moves one cell per key press, a word block fills its cell (walking in pushes, a blocked push stops the hero), and the grid is drawn faintly. `F` lift/drop works on cells. Block bodies must carry real width/height, otherwise the hero can stand on a word and get stuck.
 - **Branching uses the same sokoban verbs**: reorder words to change the sentence (an absurd order is
   a real route), dismantle a word into letters and spell a new one (`BLOT` → `bolt`), and record
   choices (spare/slay, sensible/nonsense) that `resolveEnding` turns into one of three endings at the
