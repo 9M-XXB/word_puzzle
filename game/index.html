@@ -2682,9 +2682,72 @@ function drawSceneScenery() {
   else if(scene==="lastpage") {ctx.fillStyle="#9c936f";for(let i=0;i<35;i++){const x=(i*173)%940+10,y=(i*97)%430+45;ctx.fillRect(x,y,2,2);}}
   ctx.restore();
 }
+function drawAmbientMotion() {
+  const t=T.t/1000, scene=G.scene;
+  ctx.save();
+  if(scene==="village"||scene==="forest") {
+    // A few papery leaves drift in front of the distant trees.
+    ctx.fillStyle="#75845f";ctx.globalAlpha=.32;
+    for(let i=0;i<8;i++) {
+      const x=(i*137+T.t*.012)%W, y=265+(i*53)%155+Math.sin(t*1.3+i)*8;
+      ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t+i)*.5);ctx.beginPath();ctx.ellipse(0,0,5,2.2,0,0,Math.PI*2);ctx.fill();ctx.restore();
+    }
+  }
+  if(scene==="village") {
+    // Slow chimney wisps keep the village warm and inhabited.
+    for(let i=0;i<3;i++) for(let j=0;j<3;j++) {
+      const phase=(t*.17+j*.34+i*.11)%1,x=750+i*78+Math.sin(t+j+i)*3,y=261-phase*36;
+      ctx.globalAlpha=.16*(1-phase);ctx.fillStyle="#827d73";ctx.beginPath();ctx.arc(x,y,3+phase*4,0,Math.PI*2);ctx.fill();
+    }
+  }
+  if(scene==="smithy"||scene==="cinder") {
+    // Fine embers rise from the forge and hearth, then fade into the paper.
+    for(let i=0;i<9;i++) {
+      const phase=(t*.35+i*.19)%1,x=(scene==="smithy"?800:820)+Math.sin(t*1.7+i*2)*16,y=scene==="smithy"?407-phase*95:400-phase*72;
+      ctx.globalAlpha=.34*(1-phase);ctx.fillStyle=i%2?"#c45231":"#d99b58";ctx.beginPath();ctx.arc(x,y,1.2+phase,0,Math.PI*2);ctx.fill();
+    }
+  }
+  if(scene==="tower") {
+    for(let i=0;i<3;i++) {const glow=.5+.5*Math.sin(t*1.4+i*1.8);ctx.globalAlpha=.08+.12*glow;ctx.fillStyle="#f1d6a0";ctx.fillRect(806,219+i*62,28,35);}
+  }
+  if(scene==="dragon") {
+    // A soft breathing line and wing shimmer give the distant silhouette life.
+    const breath=Math.sin(t*1.5);
+    ctx.globalAlpha=.1+.035*breath;ctx.fillStyle="#e6b79b";ctx.beginPath();ctx.ellipse(818,374,58,15+breath*2,0,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=.2;ctx.strokeStyle="#f3c6a0";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(770,350);ctx.quadraticCurveTo(750,310+Math.sin(t*2)*6,724,285+Math.sin(t*2)*8);ctx.stroke();
+    ctx.globalAlpha=.35+.25*Math.sin(t*1.7);ctx.fillStyle="#f0b978";ctx.beginPath();ctx.arc(890,333,2.5,0,Math.PI*2);ctx.fill();
+  }
+  if(scene==="shore"||scene==="bridge") {
+    // Thin moving strokes read as reflected light, not extra board markings.
+    ctx.globalAlpha=.36;ctx.strokeStyle="#e8f0df";ctx.lineWidth=1.3;
+    for(let row=0;row<(scene==="shore"?4:2);row++) {
+      ctx.beginPath();const base=scene==="shore"?415+row*31:452+row*14;
+      for(let x=0;x<=960;x+=24) {const y=base+Math.sin(x*.032-t*1.7+row*1.6)*2.5;if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}
+      ctx.stroke();
+    }
+  }
+  if(scene==="cave") {
+    // Expanding rings and slow motes make the pool feel deep and echoing.
+    const poolY=445+Math.sin(t*.7)*2;ctx.strokeStyle="#d2e0d7";ctx.lineWidth=1.2;
+    for(let i=0;i<3;i++) {const r=24+((T.t*.012+i*46)%118);ctx.globalAlpha=.24*(1-(r-24)/118);ctx.beginPath();ctx.ellipse(760,poolY,r,r*.18,0,0,Math.PI*2);ctx.stroke();}
+    ctx.fillStyle="#c8d7cc";for(let i=0;i<6;i++){const x=(i*173+T.t*.006)%960,y=180+(i*59)%250+Math.sin(t+i)*6;ctx.globalAlpha=.17+.12*Math.sin(t*1.4+i);ctx.beginPath();ctx.arc(x,y,1.5,0,Math.PI*2);ctx.fill();}
+  }
+  if(scene==="library") {
+    ctx.fillStyle="#f5edcf";for(let i=0;i<10;i++){const x=(i*127+T.t*.009)%950,y=145+(i*83)%285+Math.sin(t+i)*6;ctx.globalAlpha=.14+.14*(.5+.5*Math.sin(t*1.5+i));ctx.fillRect(x,y,2+(i%2),2);}
+  }
+  if(scene==="blot") {
+    ctx.fillStyle="#9d4d43";for(let i=0;i<6;i++){const x=790+Math.sin(t*.7+i*1.8)*86,y=355+Math.cos(t*.9+i)*38;ctx.globalAlpha=.1+.06*Math.sin(t+i);ctx.beginPath();ctx.arc(x,y,3+(i%3),0,Math.PI*2);ctx.fill();}
+  }
+  if(scene==="lastpage") {
+    ctx.fillStyle="#9c936f";for(let i=0;i<35;i++){const x=(i*173)%940+10,y=(i*97)%430+45;ctx.globalAlpha=.12+.2*(.5+.5*Math.sin(t*1.2+i));ctx.fillRect(x,y,2,2);}
+    ctx.globalAlpha=.16;ctx.strokeStyle="#9c936f";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(170,468);ctx.lineTo(170+(T.t*.04)%620,468);ctx.stroke();
+  }
+  ctx.restore();
+}
 function paintBackdrop(p, dt) {
   ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
   drawSceneScenery();
+  drawAmbientMotion();
   if (!G.room) {                                 // outdoors: one ruled horizon, like a page divider
     ctx.save();
     ctx.strokeStyle = FAINT; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;

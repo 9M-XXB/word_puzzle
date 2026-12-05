@@ -25,7 +25,7 @@ Ctrl+S opens four save slots for a new run. Loading a slot links the current wor
 
 ## Scene art and audio
 
-Each scene has a distinct pastel background and a small Canvas illustration. The gentle BGM and sound effects use Web Audio after a user gesture; no audio assets or network requests are used. The Music button mutes the background score while movement and action sounds remain available.
+Each scene has a distinct pastel background and a small Canvas illustration. Ambient leaves, chimney wisps, embers, window light, dragon breathing, shore reflections, cave ripples, library motes, and the moving ink on the last page add motion while puzzle cells stay fixed. The gentle BGM and sound effects use Web Audio after a user gesture; no audio assets or network requests are used. The Music button mutes the background score while movement and action sounds remain available.
 
 ## Built-in playthrough
 
