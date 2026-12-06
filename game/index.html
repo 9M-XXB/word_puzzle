@@ -78,10 +78,14 @@
   #input input{width:230px;font:17px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--paper);
                border:1.5px solid var(--ink);padding:7px 12px;outline:none;margin-top:10px}
   #input input:focus{box-shadow:3px 3px 0 #1c1c1a22}
-  #ending{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
-          text-align:center;white-space:pre-line;font:18px/2.1 var(--game-font);color:var(--ink);
-          background:var(--paper)}
-  #ending b{color:var(--red)}
+  #ending{position:absolute;inset:0;display:none;overflow:auto;background:var(--paper);
+          color:var(--ink);font:16px/1.55 var(--game-font);text-align:left}
+  #ending article{box-sizing:border-box;width:min(100%,610px);margin:auto;padding:20px 26px}
+  #ending h2{margin:0 0 8px;color:var(--red);font-size:1.8em}
+  #ending h2:focus{outline:none}
+  #ending p{margin:0}
+  #ending ul{padding:8px 0 0 18px;border-top:1px solid var(--rule);font-size:.9em}
+  #ending li{margin:4px 0}
 
   .wtitle{font:700 17px var(--game-font);letter-spacing:1.5px;color:var(--ink)}
   .wsub{color:#6b675c;margin-top:4px;font-size:12px}
@@ -362,7 +366,14 @@
       <div style="margin-top:12px"><button id="btnSaveBack">Back</button></div>
     </div>
   </div>
-  <div id="ending"></div>
+  <section id="ending" aria-labelledby="endingTitle">
+    <article>
+      <h2 id="endingTitle" tabindex="-1"></h2>
+      <p id="endingText"></p>
+      <ul id="endingMemories" aria-label="Choices from the road"></ul>
+      <button id="endingReturn" type="button">Return to title</button>
+    </article>
+  </section>
   <div id="saveToast" role="status" aria-live="polite">Progress saved</div>
 </div>
 <aside id="story">
@@ -376,7 +387,7 @@
 </div>
 <script>
 "use strict";
-/* Word World Puzzle · story build (fixed story, fixed ending · a classic RPG in four acts)
+/* The Letter i · manuscript campaign
  * Every object in the world is an English word, and letter case is power:
  *   lowercase i is a villager, capital I is the hero; a small o cannot be passed, a big O can.
  */
@@ -409,7 +420,7 @@ const G = {
            libraryRustTaken:false, libraryHatTaken:false,
            shoreOpen:false, caveOpen:false, bridgeOpen:false, libraryOpen:false, blotOpen:false,
            caveStoneTaken:false, caveEchoTaken:false, caveWordSolved:false,
-           lastPageMercyTaken:false, lastPageInkTaken:false, lastPageMercySolved:false,
+           readings:{},
            mercy:null, mercyChosen:false, absurd:false,
            ending:null, customSceneSolved:false,
            holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
@@ -471,6 +482,7 @@ function wordObj(word, x, y, scale, opt = {}) {
 let objects = [];
 function clearStoryFlags() {
   Object.keys(G.flags).forEach(k=>{G.flags[k]=(k==="lastSentence"||k==="mercy"||k==="ending")?null:false;});
+  G.flags.readings = {};
 }
 /* Case-flip one letter inside a word — the keyhole is literally a letter of `door` */
 function setHole(word, i, big) {
@@ -484,6 +496,9 @@ function enterScene(name) {
   else G.player.x = 30;
 }
 function setScene(name) {
+  if (["margin", "blot", "lastpage"].includes(name) && !G.flags.ending) {
+    G.flags.ending = resolveEnding(G.flags);
+  }
   G.scene = name; objects = []; G.grid = null;
   G.room = name === "home" || name === "smithy" || name === "tower" || name === "gate";
   T.walkIntensity=0;
@@ -653,7 +668,7 @@ function setScene(name) {
     const G0 = GRID_SCENES.blot;
     setGate({ slots: G0.pads.map(([c, r]) => ({ cell: [c, r], x: cellCenter(c, r).x, y: cellCenter(c, r).y })),
               rules: {}, spell: "bolt", openFlag: "blotOpen", door: null,
-              success: "B O L T — the blot becomes a bolt, and a bolt is a small hard thing that rolls away.\nThe way east is open." });
+              success: BOLT_MESSAGE });
     setupGrid(G0);
     objects.push(wordObj("The Blot Field", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
     objects.push(wordObj("camp", 120, 180, 38, {color:"#c08a4a", interact:"save", saveLabel:"the blot camp", glyph:"camp"}));
@@ -672,19 +687,6 @@ function setScene(name) {
         {solid:true, door:true, glyph:"door", lockFlag:"blotOpen", body:{ x:830, w:104, y:150, h:346 }}));
     G.hint = G.flags.blotOpen ? "The blot is small enough to step over. Head east."
         : "A giant BLOT fills the field. Case is size — what would a lowercase blot be?";
-  } else if (name === "lastpage") {
-    const G0 = GRID_SCENES.lastpage;
-    setGate({ correct: "", openFlag: "", choice: true, door: null, success: "", rules: {},
-      slots: G0.pads.map(([c, r]) => ({ cell: [c, r], x: cellCenter(c, r).x, y: cellCenter(c, r).y })) });
-    setupGrid(G0);
-    objects.push(wordObj("The Last Page", 60, 96, 26, {color:"#7d7d8a", type:"deco"}));
-    G0.words.forEach(([w, c, r]) => {
-      const b = wordObj(w, 0, 0, 26, {color:"#cfd6ff", movable:true, interact:"grab",
-          body:{ x:0, y:0, w:0, h:26 }});
-      objects.push(b); setBlockCell(b, c, r);
-    });
-    G.hint = "Three words, one page. What you did on the road decides what they can become.\n"
-      + "Mercy: " + (G.flags.mercy ? "given" : "not given") + " · New sentence: " + (G.flags.absurd ? "written" : "not written");
   } else if (name === "dragon") {
     objects.push(wordObj(G.flags.dragonSmall ? "dragon" : "DRAGON",
                          620, 300, G.flags.dragonSmall ? 40 : 96,
@@ -776,7 +778,7 @@ addEventListener("keydown", e => {
     if (G.ui === "storySetup" || G.ui === "customNext") return;
     if (G.ui === "burning") return;
     if (G.ui === "title") showSaveScreen("load", "title");
-    else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", "none") : quickSave();
+    else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", G.ui === "ending" ? "ending" : "none") : quickSave();
     return;
   }
   if (e.repeat) return;
@@ -831,11 +833,10 @@ const GRID_SCENES = {
           pads: [[2, 3], [4, 3], [6, 3]], start: [1, 3] },
   blot: { words: [["B", 2, 1], ["L", 3, 1], ["O", 4, 1], ["T", 5, 1]],
           pads: [[3, 3], [4, 3], [5, 3], [6, 3]], start: [1, 3], split: true },
-  lastpage: { words: [["mend", 3, 1], ["rewrite", 5, 1], ["erase", 7, 1]],
-              pads: [[5, 3]], start: [1, 3] },
 };
 // Each board is a small manuscript: fixed sentence words block movement,
 // movable words leave one sentence and fill an outlined space in another.
+const BOLT_MESSAGE = "BOLT catches in the spine. The loose page holds when you lift your hand. Walk east to bring the book home.";
 const PUSH_SCENES = {
   home: { title:"The Little Room", intro:"The book opens on a room whose last line has been soaked away. Lowercase i wakes where a sentence should name a home. A chest-word has fallen out of its first line; push it up, then hold X and step away to draw it into the blank below. The door's small o is a keyhole cut into the page.", words:[["chest",4,1]], fixed:[["I",1,1],["found",2,1],["a",3,1],["inside",5,1],["the",6,1],["hut.",7,1],["Now",1,3],["push",2,3],["the",3,3],["through",5,3],["the",6,3],["door.",7,3]], pads:[[4,3]], start:[1,2], correct:"chest", flag:"homeChestPlaced", success:"The chest settles into the line that calls it home. Under the old ink, a few letters still hold their shape; the room is not empty after all." },
   yard: { title:"The Clearing", intro:"Beyond the door, rain has scattered the book's materials across a clearing. Two fallen wood-words lie between the weather line and a sentence asking for a blade. Gather the whole words before you own a sword; loose s and r wait underfoot. At the bench, shape SWORD and WOOD, then join them. The sword will let you take only the letter you need.", words:[["wood",4,1]], fixed:[["The",1,1],["storm",2,1],["left",3,1],["across",5,1],["the",6,1],["yard.",7,1],["Turn",1,3],["that",2,3],["fallen",3,3],["into",5,3],["a",6,3],["sword.",7,3]], pads:[[4,3]], start:[1,2], correct:"wood", flag:"yardPushOpen", success:"The fallen wood becomes a blade and a tool for careful edits. In the ruined smithy, iron has slipped out of the sentence that holds the book together." },
@@ -844,16 +845,49 @@ const PUSH_SCENES = {
   binding: { title:"The Binding Room", intro:"The gate opens into the book's stitched spine. Here the same words make two different memories: “The reader remembers its book” and “The book remembers its reader.” Reorder all four words to change who is being remembered. Then cut W-O-R-D-S from WORLD and SUN; the note in the margin will tell you why the pages are fading.", words:[["reader",2,1],["remembers",3,1],["its",4,1],["book",5,1]], fixed:[["The",1,1],[".",6,1],["The",1,3],[".",6,3]], pads:[[2,3],[3,3],[4,3],[5,3]], start:[1,2], correct:"book remembers its reader", flag:"bindingWordsPlaced", success:"“The book remembers its reader.” The stitching tightens. Someone once read these pages aloud, and the book has been waiting for that voice to return.", timedHints:["The two lines use the same words. Move BOOK to the first blank and READER to the last; keep REMEMBERS and ITS between them.","After the sentence settles, cut W, O, R, D from WORLD and S from SUN. Stand beside the margin note and enter WORDS."] },
   cinder: { title:"The Cinder Room", intro:"Ash and damp have blurred two lines: “The wheat feeds a fire” and “The ___ guides you home.” The wooden sword can trim ordinary words, but flint and ember keep the four letters of FIRE. Gather F then I from flint and R then E from ember, craft FIRE, and push WHEAT into its blank. F beside it lets the flame remove W and reveal the word beneath.", words:[["wheat",2,1]], fixed:[["The",1,1],["feeds",3,1],["a",4,1],["fire.",5,1],["The",1,3],["guides",3,3],["you",4,3],["home.",5,3]], pads:[[2,3]], start:[1,2], correct:"wheat", flag:"cinderWheatPlaced", success:"The fire takes only the W. “The heat guides you home.” Beneath the soot, a town name is almost visible; someone has rubbed it out with a spreading black mark." },
   village: { title:"The Village of i", intro:"The elder remembers a town whose name has vanished from every sign. They blame the dragon, though no one saw it happen. A key-word is lodged at the stronghold's small o: push it into the line, enlarge the o to O with Shift, and carry the key through. The old margin says the tower once kept the sun for the reader.", words:[["key",5,1]], fixed:[["The",1,1],["elder",2,1],["found",3,1],["a",4,1],["near",6,1],["the",7,1],["old",8,1],["wall.",9,1],["The",5,3],["stronghold",6,3],["finally",7,3],["admits",8,3],["the",9,3],[".",11,3],["The",1,4],["small",2,4],["o",3,4],["keeps",4,4],["keys",5,4],["out.",6,4]], pads:[[10,3]], start:[1,2], correct:"key", flag:"villageKeyPlaced", success:"The key passes through the opened O and restores the stronghold's sentence. The elder admits the dragon's story is only a rumor. Past the wall, a frightened wolf guards a path where another word is fading." , timedHints:["The key must reach the small o at the stronghold before Shift can change it.","Push the key to the o at (7,2), stand beside it, press Shift, then push the key through to the sentence blank."] },
-  forest: { title:"The Dark Forest", intro:"Two sentences offer different readings of the wolf: “The wolf hears: spare” and “Or it cries: slay.” Move one word into “I choose to ___ the wolf.” The caged lion is not a weapon; its name is the lock. Change lion to Iion with Shift and hear what it has been trying to say.", words:[["spare",4,1],["slay",4,3]], fixed:[["The",1,1],["wolf",2,1],["hears:",3,1],[".",5,1],["Or",1,3],["it",2,3],["cries:",3,3],[".",5,3],["I",1,2],["choose",2,2],["to",3,2],["the",5,2],["wolf.",6,2]], pads:[[4,2]], start:[1,0], flag:"forestChoicePlaced", pick:{ spare:{flag:"mercy",value:true,text:"You move “spare” into the choice sentence. The wolf lowers its head and leaves. The forest will remember mercy."}, slay:{flag:"mercy",value:false,text:"You move “slay” into the choice sentence. The wolf vanishes into the ink. The forest will remember fear."} }, success:"The lion's name changes and its roar shakes the cage open. The wolf bolts from the path; whether you spared or condemned it, the forest will remember your word. The lion points toward the tower, where the missing sun was last seen.", timedHints:["The word in the choice blank records the branch; the lion still needs its case changed.","Place either spare or slay at the middle blank, then stand next to lion and press Shift. The lion's roar removes the wolf hazard."] },
-  tower: { title:"The Dragon's Tower", intro:"At the tower stair, a sentence-key and a chest-key are both needed. Move KEY into “The dragon awaits a ___ from the stairs.” Then answer the chest's four-letter riddle, take the golden key, and approach the lock. The dragon's name is written in capitals on the page above.", words:[["key",5,1]], fixed:[["The",1,1],["chest",2,1],["hides",3,1],["a",4,1],["beneath",6,1],["the",7,1],["stairs.",8,1],["The",1,3],["dragon",2,3],["awaits",3,3],["a",4,3],["from",6,3],["the",7,3],["stairs.",8,3]], pads:[[5,3]], start:[1,2], correct:"key", flag:"towerKeyPlaced", success:"The two keys turn together. The stair opens, not into a dragon's lair, but onto a page where a huge capital name waits for someone small enough to speak to it.", timedHints:["The pushed key fills the sentence, but the stairs also need the small golden key inside the chest.","Push key to the lower blank, press F by the chest and answer GOLD, pick up the revealed key, then walk beside the stair lock."] },
+  forest: { title:"The Dark Forest", intro:"Two sentences offer different readings of the wolf: “The wolf hears: spare” and “Or it cries: slay.” Move one word into “I choose to ___ the wolf.” The word you leave here will mark the ending. The caged lion’s name is its lock. Change lion to Iion with Shift and hear what it has been trying to say.", words:[["spare",4,1],["slay",4,3]], fixed:[["The",1,1],["wolf",2,1],["hears:",3,1],[".",5,1],["Or",1,3],["it",2,3],["cries:",3,3],[".",5,3],["I",1,2],["choose",2,2],["to",3,2],["the",5,2],["wolf.",6,2]], pads:[[4,2]], start:[1,0], flag:"forestChoicePlaced", pick:{ spare:{flag:"mercy",value:true,text:"You move “spare” into the choice sentence. The wolf lowers its head and leaves. The forest will remember mercy."}, slay:{flag:"mercy",value:false,text:"You move “slay” into the choice sentence. The wolf vanishes into the ink. The forest will remember fear."} }, success:"The lion's name changes and its roar shakes the cage open. The wolf bolts from the path; whether you spared or condemned it, the forest will remember your word. The lion points toward the tower, where the missing sun was last seen.", timedHints:["The word in the choice blank records the branch; the lion still needs its case changed.","Place either spare or slay at the middle blank, then stand next to lion and press Shift. The lion's roar removes the wolf hazard."] },
+  tower: {
+    title:"The Dragon's Tower", correct:"key", flag:"towerKeyPlaced",
+    intro:"The keeper has carried the tower key through three floods. Now a child from the village wants to climb the stairs and see the dragon for herself. Place KEY in the keeper’s line or the town’s line. The chest holds the golden key for your own climb.",
+    words:[["key",4,1]], start:[1,2], pads:[[4,3],[10,3]], destinations:["keeper","town"],
+    fixed:[["A",1,1],["brass",2,1],["tower",3,1],["waits.",5,1],
+           ["The",0,3],["keeper",1,3],["holds",2,3],["the",3,3],[".",5,3],
+           ["The",6,3],["town",7,3],["shares",8,3],["the",9,3],[".",11,3]],
+    timedHints:["The two blanks describe who will carry the tower key. Either sentence lets you climb.",
+      "Set KEY in one blank, answer GOLD at the chest, then pick up the golden key. You can move KEY to the other line before leaving."]
+  },
   dragon: { title:"The Dragon's Page", intro:"A loose lowercase i belongs in “A humble letter ___ can shrink the dragon.” Place it there, then stand beside DRAGON and press Shift. The capital letters are holding the dragon in a shape too large to answer. Try changing the word before deciding what it means.", words:[["i",4,1]], fixed:[["The",1,1],["hero",2,1],["carries",3,1],["into",5,1],["battle.",6,1],["A",1,3],["humble",2,3],["letter",3,3],["can",5,3],["shrink",6,3],["the",7,3],["dragon.",8,3]], pads:[[4,3]], start:[1,2], correct:"i", flag:"dragonIPlaced", success:"DRAGON becomes dragon, and i rises to I. The dragon was holding the sun above the last pages so the fading ink could still be read. The spreading BLOT, not the dragon, is pulling the book apart; the trail leads to the erased shore.", timedHints:["The line describes which letter can change a capital dragon; move the loose i into its blank.","Place i in the lower sentence, then stand beside DRAGON and press Shift. Both the box placement and case change are required."] },
-  shore: { title:"The Shore of Erasure", intro:"The sun reaches the sea, but the tide still seals the shore. Push LIGHT into “Carry the lost ___ back to shore.” Cut letters from LAMP and SIGHT to spell LIGHT at the tide lock. The storm did not take the light; it scattered the word that names it.", words:[["light",4,1]], fixed:[["The",1,1],["storm",2,1],["swallowed",3,1],["beneath",5,1],["the",6,1],["waves.",7,1],["Carry",1,3],["the",2,3],["lost",3,3],["back",5,3],["to",6,3],["shore.",7,3]], pads:[[4,3]], start:[1,2], correct:"light", flag:"shoreLightPlaced", success:"LIGHT parts the tide. The sea gives back an echo from the book's first reading, and the cave beyond repeats every sentence it can still remember.", timedHints:["The pushed word belongs in the shore sentence; the tide lock separately asks for LIGHT.","Push light to the blank, gather L-I-G-H-T from lamp and sight, then interact with the tide and spell LIGHT."] },
+  shore: {
+    title:"The Shore of Erasure", correct:"light", flag:"shoreLightPlaced",
+    intro:"A painted arrow still sends boats toward the reef. The ferryman has one lamp. Give its light to the cartographer, who can draw a new channel, or to the sign painter, who can bleach the dangerous warning away. The tide lock asks for the lamp’s five-letter gift.",
+    words:[["light",4,1]], start:[1,2], pads:[[4,3],[10,3]], destinations:["channel","warning"],
+    fixed:[["The",1,1],["storm",2,1],["scattered",3,1],["across",5,1],["the",6,1],["waves.",7,1],
+           ["Draw",0,3],["a",1,3],["channel",2,3],["with",3,3],[".",5,3],
+           ["Fade",6,3],["the",7,3],["arrow",8,3],["with",9,3],[".",11,3]],
+    timedHints:["Decide what the light should do for the next boat. The tide has its own lock.",
+      "Place LIGHT after either WITH. Cut L from LAMP and I, G, H, T from SIGHT, then enter LIGHT at the tide."]
+  },
   cave: { title:"The Echo Cave", intro:"The cave has kept the first reader's voice in its stone. Arrange THE, CAVE, and SINGS into a sentence, then cut STONE from the wall and answer the echo lock. The cave also accepts “sings cave the”: a new order can be meaningful when someone chooses it and gives it a voice.", words:[["the",4,1],["cave",5,1],["sings",6,1]], fixed:[["The",1,1],["stone",2,1],["says:",3,1],[".",7,1],["Remember",1,3],["this",2,3],["well:",3,3],["again.",7,3]], pads:[[4,3],[5,3],[6,3]], start:[1,2], correct:"the cave sings", alt:"sings cave the", flag:"caveOpen", rules:{"the cave sings":{open:true,text:"The echo remembers its own sentence and sings it back."},"sings cave the":{open:true,text:"“Sings cave the.” The cave repeats the new order, curious about the voice that chose it."},"cave the sings":{text:"The cave cannot decide who “the” belongs to."}}, success:"The echo returns STONE and a line from the first reader: “Leave the ending open for another voice.” If you wrote the cave's alternate sentence, the stone keeps that choice too. A paper span is the only path across the missing page.", timedHints:["First set the three words into a sentence; after that, the cave's memory lock still needs a five-letter answer.","Try THE CAVE SINGS (or SINGS CAVE THE), cut STONE from the cave-wall source, then type STONE at the echo lock."] },
   bridge: { title:"The Paper Bridge", intro:"A single PLANK cannot cross the erased gorge. Push it to the sentence, then use the wooden sword to cut K: PLANK becomes PLAN. Cut PAPER and PEN from the writing tools and solve the bridge crossword. The page needs a route written into it before it can hold your weight.", words:[["plank",6,1]], fixed:[["The",1,1],["old",2,1],["bridge",3,1],["carried",4,1],["a",5,1],["across",7,1],["the",8,1],["gorge.",9,1],["A",1,3],["paper",2,3],["bridge",3,3],["forms",4,3],["a",5,3],["for",7,3],["crossing.",8,3]], pads:[[6,3]], start:[1,2], correct:"plank", flag:"bridgePlankPlaced", surgery:true, cutLetter:"k", cutResult:"plan", success:"PLAN gives the crossing a shape. The bridge holds because someone imagined a way across; beyond it, a glass library keeps the truths that survived the storm.", timedHints:["The bridge needs three steps: move plank, change PLANK to PLAN, then complete the paper/pen crossword.","Push plank to the blank and press F then K. Harvest PAPER and PEN; enter PAPER across and PEN down at the lock."] },
-  library: { title:"The Glass Library", intro:"The glass shelf asks for TRUTH. Push TRUTH into its sentence, cut letters from RUST and HAT, and use them at the word lock. The librarian's notes reveal that BLOT is not a monster: it is the open space the first reader deliberately left for another voice.", words:[["truth",3,1]], fixed:[["The",1,1],["hidden",2,1],["returns",4,1],["behind",5,1],["the",6,1],["glass.",7,1],["The",1,3],["hidden",2,3],["will",4,3],["open",5,3],["the",6,3],["shelf.",7,3]], pads:[[3,3]], start:[1,2], correct:"truth", flag:"libraryTruthPlaced", success:"TRUTH clears the glass. The blot was a blank mistaken for a beast; the book grew afraid of the space and began writing around it. The librarian points to a margin where the first reader left one sentence unfinished.", timedHints:["The pushed word completes the sentence, while the glass shelf asks for a separate five-letter lock answer.","Place TRUTH, cut letters from RUST and HAT, then use them to enter TRUTH at the shelf."] },
-  margin: { title:"The Name Margin", intro:"The librarian's unfinished instruction is scattered across the margin: “Let another voice write the name.” Reorder the five words to restore the invitation. Then cut V-O-I-C-E from the echo-word beside the page and answer the margin lock. The first reader did not leave a name for you to recover; they left room for your voice.", words:[["name",5,1],["write",6,1],["another",7,1],["the",8,1],["voice",9,1]], fixed:[["The",1,1],["reader's",2,1],["instruction",3,1],["reads:",4,1],[".",10,1],["Let",1,3],[".",7,3]], pads:[[2,3],[3,3],[4,3],[5,3],[6,3]], start:[1,2], correct:"another voice write the name", flag:"marginSentencePlaced", success:"“Let another voice write the name.” The margin accepts the invitation. The book was never asking you to restore the first reader's identity; it was asking whether someone new would answer.", timedHints:["The target begins LET and ends with the name. Put ANOTHER first, then VOICE, WRITE, THE, NAME.","After the sentence settles, stand beside the echo-word and cut all five letters. Enter VOICE at the margin lock."] },
-  blot: { title:"The Blot Field", intro:"The BLOT has spread across the final margin. Push it into its sentence, change it to lowercase, then split it into letters. Rearrange B, L, O, T into BOLT: the mark becomes a fastener that can hold the loose page to the book. The empty place is not an enemy; it needs a shape the story can carry.", words:[["BLOT",4,1]], fixed:[["A",1,1],["black",2,1],["ink",3,1],["spreads",5,1],["across",6,1],["the",7,1],["page.",8,1],["The",1,3],["page",2,3],["needs",3,3],["erased.",5,3]], splitFixed:[["Take",1,1],["the",2,1],["apart.",7,1],["Rewrite",1,3],["the",2,3],["to",7,3],["save",8,3],["the",9,3],["page.",10,3]], pads:[[4,3]], splitPads:[[3,3],[4,3],[5,3],[6,3]], start:[1,2], correct:"blot", flag:"blotBoxPlaced", success:"BOLT pins the page in place. The book stops tearing. At the last page, the first reader's note waits beside three possible endings—and a space left open for you.", timedHints:["BLOT must first be in its sentence. The case change and split are separate actions after the push.","Push BLOT to the blank, stand beside it and Shift to lowercase it, press F to split, then spell B-O-L-T."] },
-  lastpage: { title:"The Last Page", intro:"The last page offers MEND, REWRITE, or ERASE. Cut MERCY from the page and answer its lock before you choose. The wolf's fate and the sentence you gave the cave have already changed what the book can remember. No ending is chosen for you; push one word into its matching blank.", words:[["mend",3,1],["rewrite",5,1],["erase",7,1]], fixed:[["Three",1,1],["endings:",2,1],["/",4,1],["/",6,1],[".",8,1],["Choose",1,3],["one:",2,3],["/",4,3],["/",6,3],[".",8,3]], pads:[[3,3],[5,3],[7,3]], start:[1,2], choice:true, success:"The last page accepts your chosen word. The book will remember not only how it ends, but who was given room to speak.", timedHints:["The final word lock must be solved before the ending can take effect; the chosen ending also reflects your forest and cave choices.","Cut MERCY from the lower-left source, answer MERCY at the page lock, then push MEND, REWRITE, or ERASE into its matching blank."] },
+  library: {
+    title:"The Glass Library", correct:"truth", flag:"libraryTruthPlaced",
+    intro:"The witness who saw the dragon lift the sun signed her account. Her son brings the only copy to the library. Put TRUTH on the public shelf or leave it with the family. He will show you the first reader’s note either way.",
+    words:[["truth",4,1]], start:[1,2], pads:[[4,3],[10,3]], destinations:["shelf","family"],
+    fixed:[["Her",1,1],["letter",2,1],["holds",3,1],["under",5,1],["glass.",6,1],
+           ["Our",0,3],["shelves",1,3],["keep",2,3],["the",3,3],[".",5,3],
+           ["Her",6,3],["family",7,3],["keeps",8,3],["the",9,3],[".",11,3]],
+    timedHints:["Both lines tell the truth. The blank you fill decides who gets to keep the signed copy.",
+      "Place TRUTH in either blank. Cut the letters of TRUTH from RUST and HAT and enter them at the shelf. Your last reading becomes binding when you leave."]
+  },
+  margin: { title:"The Name Margin", intro:"The librarian's unfinished instruction is scattered across the margin: “Let another voice write the name.” Reorder the five words to restore the invitation. Then cut V-O-I-C-E from the echo-word beside the page and answer the margin lock. The marks you carried here have dried into the paper. The first reader left room for your voice.", words:[["name",5,1],["write",6,1],["another",7,1],["the",8,1],["voice",9,1]], fixed:[["The",1,1],["reader's",2,1],["instruction",3,1],["reads:",4,1],[".",10,1],["Let",1,3],[".",7,3]], pads:[[2,3],[3,3],[4,3],[5,3],[6,3]], start:[1,2], correct:"another voice write the name", flag:"marginSentencePlaced", success:"“Let another voice write the name.” The margin accepts the invitation. Your handwriting fits the space the first reader left.", timedHints:["The target begins LET and ends with the name. Put ANOTHER first, then VOICE, WRITE, THE, NAME.","After the sentence settles, stand beside the echo-word and cut all five letters. Enter VOICE at the margin lock."] },
+  blot: { title:"The Blot Field", intro:"The BLOT has spread across the final margin. Push it into its sentence, change it to lowercase, then split it into letters. Rearrange B, L, O, T into BOLT: the mark becomes a fastener that can hold the loose page to the book. The empty place is not an enemy; it needs a shape the story can carry.", words:[["BLOT",4,1]], fixed:[["A",1,1],["black",2,1],["ink",3,1],["spreads",5,1],["across",6,1],["the",7,1],["page.",8,1],["The",1,3],["page",2,3],["needs",3,3],["erased.",5,3]], splitFixed:[["Take",1,1],["the",2,1],["apart.",7,1],["Rewrite",1,3],["the",2,3],["to",7,3],["save",8,3],["the",9,3],["page.",10,3]], pads:[[4,3]], splitPads:[[3,3],[4,3],[5,3],[6,3]], start:[1,2], correct:"blot", flag:"blotBoxPlaced", success:"The stain sits across the tear. Lower its case to see the four separate letters, then press F beside it to lift them free.", timedHints:["BLOT must first be in its sentence. The case change and split are separate actions after the push.","Push BLOT to the blank, stand beside it and Shift to lowercase it, press F to split, then spell B-O-L-T."] },
+  lastpage: {
+    title:"The Last Page", intro:"The road leads home. Set HOME into the last line and turn the page.",
+    words:[["home",4,1]], start:[4,0], pads:[[4,2]], correct:"home",
+    fixed:[["The",1,1],["road",2,1],["leads",3,1],[".",5,1],
+           ["The",1,2],["book",2,2],["comes",3,2],[".",5,2]],
+    timedHints:["The blank is just below HOME.", "Stand above HOME and press Down once."]
+  },
 };
 function buildPushScene(name) {
   const d=PUSH_SCENES[name];
@@ -871,9 +905,9 @@ function buildPushScene(name) {
   const slots=pads.map(([c,r])=>({cell:[c,r]}));
   const rules=cinderBurned?{heat:{open:true,text:"The fire deletes W. WHEAT becomes HEAT, and the changed sentence points you home."}}:
     d.rules || (d.correct ? {[d.correct]:{open:true,text:d.success}} : {});
-  setGate({correct:splitBlot?"":bridgePlan?"plan":cinderBurned?"heat":d.correct,alt:d.alt,spell:splitBlot?"bolt":d.spell,openFlag:splitBlot?"blotOpen":cinderBurned?"cinderOpen":d.flag,choice:!!d.choice,
+  setGate({correct:splitBlot?"":bridgePlan?"plan":cinderBurned?"heat":d.correct,alt:d.alt,spell:splitBlot?"bolt":d.spell,openFlag:splitBlot?"blotOpen":cinderBurned?"cinderOpen":d.flag,
     pick:d.pick,slots,rules:splitBlot?{}:bridgePlan?{plan:{open:true,text:"The paper bridge now forms a plan for crossing."}}:rules,
-    success:splitBlot?"B O L T — the blot becomes a bolt, and a bolt rolls away. The way east is open.":bridgePlan?"The wooden sword turned the plank sentence into a plan for crossing.":cinderBurned?"“The heat guides you home.” The changed sentence makes a way through the cinder room.":d.success,
+    success:splitBlot?BOLT_MESSAGE:bridgePlan?"The wooden sword turned the plank sentence into a plan for crossing.":cinderBurned?"“The heat guides you home.” The changed sentence makes a way through the cinder room.":d.success,
     onSolve:d.onSolve,saveLabel:PLACE[name]||d.title,door:null});
   setupGrid({words,pads,start:d.start,walls:[]});
   objects.push(wordObj(d.title,34,96,24,{color:"#a49f92",type:"deco"}));
@@ -882,8 +916,14 @@ function buildPushScene(name) {
     interact:name==="home"?"tutChest":name==="blot"&&!splitBlot?"blot":name==="cinder"&&!cinderBurned?"burnWord":d.surgery?"surgery":null,
     boxId:`${name}-${i}`,surgeryId:d.surgery?`${name}-word-${i}`:null,
     body:{x:0,y:0,w:GCELL-8,h:GCELL-8}});objects.push(b);setBlockCell(b,c,r);});
+  if (d.destinations) {
+    const selected = d.destinations.indexOf(G.flags.readings[name]);
+    if (selected >= 0) setBlockCell(objects.find(o => o.movable), ...pads[selected]);
+  }
   addSceneMechanics(name);
-  G.hint=d.intro+( ["home","yard","smithy","gate","cinder"].includes(name) ? "" : "\nThe red blank marks where this sentence is waiting.");
+  G.hint = d.intro;
+  if (d.destinations) G.hint += "\nYou can change lines until you leave.";
+  else if (!["home","yard","smithy","gate","cinder","lastpage"].includes(name)) G.hint += "\nThe red blank marks where this sentence is waiting.";
 }
 function setupGrid(layout) {
   G.grid = { scene: G.scene, layout };
@@ -930,7 +970,7 @@ function addSceneMechanics(name) {
   } else if(name==="binding") {
     addGridProp("world",9,0,23,{color:"#5d6872",interact:"harvestLetters",letters:"world",cutId:"binding-world"});
     addGridProp("sun",9,4,23,{color:"#a17a20",interact:"harvestLetters",letters:"sun",cutId:"binding-sun"});
-    addGridProp("note",10,2,22,{color:"#756b55",interact:"lock5",lock:{target:"words",flag:"bindingNoteSolved",title:"margin note · word lock",clue:"The ink is faded. Cut WORDS from WORLD and SUN, then read what the first reader left behind.",success:"The note reads: “I left the ending open so another voice could finish it. If you are reading, the story still has a home.”"}});
+    addGridProp("note",10,2,22,{color:"#756b55",interact:"lock5",lock:{target:"words",flag:"bindingNoteSolved",title:"margin note · word lock",clue:"The ink is faded. Cut WORDS from WORLD and SUN, then read what the first reader left behind.",success:"The note reads: “When someone read to me, I could always tell who had been here by the words they left behind. I left you the last line. Start wherever someone needs you.”"}});
   } else if(name==="cinder") {
     addGridProp("flint",9,0,23,{color:"#68727c",interact:"harvestLetters",letters:"flint",criticalLetters:[{letter:"f",flag:"cinderFlintF"},{letter:"i",flag:"cinderFlintI"}],takenFlag:"cinderFlintTaken",cutId:"cinder-flint",alpha:G.flags.cinderFlintTaken ? .35 : 1});
     addGridProp("ember",9,4,23,{color:"#b45e3d",interact:"harvestLetters",letters:"ember",criticalLetters:[{letter:"r",flag:"cinderEmberR"},{letter:"e",flag:"cinderEmberE"}],takenFlag:"cinderEmberTaken",cutId:"cinder-ember",alpha:G.flags.cinderEmberTaken ? .35 : 1});
@@ -949,7 +989,7 @@ function addSceneMechanics(name) {
   } else if(name==="dragon") {
     addGridProp(G.flags.dragonSmall?"dragon":"DRAGON",9,1,25,{color:"#9b3029",interact:"dragon",dragon:true});
   } else if(name==="shore") {
-    addGridProp("tide",10,1,24,{color:"#567d88",interact:"lock5",lock:{target:"light",flag:"shoreWordSolved",title:"tide · word lock",clue:"The tide asks what the light is called.",success:"The tide understands “light” and parts around the shore."}});
+    addGridProp("tide",10,1,24,{color:"#567d88",interact:"lock5",lock:{target:"light",flag:"shoreWordSolved",title:"tide · word lock",clue:"The tide asks what the light is called.",success:"The tide draws back. The ferryman pushes his boat into the water."}});
     addGridProp("lamp",2,0,24,{color:"#9d834b",interact:"harvestLetters",letters:"lamp",takenFlag:"shoreLampTaken",cutId:"shore-lamp",alpha:G.flags.shoreLampTaken ? .35 : 1});
     addGridProp("sight",2,4,24,{color:"#756e9a",interact:"harvestLetters",letters:"sight",takenFlag:"shoreSightTaken",cutId:"shore-sight",alpha:G.flags.shoreSightTaken ? .35 : 1});
   } else if(name==="bridge") {
@@ -957,7 +997,7 @@ function addSceneMechanics(name) {
     addGridProp("pen",2,4,24,{color:"#4b596e",interact:"harvestLetters",letters:"pen",takenFlag:"bridgePenTaken",cutId:"bridge-pen",alpha:G.flags.bridgePenTaken ? .35 : 1});
     addGridProp("lock",10,1,22,{color:"#766b56",interact:"lockcross",lock:{flag:"bridgeWordSolved",title:"paper bridge · crossword"}});
   } else if(name==="library") {
-    addGridProp("shelf",10,1,23,{color:"#7b8b91",interact:"lock5",lock:{target:"truth",flag:"libraryWordSolved",title:"glass shelf · word lock",clue:"The glass shelf asks what belongs in a library.",success:"“Truth” clears the glass and opens the shelf passage."}});
+    addGridProp("shelf",10,1,23,{color:"#7b8b91",interact:"lock5",lock:{target:"truth",flag:"libraryWordSolved",title:"glass shelf · word lock",clue:"What did the witness put in her letter?",success:"The word TRUTH clears the glass. A narrow passage opens behind the shelves."}});
     addGridProp("rust",2,0,24,{color:"#8b5238",interact:"harvestLetters",letters:"rust",takenFlag:"libraryRustTaken",cutId:"library-rust",alpha:G.flags.libraryRustTaken ? .35 : 1});
     addGridProp("hat",2,4,24,{color:"#736b88",interact:"harvestLetters",letters:"hat",takenFlag:"libraryHatTaken",cutId:"library-hat",alpha:G.flags.libraryHatTaken ? .35 : 1});
   } else if(name==="margin") {
@@ -967,14 +1007,7 @@ function addSceneMechanics(name) {
     addGridProp("echo",10,1,22,{color:"#71777a",interact:"lock5",lock:{target:"stone",flag:"caveWordSolved",title:"echo · memory lock",clue:"The echo asks for the material that carries the cave's oldest voice.",success:"STONE answers the echo. It remembers the road and lets the sentence pass."}});
     addGridProp("stone",1,0,23,{color:"#777a78",interact:"harvestLetters",letters:"stone",takenFlag:"caveStoneTaken",cutId:"cave-stone",alpha:G.flags.caveStoneTaken ? .35 : 1});
     addGridProp("echo",1,4,23,{color:"#8b8791",interact:"harvestLetters",letters:"echo",takenFlag:"caveEchoTaken",cutId:"cave-echo",alpha:G.flags.caveEchoTaken ? .35 : 1});
-  } else if(name==="lastpage") {
-    addGridProp("page",10,1,23,{color:"#77776d",interact:"lock5",lock:{target:"mercy",flag:"lastPageMercySolved",title:"last page · word lock",clue:"What did the forest ask the hero to give?",success:"The page remembers the word MERCY.",onSolve:()=>{
-      G.flags.lastPageMercySolved=true;closeWordle();G.hint=progressHint();persistSave(PLACE.lastpage);
-      const chosen=objects.find(o=>o.movable&&o.cell&&SLOTS.some(s=>{const sc=slotCell(s);return sc&&sc[0]===o.cell.c&&sc[1]===o.cell.r;}));
-      if(chosen) endGame(chosen.word); else showDialog("The page remembers mercy. Now choose MEND, REWRITE, or ERASE.");
-    }}});
-    addGridProp("mercy",1,0,24,{color:"#8d8268",interact:"harvestLetters",letters:"mercy",takenFlag:"lastPageMercyTaken",cutId:"last-page-mercy",alpha:G.flags.lastPageMercyTaken ? .35 : 1});
-    addGridProp("ink",1,4,24,{color:"#56535c",interact:"harvestLetters",letters:"ink",takenFlag:"lastPageInkTaken",cutId:"last-page-ink",alpha:G.flags.lastPageInkTaken ? .35 : 1});
+
   }
 }
 function blockAtCell(c, r) { return objects.find(o => o.movable && o.cell && o.cell.c === c && o.cell.r === r) || null; }
@@ -1017,6 +1050,7 @@ function refreshSceneFlags() {
 }
 function progressHint() {
   const f=G.flags;
+  if (G.scene === "lastpage" && f.won) return "The book comes home.";
   if(canLeaveScene()) return "The way east is open.";
   switch(G.scene) {
     case "home":
@@ -1039,7 +1073,7 @@ function progressHint() {
     case "binding":
       if(!f.bindingWordsPlaced) return "Reorder the four words to change “The reader remembers its book” into “The book remembers its reader.”";
       if(!f.bindingNoteSolved) return "Cut W, O, R, D from WORLD and S from SUN, then interact with the note and enter WORDS.";
-      return "The note says the ending was left open for another voice. Head east; ash has gathered on the next page.";
+      return "The note asks you to remember your words. Head east toward the ash.";
     case "cinder":
       { const b=objects.find(o=>o.boxId==="cinder-0"),g=PUSH_SCENES.cinder.pads[0];
       if(!f.cinderBurned&&(!b||b.cell.c!==g[0]||b.cell.r!==g[1])) return "WHEAT has slipped from the fire-line. Guide it into the red blank in “The ___ guides you home.”"; }
@@ -1054,14 +1088,14 @@ function progressHint() {
       if(!f.lionFreed) return "Stand beside the caged lion and press Shift to change its l to I.";
       return "The wolf's path is clear. Head east.";
     case "tower":
-      if(!f.towerKeyPlaced) return "Move the key from the chest sentence into the blank in the dragon sentence.";
+      if(!f.towerKeyPlaced) return "Place KEY in the keeper’s line or the town’s line.";
       if(!f.towerRiddleSolved) return "Press F on the chest and solve its riddle.";
       if(!f.hasKey) return "Pick up the golden key beside the chest.";
       return "The stair lock is ready. Head east.";
     case "dragon":
       return !f.dragonIPlaced?"Move i into the blank that names the hero's power.":"Stand beside DRAGON and press Shift to lower its case.";
     case "shore":
-      if(!f.shoreLightPlaced) return "Move light from the tide sentence into the blank in the shore sentence.";
+      if(!f.shoreLightPlaced) return "Place LIGHT in the channel line or the fading-arrow line.";
       return "With the wooden sword, stand near either end of lamp or sight and press F to cut that end letter. Then press F at the tide to solve its word lock.";
     case "cave":
       if(!f.caveOpen) return "Arrange the echo's words into a sentence. The cave remembers the order.";
@@ -1072,7 +1106,7 @@ function progressHint() {
       if(!f.bridgePlanCut) return "Press F beside plank, then K to cut off its final letter and make plan.";
       return "With the wooden sword, stand near either end of paper or pen and press F to cut that end letter. Then press F at the lock to solve the crossword.";
     case "library":
-      if(!f.libraryTruthPlaced) return "Move truth into the blank in the shelf sentence.";
+      if(!f.libraryTruthPlaced) return "Place TRUTH in the line for the library shelves or for the witness’s family.";
       return "With the wooden sword, stand near either end of rust or hat and press F to cut that end letter. Then press F at the shelf to solve its word lock.";
     case "margin":
       if(!f.marginSentencePlaced) return "Reorder the five words to write “Let another voice write the name.”";
@@ -1083,8 +1117,7 @@ function progressHint() {
       if(!f.blotSplit) return "Press F beside blot to split it into letter boxes.";
       return "Move the letters into the blanks to write B O L T.";
     case "lastpage":
-      if(!f.lastPageMercySolved) return "Harvest MERCY from the page, then press F at its lock and enter MERCY before choosing an ending.";
-      return "Choose MEND, REWRITE, or ERASE and push it into its matching blank. Your earlier choices change the ending.";
+      return "Push HOME down one space to finish the book.";
     case "custom": return f.customSceneSolved
       ? "The scene's sentence is complete. Add an action below to turn the page."
       : (PUSH_SCENES.custom?.hint||"Move the story-words into their red blanks to complete the sentence.");
@@ -1118,7 +1151,6 @@ function updateSlot(b) {
     G.flags.homeChestPlaced=!!(chest&&goal&&chest.cell.c===goal[0]&&chest.cell.r===goal[1]);
     refreshSceneFlags();
   }
-  if (GATE.choice && b.slot !== null) { endGame(b.word); return; }
   checkSentence();
 }
 function syncCellFromPlayer() {
@@ -1202,6 +1234,11 @@ function restartGridScene() {
   const savedCuts=Object.fromEntries(objects.filter(o=>o.cutId).map(o=>[o.cutId,o.word]));
   const preservePlan=G.scene==="bridge"&&G.flags.bridgePlanCut;
   if(G.scene==="home") { G.flags.homeChestPlaced=false;refreshSceneFlags(); }
+  if (d.destinations) {
+    delete G.flags.readings[G.scene];
+    G.flags[d.flag] = false;
+    refreshSceneFlags();
+  }
   G.held=null;
   setScene(G.scene);
   for(const o of objects) if(o.cutId&&Object.prototype.hasOwnProperty.call(savedCuts,o.cutId)) {
@@ -1256,6 +1293,7 @@ function blockAt(i) {
 }
 function sentenceNow() {
   const words = SLOTS.map((_, i) => { const b = blockAt(i); return b ? b.word : null; });
+  if (PUSH_SCENES[G.scene]?.destinations) return words.find(Boolean) || null;
   if (!words.every(Boolean)) return null;
   return (GATE.spell ? words.join("") : words.join(" ")).toLowerCase();
 }
@@ -1272,19 +1310,36 @@ function snapBlock(b) {
       break;
     }
   }
-  if (GATE.choice && b.slot !== null) { endGame(b.word); return; }
   checkSentence();
 }
 function checkSentence() {
+  const board = PUSH_SCENES[G.scene];
+  if (board?.destinations) {
+    const slot = SLOTS.findIndex((_, i) => blockAt(i)?.word === board.correct);
+    const reading = board.destinations[slot];
+    if (reading === G.flags.readings[G.scene]) return;
+    if (reading) G.flags.readings[G.scene] = reading;
+    else delete G.flags.readings[G.scene];
+    G.flags[board.flag] = Boolean(reading);
+    refreshSceneFlags();
+    G.hint = progressHint();
+    if (reading) {
+      flash();
+      showDialog(STORY_MARKS[reading].memory);
+    }
+    persistSave(PLACE[G.scene]);
+    return;
+  }
   const s = sentenceNow();
   if (!s) { G.flags.lastSentence=null; return; }
   if (s === G.flags.lastSentence) return;
   G.flags.lastSentence = s;
+  if (G.scene === "lastpage" && s === board.correct) { endGame(); return; }
   const rule = SENTENCE_RULES[s];
   logLine("“" + s + "”", "save");
   if (GATE.pick) {                                  // a choice: the word you place decides a flag
     const hit = GATE.pick[s];
-    if (hit && !G.flags.mercyChosen) {
+    if (hit && (!G.flags.mercyChosen || G.flags[hit.flag] !== hit.value)) {
       G.flags.mercyChosen = true;
       G.flags[hit.flag] = hit.value;
       if (GATE.openFlag) G.flags[GATE.openFlag] = true;
@@ -1309,7 +1364,7 @@ function checkSentence() {
     return;
   }
   if (rule && rule.open && (s === GATE.correct || s === GATE.alt)) {
-    if (GATE.alt && s === GATE.alt) G.flags.absurd = true;   // preserve the player's alternative sentence for the ending
+    if (G.scene === "cave") G.flags.absurd = s === GATE.alt;
     G.flags[GATE.openFlag] = true;
     Object.assign(G.flags,GATE.onSolve||{});
     refreshSceneFlags();
@@ -1332,7 +1387,7 @@ function checkSentence() {
 function setGate(cfg) {
   SLOTS = cfg.slots || [{ x: 470, y: 420 }, { x: 580, y: 420 }, { x: 690, y: 420 }];
   SENTENCE_RULES = cfg.rules || {};
-  GATE = { correct: cfg.correct || "", openFlag: cfg.openFlag || "", choice: !!cfg.choice,
+  GATE = { correct: cfg.correct || "", openFlag: cfg.openFlag || "",
            pick: cfg.pick || null, spell: cfg.spell || null, alt: cfg.alt || null,
            success: cfg.success || "", onSolve:cfg.onSolve||null, saveLabel:cfg.saveLabel||"",
            door: cfg.door === undefined ? "gateDoor" : cfg.door };
@@ -1374,7 +1429,7 @@ function splitWord(o) {
     addSentenceWalls(PUSH_SCENES.blot.splitFixed);
     const pads=PUSH_SCENES.blot.splitPads;
     setGate({spell:"bolt",openFlag:"blotOpen",slots:pads.map(([c,r])=>({cell:[c,r]})),rules:{},
-      success:"B O L T — the blot becomes a bolt, and a bolt rolls away. The way east is open.",
+      success:BOLT_MESSAGE,
       saveLabel:PLACE.blot,door:null});
     G.grid.layout.pads=pads;
   }
@@ -1586,7 +1641,7 @@ function tryInteract() {
       G.hint = "Carrying “" + o.word + "” — walk to a pad and press F to set it down.";
     }
   } else if (o.interact === "lock5") {
-    if (G.flags[o.lock.flag]) { showDialog("The lock is open. The way east is clear."); return; }
+    if (G.flags[o.lock.flag]) { showDialog("The lock is open. " + progressHint()); return; }
     openWordLock({ target: o.lock.target, flag: o.lock.flag, title: o.lock.title,
                    clue: o.lock.clue, success: o.lock.success,onSolve:o.lock.onSolve });
   } else if (o.interact === "lockcross") {
@@ -1814,7 +1869,7 @@ document.getElementById("answer").addEventListener("keydown", e => {
     document.getElementById("input").style.display = "none";
     objects=objects.filter(o=>o.interact!=="chest");
     addGridProp("key",9,1,25,{color:"#a17a20",interact:"key",key:true,towerKey:true});
-    G.hint = "The chest is open — a key appeared. Pick it up; the pushed key box and the riddle key together open the stairs.";
+    G.hint = "The golden key is yours to pick up. Leave the brass key with the keeper or the town to open the stair.";
     showDialog("The chest opens: a key lies quietly inside.\n(A golden key for a golden door — the logic closes.)");
   } else {
     document.getElementById("input").style.display = "none";
@@ -1948,7 +2003,7 @@ function pickKey(o) {
     G.flags.hasKey = true;
     refreshSceneFlags();
     G.hint = progressHint();
-    showDialog("You take the golden key from the riddle chest. The key box and this key turn the stair lock together.");
+    showDialog("You pocket the golden key for the climb. The brass one belongs to whoever waits at the foot of the stairs.");
     return;
   }
   G.flags.hasSwitch = true;
@@ -2498,14 +2553,15 @@ function loadSaveSlot(index) {
   document.getElementById("title").style.display="none";document.getElementById("story").style.opacity="1";
   ["dialog","input","wordle","craft","cross","ending"].forEach(id=>document.getElementById(id).style.display="none");
   G.ui="none";activeSaveSlot=index;latestSessionSnapshot=s;applySnapshot(s);
-  G.save={scene:s.scene,x:s.x,y:s.y,ch:s.ch,label:s.label,flags:JSON.parse(JSON.stringify(G.flags)),
+  G.save={scene:s.scene,x:G.player.x,y:G.player.y,ch:G.player.ch,label:s.label,flags:JSON.parse(JSON.stringify(G.flags)),
     letters:JSON.parse(JSON.stringify(s.letters||{})),items:JSON.parse(JSON.stringify(s.items||[]))};
-  G.hint="Resumed at "+(s.label||PLACE[s.scene]||s.scene)+".";
+  G.hint = progressHint();
   logLine("Resumed at "+(s.label||s.scene)+" (Save "+(index+1)+").","save");
+  if (G.flags.won && G.scene === "lastpage") showEnding();
 }
 function applySnapshot(s) {
   clearStoryFlags();
-  Object.assign(G.flags, s.flags);
+  Object.assign(G.flags, structuredClone(s.flags));
   // Upgrade saves made by the first grid-only release so their solved rooms
   // satisfy the new supporting-mechanic gates.
   if(s.flags&&s.flags.homeDoorOpen&&!s.flags.homeChestPlaced) {
@@ -2529,16 +2585,17 @@ function applySnapshot(s) {
   if(s.flags&&s.flags.bridgeOpen&&!s.flags.bridgePlanCut) G.flags.bridgePlanCut=true;
   if(s.flags&&s.flags.libraryOpen&&!s.flags.libraryTruthPlaced) { G.flags.libraryTruthPlaced=true; G.flags.libraryWordSolved=true; }
   if(s.flags&&s.flags.blotOpen&&!s.flags.blotSplit) { G.flags.blotBoxPlaced=true; G.flags.blotSplit=true; }
-  // Older releases let the echo cave and last page pass without their added locks.
-  // Treat rooms already cleared in those saves as cleared under the expanded route.
+  // Keep cleared rooms in older saves. Only the four redesigned boards need new coordinates.
   if(s.flags&&s.flags.caveOpen&&!Object.prototype.hasOwnProperty.call(s.flags,"caveWordSolved")) G.flags.caveWordSolved=true;
-  if(s.scene==="lastpage"&&!Object.prototype.hasOwnProperty.call(s.flags||{},"lastPageMercySolved")) G.flags.lastPageMercySolved=true;
+  const board = PUSH_SCENES[s.scene];
+  const changedLayout = !s.flags?.readings && (Boolean(board?.destinations) || s.scene === "lastpage");
+  if (changedLayout && board.destinations) G.flags[board.flag] = false;
   refreshSceneFlags();
   INV.letters = JSON.parse(JSON.stringify(s.letters || {}));
   INV.items = JSON.parse(JSON.stringify(s.items || []));
   G.deaths = s.deaths || 0;
   setScene(s.scene);
-  if(G.grid&&Array.isArray(s.gridBoxes)) for(const saved of s.gridBoxes) {
+  if (!changedLayout && G.grid && Array.isArray(s.gridBoxes)) for(const saved of s.gridBoxes) {
     const b=objects.find(o=>o.boxId===saved.id);
     if(b&&saved.word) { b.word=saved.word;setBlockCell(b,saved.c,saved.r); }
   }
@@ -2554,7 +2611,8 @@ function applySnapshot(s) {
       if(!o.word.length) o.alpha=.35;
     }
   }
-  Object.assign(G.player, { ch: s.ch || "i", x: s.x, y: s.y });
+  G.player.ch = s.ch || "i";
+  if (!changedLayout) Object.assign(G.player, { x:s.x, y:s.y });
   if(G.grid) syncCellFromPlayer();
   wordle.rows = []; wordle.cur = ""; wordleMessage = "";
   CROSS.fill = {}; CROSS.bad = []; CROSS.tries = 0; CROSS.solved = false;
@@ -2626,39 +2684,69 @@ function die(reason) {
   showDialog("You died.\n" + reason +
              "\n\nThe world spells you back the way you were — at " + label + ".", "death");
 }
-const ENDINGS = {
-  mend: "You mend the torn pages and restore the sentences that survived the rain. The dragon sets the sun above the book again; the blank in the last line remains an open place for the next reader.\n\ni rises to I—not a ruler, but a voice willing to begin. The book remembers that the wolf was once afraid, and that the cave kept its old song.\n\n<b>— ENDING: MEND —</b>\n\n(refresh to start over)",
-  rewrite: "You write a new sentence across the last page, keeping the cave's strange order because it made room for a meaning no one expected. The story shifts around your words, and the blank becomes a doorway instead of a wound.\n\ni stays lowercase: the first mark of a line that belongs to whoever reads it next.\n\n<b>— ENDING: REWRITE —</b>\n\n(refresh to start over)",
-  erase: "You choose silence. The last page clears, and the wolf's line and the cave's song fade with it. The dragon lowers the sun over a book with no ending to guard.\n\nThe blank is quiet, not cruel. Somewhere, another reader finds the open page and a pen.\n\n<b>— ENDING: ERASE —</b>\n\n(refresh to start over)",
+// In reading order. Saves from the earlier campaign can have fewer marks.
+const STORY_MARKS = {
+  spare:   { ending:"mend",    memory:"The wolf leaves two sets of tracks beside yours. A cub was waiting beyond the trees." },
+  slay:    { ending:"erase",   memory:"A pair of small tracks ends where the wolf’s name used to be." },
+  keeper:  { ending:"mend",    memory:"The keeper loops the brass key back onto its faded ribbon. Tomorrow she will climb the steps again." },
+  town:    { ending:"rewrite", memory:"The child hangs the key on a hook outside. The first name on the new watch list is hers." },
+  channel: { ending:"rewrite", memory:"The cartographer draws a line through the shallows. The ferryman tries it on the morning tide." },
+  warning: { ending:"erase",   memory:"The sign painter lifts the lamp. By morning the arrow pointing boats onto the reef has faded." },
+  refrain: { ending:"mend",    memory:"Deep in the hill, the stone sings the first reader’s tune exactly as it heard it." },
+  verse:   { ending:"rewrite", memory:"A second voice in the hill answers the old song with three words of yours." },
+  shelf:   { ending:"mend",    memory:"The witness’s letter stays under glass. A thumbprint appears on the case beside her signature." },
+  family:  { ending:"erase",   memory:"The son folds his mother’s letter into his coat. Her name comes out of the public catalogue." }
 };
-function resolveEnding(word) {
-  if (word === "erase") return "erase";
-  if (word === "mend") return G.flags.mercy ? "mend" : "erase";       // a cruel hand cannot reprint
-  if (word === "rewrite") return G.flags.absurd ? "rewrite" : "mend"; // no new sentence → the old one
-  return "erase";
+const ENDINGS = {
+  mend:    { title:"Mend", omen:"A line that rain took from the first leaf begins to show through again.",
+             text:"You open the book at the little room. Its washed-out line has dried legibly. Someone has set a second cup beside the bed. You leave the cover open to dry in the sun." },
+  rewrite: { title:"Rewrite", omen:"A line in fresh handwriting appears below the first reader’s last line.",
+             text:"You open the book at the little room. There is a door in the wall where you remember a window. From the other side a child asks how to spell her first sentence. You pass the pencil through." },
+  erase:   { title:"Erase", omen:"The ink lifts cleanly from the last leaf. The paper underneath is whole.",
+             text:"You open the book at the little room. A clean leaf lies on the desk. For once, the book lets the empty space stay empty. You put down the pencil. Outside, the tide turns." }
+};
+function journeyMarks(flags) {
+  const marks = [];
+  if (flags.mercyChosen) marks.push(flags.mercy ? "spare" : "slay");
+  if (flags.readings.tower) marks.push(flags.readings.tower);
+  if (flags.readings.shore) marks.push(flags.readings.shore);
+  if (flags.caveOpen) marks.push(flags.absurd ? "verse" : "refrain");
+  if (flags.readings.library) marks.push(flags.readings.library);
+  return marks.map(mark => STORY_MARKS[mark]);
 }
-function endGame(word) {
-  if (G.flags.won) return;
-  if(G.scene==="lastpage"&&!G.flags.lastPageMercySolved) {
-    G.hint="The page needs the road's word for MERCY before it can accept an ending.";
-    showDialog("The last page will not accept an ending yet. Harvest MERCY, solve the page lock, then choose MEND, REWRITE, or ERASE.");
-    return;
+function resolveEnding(flags) {
+  const marks = journeyMarks(flags);
+  if (!marks.length) return "mend";
+  const count = { mend:0, rewrite:0, erase:0 };
+  for (const mark of marks) count[mark.ending]++;
+  const most = Math.max(...Object.values(count));
+  return marks.find(mark => count[mark.ending] === most).ending;
+}
+function showEnding() {
+  const ending = ENDINGS[G.flags.ending];
+  document.getElementById("endingTitle").textContent = ending.title;
+  document.getElementById("endingText").textContent = ending.text;
+  const memories = document.getElementById("endingMemories");
+  memories.replaceChildren();
+  for (const mark of journeyMarks(G.flags)) {
+    const line = document.createElement("li");
+    line.textContent = mark.memory;
+    memories.append(line);
   }
-  const kind = resolveEnding(word);
-  G.flags.won = true; G.flags.ending = kind;
-  logLine("The last page reads: “" + kind + "”.", "save");
-  persistSave("the last page");
-  const el = document.getElementById("ending");
-  const forestEcho=G.flags.mercy
-    ? "The wolf leaves pawprints beside the path."
-    : "The forest has left a blank where the wolf stood.";
-  const caveEcho=G.flags.absurd
-    ? "The cave keeps your new sentence: sings cave the."
-    : "The cave keeps the first reader's old song.";
-  el.innerHTML = (ENDINGS[kind] || ENDINGS.erase) + `<br><br><span>${forestEcho} ${caveEcho}</span>`;
-  el.style.display = "flex";
+  G.ui = "ending";
+  const page = document.getElementById("ending");
+  page.style.display = "flex";
+  page.scrollTop = 0;
+  document.getElementById("endingTitle").focus({preventScroll:true});
 }
-
+function endGame() {
+  if (G.flags.won || G.scene !== "lastpage" || sentenceNow() !== PUSH_SCENES.lastpage.correct) return;
+  G.flags.won = true;
+  G.hint = progressHint();
+  logLine("The book comes home.", "save");
+  persistSave("the last page");
+  showEnding();
+}
 
 /* ---------- the vertical wall's hole (the o cell) ---------- */
 const CELL = 64;
@@ -2759,7 +2847,7 @@ function move(dx, dy) {
     showDialog("The gate opens into the stitched spine of the book. Four words lie between two sentences, and the same words tell two different stories. A margin note is sealed in faded ink.");
   } else if (G.scene === "binding" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("cinder"); persistSave("the cinder room");
-    showDialog("The margin note leaves the ending open for another voice. The page turns into a soot-dark room: wheat, flint, and an ember rest between two half-written lines.");
+    showDialog("The note asks you to remember the words you leave along the road. The page turns into a soot-dark room: wheat, flint, and an ember rest between two half-written lines.");
   } else if (G.scene === "cinder" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("village"); persistSave("the village");
     showDialog("The flame settles: “The heat guides you home.” Beneath the soot, a town name is almost visible, rubbed away by a spreading black mark.\n\n— CHAPTER 0 COMPLETE —\n\nThe village elder remembers the missing name and blames a dragon, though no one saw what happened. The stronghold's small o may be the way in. (Chapter 1 · The Village of i)");
@@ -2768,16 +2856,16 @@ function move(dx, dy) {
     showDialog("The key passes through the opened O and the stronghold's sentence rings true. Beyond it, a frightened wolf stands where a word is fading. The forest will remember whether you spare or condemn it; a caged lion may know why it is afraid. (Chapter 2 · The Dark Forest)");
   } else if (G.scene === "forest" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("tower"); persistSave("the tower");
-    showDialog("The wolf leaves the road, carrying your choice into the trees. The lion remembers that the tower once guarded the sun, not a treasure. Two keys—a word and a golden one—wait by the stair. (Chapter 3 · The Dragon's Tower)");
+    showDialog((G.flags.mercy ? STORY_MARKS.spare.memory : STORY_MARKS.slay.memory) + " Beyond the trees, a keeper and a child stand at the foot of the tower. Each holds out a hand for the same key. (Chapter 3 · The Dragon's Tower)");
   } else if (G.scene === "tower" && canLeaveScene() && P.x + P.w > W - 4) {
     enterScene("dragon"); persistSave("the tower top");
-    showDialog("At the summit, the dragon's name fills the page in capitals. The lion says the dragon has been holding something bright above the last lines. A small letter may be able to ask instead of attack. (Chapter 4 · The Dragon's Page)");
+    showDialog((G.flags.readings.tower === "town" ? "The child counts the steps aloud beside you." : "The keeper shows you the worn places on the stair.") + " At the summit, the dragon's name fills the page in capitals. The lion says the dragon has been holding something bright above the last lines. A small letter may be able to ask instead of attack. (Chapter 4 · The Dragon's Page)");
   } else if (G.scene === "dragon" && canLeaveScene() && P.x + P.w > W - 4) {
     enterScene("shore"); persistSave("the shore");
     showDialog("The dragon returns the sun. It had hidden the light above the last page so the fading words could still be read; it did not make the BLOT. The stairs end at a grey shore where the tide has scattered the word LIGHT. (Chapter 5 · The Shore of Erasure)");
   } else if (G.scene === "shore" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("cave"); persistSave("the echo cave");
-    showDialog("Beyond the tide wall, a cave answers in the first reader's voice. It remembers sentences, even when they are spoken in a new order.\n\n(Chapter 6 · The Echo Cave)");
+    showDialog((G.flags.readings.shore === "channel" ? "The ferryman follows the cartographer’s fresh line past the reef." : "With the false arrow gone, the ferryman steers by the sound of the breakers.") + " Beyond the tide wall, a cave answers in the first reader's voice. It remembers sentences, even when they are spoken in a new order.\n\n(Chapter 6 · The Echo Cave)");
   } else if (G.scene === "cave" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("bridge"); persistSave("the paper bridge");
     showDialog("The cave gives back the word STONE and a note: “Leave the ending open for another voice.” A blank gorge separates the memory from the library.\n\n(Chapter 7 · The Paper Bridge)");
@@ -2786,13 +2874,13 @@ function move(dx, dy) {
     showDialog("The planned crossing holds. On the far side, a glass library keeps every line that survived the rain—and one truth about the spreading blank.\n\n(Chapter 8 · The Glass Library)");
   } else if (G.scene === "library" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("margin"); persistSave("the name margin");
-    showDialog("The librarian opens a narrow door behind the glass. In the margin, a sentence waits in pieces: “Let another voice write the name.”\n\n(Chapter 8 · The Name Margin)");
+    showDialog(ENDINGS[G.flags.ending].omen + " The first reader pressed a slip of paper here. “A book takes the shape of the things people do on the way through it.” Your marks have dried.\n\n(Chapter 8 · The Name Margin)");
   } else if (G.scene === "margin" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("blot"); persistSave("the blot field");
     showDialog("The sentence leaves its place open for you. Beyond it, the BLOT spreads across the final margin—not a creature, but the fear of an empty page. Now you know what it needs.\n\n(Chapter 9 · The Blot Field)");
   } else if (G.scene === "blot" && P.x + P.w > W - 4 && canLeaveScene()) {
     enterScene("lastpage"); persistSave("the last page");
-    showDialog("The BLOT becomes a bolt and holds the last page to the spine. One blank page remains. The first reader left its ending open for another voice: gather MERCY, answer the page's lock, and choose what the book should remember. (Chapter 10 · The Last Page)");
+    logLine("The bolt holds. You carry the book back to the little room where you woke. One word rests above an empty space.");
   }
   // pick up the key + open the door by proximity (an overlap test would be blocked outside the door and could never fire)
   const door = objects.find(o => o.door && !o.homeDoor && !o.smithDoor);
@@ -3837,7 +3925,7 @@ window.game = {
       libraryRustTaken:false, libraryHatTaken:false,
       shoreOpen:false, caveOpen:false, bridgeOpen:false, libraryOpen:false, blotOpen:false,
       caveStoneTaken:false,caveEchoTaken:false,caveWordSolved:false,
-      lastPageMercyTaken:false,lastPageInkTaken:false,lastPageMercySolved:false,
+      readings:{},
       mercy:null, mercyChosen:false, absurd:false,
       ending:null,
       holeBig:false, lionFreed:false, wolfGone:false,
@@ -3902,7 +3990,7 @@ window.game = {
     return true;
   },
   showTitle, startNewGame, continueGame, persistSave, endGame,
-  previewEnding: resolveEnding,
+  previewEnding() { return G.flags.ending || resolveEnding(G.flags); },
   get save() { return G.save; },
   get deaths() { return G.deaths; },
   get log() { return [...document.getElementById("storyLog").children].map(d => d.className + "|" + d.textContent); },
@@ -4116,17 +4204,38 @@ window.game = {
     [["b",0],["o",1],["l",2],["t",3]].forEach(([w,i])=>this.place(w,i)); this.hideDialog();
     ok("40 Reordered letter boxes spell BOLT",G.flags.blotOpen&&this.sentence==="bolt");
 
-    setScene("lastpage");
-    await collectWord(1,1,"mercy");
-    placePlayerCell(10,2); this.interact(); await this.wordleType("mercy"); this.hideDialog();
-    this.place("mend",0); this.hideDialog();
-    ok("41 The final word lock and pushed ending resolve the mercy and alternate-sentence branch",G.flags.lastPageMercySolved&&G.flags.won&&G.flags.ending==="mend");
-    ok("42 A merciful, alternate-sentence run can resolve all three endings",
-      this.previewEnding("mend")==="mend"&&this.previewEnding("rewrite")==="rewrite"&&this.previewEnding("erase")==="erase");
+    const boundKind = G.flags.ending;
+    placePlayerCell(11,2); this.step(1,0); this.hideDialog();
+    ok("41 The ending is bound before the last page opens",boundKind==="mend"&&G.scene==="lastpage"&&!G.flags.won&&G.flags.ending===boundKind);
+    const cleanPage = objects.filter(o=>o.movable).length===1 && !objects.some(o=>o.interact) && SLOTS.length===1;
+    this.step(0,1);
+    ok("42 One push of HOME reveals all five earlier choices",cleanPage&&G.flags.won&&G.ui==="ending"&&
+      document.getElementById("endingTitle").textContent==="Mend"&&document.querySelectorAll("#endingMemories li").length===5);
+
+    // Use the actual word boards to make all five decisions on two more routes.
+    for (const [kind, wolf, slot, tune] of [
+      ["rewrite","spare",1,["sings","cave","the"]],
+      ["erase","slay",1,["the","cave","sings"]]
+    ]) {
+      this.reset();
+      solve("forest",[[wolf,0]]);
+      solve("tower",[["key",slot]]);
+      solve("shore",[["light",kind==="rewrite"?0:1]]);
+      solve("cave",tune.map((word,i)=>[word,i]));
+      solve("library",[["truth",1]]);
+      setScene("margin");
+      const pageBeforeFinale = makeSnapshot(PLACE.margin);
+      setScene("lastpage");
+      this.step(0,1);
+      ok(kind==="rewrite"?"43 Sharing the key, charting the channel and singing a new tune earn Rewrite":
+        "44 Removing the wolf, fading the arrow and returning the letter earn Erase",
+        pageBeforeFinale.flags.ending===kind&&G.flags.won&&G.flags.ending===kind&&
+        document.getElementById("endingTitle").textContent===ENDINGS[kind].title);
+    }
     this.reset(); setScene("forest"); this.place("slay",0); this.hideDialog();
     placePlayerCell(9,2); this.switchCase(); await new Promise(r=>setTimeout(r,320)); this.hideDialog();
-    ok("43 The slay branch still changes which endings can be reached",G.flags.mercy===false&&G.flags.mercyChosen&&G.flags.lionFreed&&G.flags.wolfGone&&
-      this.previewEnding("mend")==="erase"&&this.previewEnding("rewrite")==="mend");
+    ok("45 The slay branch leaves a mark and the freed lion clears the road",
+      G.flags.mercy===false&&G.flags.mercyChosen&&G.flags.lionFreed&&G.flags.wolfGone&&this.previewEnding()==="erase");
     this.reset();
     return res;
   },
@@ -4140,6 +4249,10 @@ document.getElementById("btnSwitch").onclick = () => {
   renderCraft();
 };
 document.getElementById("btnPick").onclick = crossSubmit;
+document.getElementById("endingReturn").onclick = () => {
+  document.getElementById("ending").style.display = "none";
+  showTitle();
+};
 document.getElementById("btnNew").onclick = startNewGame;
 document.getElementById("btnContinue").onclick = continueGame;
 document.getElementById("btnCreateStory").onclick = openCustomStorySetup;

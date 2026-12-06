@@ -38,21 +38,35 @@ The first Ctrl+S opens the save selector. After loading a slot, Ctrl+S quick-sav
 
 The opening chapter teaches the controls as part of i's story across six scenes. In the little room, push the chest-word out of its first sentence, then hold X and draw it down into the red blank. The clearing teaches whole-word gathering before the sword, loose letters, crafting, and combining materials. At the smithy, F cuts the nearest end-letter and opens the crossword; the sentence gate teaches word order, linked words, and R to restore a tangled line. In the Binding Room, reverse four words and cut WORDS from WORLD and SUN to read the first margin note. In the Cinder Room, gather F-I-R-E, craft FIRE, and burn W from `wheat` to reveal `heat`. Ctrl+S keeps a copy of the journey.
 
-Chapters 1–10 each center on moving words between sentences and combine that action with branching choices, riddles, word locks, crosswords, letter cutting, case changes, or word splitting. Chapter 8 now has two linked scenes, and the Name Margin adds a five-word reorder plus a VOICE letter lock before the final BLOT puzzle. Scene complexity rises toward three endings shaped by earlier choices. Each post-tutorial chapter shows a timer and adds a right-panel hint at 30 and 60 seconds of active play. The game has 17 scenes across 11 chapters, including Chapter 0.
+The campaign has 17 scenes across 11 chapters, including Chapter 0. Later chapters reveal hints after 30 and 60 seconds of active play. Five decisions made on the boards themselves shape the ending. The last scene takes a single push.
 
 ## Story route
 
 - **Chapter 0 · The book wakes:** Guide the chest-word by pushing and pulling, craft the wooden sword, repair the latch, order `key opens door`, change the four-word Binding sentence, read the WORDS note, then craft FIRE and reveal HEAT.
 - **Chapter 1 · The Village of i:** The elder's dragon story is only a rumor. Place KEY, enlarge the stronghold's `o` to `O`, and carry the key through.
 - **Chapter 2 · The Dark Forest:** Choose SPARE or SLAY, then change LION to Iion to free it and clear the wolf's path. The choice affects the ending.
-- **Chapter 3 · The Dragon's Tower:** Place the sentence-key, solve the GOLD riddle, and use both keys at the stair.
+- **Chapter 3 · The Dragon's Tower:** Give the tower KEY to the keeper or share it with the town. Answer GOLD at the chest and take the golden key to climb.
 - **Chapter 4 · The Dragon's Page:** Place `i` and lower DRAGON to `dragon`; learn that it held the sun above the fading pages instead of causing the blot.
-- **Chapter 5 · The Shore of Erasure:** Restore LIGHT to the shore sentence and cut LIGHT for the tide lock.
+- **Chapter 5 · The Shore of Erasure:** Use LIGHT to chart a new channel or fade the false arrow pointing boats onto the reef. Cut LIGHT for the tide lock.
 - **Chapter 6 · The Echo Cave:** Arrange THE CAVE SINGS (or choose SINGS CAVE THE), then answer the echo with STONE.
 - **Chapter 7 · The Paper Bridge:** Push PLANK, cut K to make PLAN, and complete the paper/pen crossword.
-- **Chapter 8 · The Glass Library and Name Margin:** Use TRUTH to open the shelf. Reorder five words into “Let another voice write the name,” then cut VOICE to open the margin. The first reader left space for a new voice, not a hidden identity.
+- **Chapter 8 · The Glass Library and Name Margin:** Place TRUTH on the public shelf or return the witness’s signed letter to her family. Solve the TRUTH lock. Leaving the library binds the ending. In the margin, restore “Let another voice write the name” and open the VOICE lock.
 - **Chapter 9 · The Blot Field:** Lowercase and split BLOT, then rearrange its letters into BOLT to pin the page back into the book.
-- **Chapter 10 · The Last Page:** Gather MERCY, answer the lock, and choose MEND, REWRITE, or ERASE. Earlier choices shape what the book can remember.
+- **Chapter 10 · The Last Page:** Push HOME down one space to complete “The book comes home.” The epilogue shows the ending bound in Chapter 8 and recalls the choices from this run.
+
+### How the book remembers
+
+Each decision counts once. The ending with the most marks wins. If two endings tie, the earliest decision for either of them breaks the tie.
+
+| Scene | Mend | Rewrite | Erase |
+|---|---|---|---|
+| Forest | Spare the wolf | | Slay the wolf |
+| Tower | Entrust the key to the keeper | Share the key with the town | |
+| Shore | | Chart a channel | Fade the false arrow |
+| Cave | Repeat “the cave sings” | Sing “sings cave the” | |
+| Library | File the signed account | | Return it to the family |
+
+In **Mend**, the washed-out first line reappears. In **Rewrite**, a new door opens in the little room. In **Erase**, the book can hold a clean leaf without trying to fill it.
 
 ## Audio and checks
 
@@ -64,4 +78,4 @@ To run the built-in playthrough, open the browser developer console and run:
 await game.testPlaythrough()
 ```
 
-The built-in playthrough covers 17 campaign scenes and 43 campaign behaviors. The game uses Canvas 2D and has no JavaScript library dependencies.
+The built-in playthrough covers 17 campaign scenes and 45 campaign behaviors. The game uses Canvas 2D and has no JavaScript library dependencies.
