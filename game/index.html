@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Word World Puzzle · The Letter i</title>
 <style>
   @font-face{font-family:"Atkinson Hyperlegible";font-style:normal;font-weight:400;font-display:swap;
@@ -54,6 +55,10 @@
   #storyLog::-webkit-scrollbar-thumb{background:var(--ink);border-radius:0}
   #storyLog::-webkit-scrollbar-track{background:transparent}
   #hint{flex:0 0 auto;border-top:1px solid var(--ink);padding-top:9px;color:var(--faint);font:11px/1.7 var(--game-font)}
+  #registerPassage{flex:1;min-height:0;overflow:auto;color:var(--ink-soft);font:15px/1.6 Georgia,serif}
+  #registerPassage p{margin:0 0 10px}
+  #registerEcho:empty{display:none}
+  #story.register #storyLog{display:none}
   #objective::-webkit-scrollbar{width:7px}
   #objective::-webkit-scrollbar-thumb{background:var(--ink);border-radius:0}
   #objective::-webkit-scrollbar-track{background:transparent}
@@ -180,6 +185,16 @@
   .storyDetails{margin-top:8px;color:var(--ink-soft);font-size:12px}
   .storyDetails summary{cursor:pointer;font-weight:700;color:var(--ink)}
   .storyDetails button{font-size:11px}
+  #title{background:#f5edd9;border-left:clamp(5px,1vw,13px) solid #8c4036}
+  #title::before{content:"";position:absolute;inset:15px;border:1px solid #baac8f;pointer-events:none}
+  #title .t1{font:normal clamp(32px,5.6vw,76px)/1.05 Georgia,serif;letter-spacing:-2px}
+  #title .t1 i{color:#973c30}
+  #title .t2{margin:0 0 12px;font-weight:700;color:#8c4036;letter-spacing:3px}
+  #title .lead{max-width:540px;font:16px/1.5 Georgia,serif}
+  #title .keys{max-width:620px;line-height:1.6;color:#615747}
+  #story.register #registerPassage{padding-right:4px}
+  #registerEcho{border-left:2px solid #a77d48;padding-left:9px;font-style:italic}
+  @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;scroll-behavior:auto!important}}
   @media(max-width:700px){
     .storyFormGrid{grid-template-columns:1fr}
     #storySetup .panel,#customNext .panel{padding:16px}
@@ -190,6 +205,9 @@
     #app{width:100%;max-height:none;min-height:100vh;padding:12px;flex-direction:column;align-items:stretch;gap:12px}
     #wrap{flex:0 0 auto;width:100%}
     #story{width:100%;height:360px;max-height:none;flex:0 0 auto}
+    #story.register{height:auto;min-height:360px}
+    #story.register #registerPassage{flex:none;overflow:visible}
+    #story.register #objective{max-height:180px}
   }
   @media(max-width:480px){
     #title{padding:8px;overflow:auto}
@@ -240,7 +258,7 @@
   <canvas id="cv" width="960" height="540"></canvas>
   <div id="hud"></div>
   <div id="dialog"><div class="panel"><span id="dialogText"></span><div class="foot" id="dialogFoot">Enter — continue</div></div></div>
-  <div id="input"><div class="panel">Riddle: "I shine without fire, I lie without soil; the dragon sleeps on me." — four letters. What am I?<br><input id="answer" placeholder="type four letters…"><br><span style="color:#6a6a78;font-size:11px">Enter submits · Esc gives up</span></div></div>
+  <div id="input"><div class="panel"><span id="riddlePrompt"></span><br><input id="answer" aria-labelledby="riddlePrompt" placeholder="Your answer"><br><span style="color:#6a6a78;font-size:11px">Enter submits · Esc gives up</span></div></div>
   <div id="wordle">
     <div class="panel">
       <div class="wtitle" id="wordleTitle">chest · word lock</div>
@@ -287,11 +305,10 @@
     </div>
   </div>
   <div id="title">
-    <div class="t1">THE LETTER i</div>
-    <div class="t2">Word World Puzzle</div>
+    <div class="t2">The Night Register</div>
+    <div class="t1">The Letter <i>i</i></div>
     <div class="rule"></div>
-    <div class="lead">Every chapter is written as a grid of sentences.<br>
-      Move story-words into new sentences. Press Ctrl+S to save into one of four spaces.</div>
+    <div class="lead">On flood night, the town counted one boat. A chipped cup remembers another.<br>Move the words on each page to find the six people the register missed.</div>
     <div class="btns">
       <button id="btnNew" class="primary">New game</button>
       <button id="btnContinue">Load game</button>
@@ -384,10 +401,14 @@
     </div>
     <button id="endingReturn" type="button">Return to title</button>
   </section>
+  <div id="registerPassage" hidden><p id="registerNarrative"></p><p id="registerEcho"></p></div>
   <div id="storyLog"></div>
   <div id="hint"><div id="quickControls"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / push &nbsp; <kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset board<br><kbd>F</kbd> collect word / cut nearest end / interact &nbsp; <kbd>E</kbd> inventory / craft &nbsp; <kbd>Shift</kbd> change case &nbsp; <kbd>Ctrl+S</kbd> save</div><button id="musicToggle" type="button" aria-pressed="true">♫ Music: on</button></div>
 </aside>
 </div>
+<script src="./assets/night-register.js"></script>
+<script src="./assets/register-play.js"></script>
+<script src="./assets/register-art.js"></script>
 <script>
 "use strict";
 /* The Letter i · manuscript campaign
@@ -423,7 +444,7 @@ const G = {
            libraryRustTaken:false, libraryHatTaken:false,
            shoreOpen:false, caveOpen:false, bridgeOpen:false, libraryOpen:false, blotOpen:false,
            caveStoneTaken:false, caveEchoTaken:false, caveWordSolved:false,
-           readings:{},
+           readings:{}, register:{},
            mercy:null, mercyChosen:false, absurd:false,
            ending:null, customSceneSolved:false,
            holeBig:false, lionFreed:false, wolfGone:false, hasKey:false,
@@ -485,7 +506,7 @@ function wordObj(word, x, y, scale, opt = {}) {
 let objects = [];
 function clearStoryFlags() {
   Object.keys(G.flags).forEach(k=>{G.flags[k]=(k==="lastSentence"||k==="mercy"||k==="ending")?null:false;});
-  G.flags.readings = {};
+  G.flags.readings = {}; G.flags.register = {};
 }
 /* Case-flip one letter inside a word — the keyhole is literally a letter of `door` */
 function setHole(word, i, big) {
@@ -505,6 +526,15 @@ function setScene(name) {
   G.scene = name; objects = []; G.grid = null;
   document.getElementById("story").classList.toggle("epilogue", Boolean(ENDINGS[name]));
   G.room = name === "home" || name === "smithy" || name === "tower" || name === "gate";
+  cv.setAttribute("aria-label",PUSH_SCENES[name]?.title||"Story word board");
+  const folio=currentRegisterRoom(name), passage=document.getElementById("registerPassage");
+  document.getElementById("story").classList.toggle("register",Boolean(folio));
+  passage.hidden=!folio;
+  if(folio) {
+    document.getElementById("registerNarrative").textContent=folio.story;
+    document.getElementById("registerEcho").textContent=registerEcho(folio);
+    passage.scrollTop=0;
+  }
   T.walkIntensity=0;
   T.sceneElapsed = 0; T.hintLevel = 0; T.scrollObjective = false;
   T.fade = 1; seedMotes();
@@ -780,11 +810,12 @@ addEventListener("keydown", e => {
     if (e.repeat) return;
     if (G.customMode) { saveCustomStory(); return; }
     if (G.ui === "storySetup" || G.ui === "customNext") return;
-    if (G.ui === "burning") return;
+    if (G.ui === "burning" || G.ui === "slash") return;
     if (G.ui === "title") showSaveScreen("load", "title");
-    else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", "none") : quickSave();
+    else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", G.ui) : quickSave();
     return;
   }
+  if(G.ui==="record") return;
   if (e.repeat) return;
   keys[normKey(e.key)] = true;
   if (G.ui === "saves") { if (e.key === "Escape") closeSaveScreen(); return; }
@@ -813,7 +844,7 @@ addEventListener("keydown", e => {
   if (G.grid) {
     if (normKey(e.key) === "r") { restartGridScene(); return; }
     if (normKey(e.key) === "x") {
-      if (!ENDINGS[G.scene]) G.hint="Hold X, then move away from a movable word to pull it behind you.";
+      if (!ENDINGS[G.scene]&&!REGISTER_ROOMS[G.scene]) G.hint="Hold X, then move away from a movable word to pull it behind you.";
       return;
     }
     const gd = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0],
@@ -846,7 +877,7 @@ const GRID_SCENES = {
 // movable words leave one sentence and fill an outlined space in another.
 const BOLT_MESSAGE = "BOLT catches in the spine. The loose page holds when you lift your hand. Walk east to bring the book home.";
 const PUSH_SCENES = {
-  home: { title:"The Little Room", intro:"The book opens on a room whose last line has been soaked away. Lowercase i wakes where a sentence should name a home. A chest-word has fallen out of its first line; push it up, then hold X and step away to draw it into the blank below. The door's small o is a keyhole cut into the page.", words:[["chest",4,1]], fixed:[["I",1,1],["found",2,1],["a",3,1],["inside",5,1],["the",6,1],["hut.",7,1],["Now",1,3],["push",2,3],["the",3,3],["through",5,3],["the",6,3],["door.",7,3]], pads:[[4,3]], start:[1,2], correct:"chest", flag:"homeChestPlaced", success:"The chest settles into the line that calls it home. Under the old ink, a few letters still hold their shape; the room is not empty after all." },
+  home: { title:"The Little Room", intro:"Rain has washed the last line from your room. Beside the bed is a chipped cup. Its foot bears six short scratches. Lowercase i wakes where a sentence should name a home. A chest-word has fallen out of its first line; push it up, then hold X and step away to draw it into the blank below. The door's small o is a keyhole cut into the page.", words:[["chest",4,1]], fixed:[["I",1,1],["found",2,1],["a",3,1],["inside",5,1],["the",6,1],["hut.",7,1],["Now",1,3],["push",2,3],["the",3,3],["through",5,3],["the",6,3],["door.",7,3]], pads:[[4,3]], start:[1,2], correct:"chest", flag:"homeChestPlaced", success:"The chest settles into the line that calls it home. Under the old ink, a few letters still hold their shape; the room is not empty after all." },
   yard: { title:"The Clearing", intro:"Beyond the door, rain has scattered the book's materials across a clearing. Two fallen wood-words lie between the weather line and a sentence asking for a blade. Gather the whole words before you own a sword; loose s and r wait underfoot. At the bench, shape SWORD and WOOD, then join them. The sword will let you take only the letter you need.", words:[["wood",4,1]], fixed:[["The",1,1],["storm",2,1],["left",3,1],["across",5,1],["the",6,1],["yard.",7,1],["Turn",1,3],["that",2,3],["fallen",3,3],["into",5,3],["a",6,3],["sword.",7,3]], pads:[[4,3]], start:[1,2], correct:"wood", flag:"yardPushOpen", success:"The fallen wood becomes a blade and a tool for careful edits. In the ruined smithy, iron has slipped out of the sentence that holds the book together." },
   smithy: { title:"The Ruined Smithy", intro:"This forge once mended the book's spine. Its iron has fallen out of one line, and the latch sentence below is missing its answer. Cut the ends of ANVIL and IRON to gather letters, then read the small crossword at the latch. The blade is for repairing the text, not fighting what lives inside it.", words:[["iron",4,1]], fixed:[["The",1,1],["forge",2,1],["needs",3,1],["for",5,1],["the",6,1],["door.",7,1],["At",1,3],["last",2,3],["the",3,3],["breaks",5,3],["the",6,3],["latch.",7,3]], pads:[[4,3]], start:[1,2], correct:"iron", flag:"smithyIronPlaced", success:"The iron fits the latch and the crossword opens. Behind it, someone wrote the rule in the wrong order on purpose: a little test for the next reader." },
   gate: { title:"The Sentence Gate", intro:"The old rule is written backward: “door opens key.” Three loose words can be moved into “Remember this rule: ___ ___ ___.” Touching words travel together when the space ahead is clear. Read the sentence in its new order; if the line knots, R returns the words to their first places.", words:[["door",4,1],["opens",5,1],["key",6,1]], fixed:[["The",1,1],["rule",2,1],["reads:",3,1],[".",7,1],["Remember",1,3],["this",2,3],["rule:",3,3],[".",7,3]], pads:[[4,3],[5,3],[6,3]], start:[1,2], correct:"key opens door", flag:"gateOpen", success:"“Key opens door.” The sentence is a small instruction from the first reader: words can change their place without losing their meaning. The gate opens onto the book's stitched spine." },
@@ -918,8 +949,13 @@ const PUSH_SCENES = {
     success:"The pencil rests in its groove. You can hear the tide turn from here. The page stays white."
   },
 };
+for(const leaf of Object.values(REGISTER_REVERSES)) leaf.board=registerBoard(leaf);
+Object.assign(PUSH_SCENES,REGISTER_EPILOGUES);
+for(const room of Object.values(REGISTER_ROOMS)) PUSH_SCENES[room.id]=registerBoard(room);
+
 function buildPushScene(name) {
-  const d=PUSH_SCENES[name];
+  const folio=currentRegisterRoom(name);
+  const d=folio?activeRegisterBoard(folio):PUSH_SCENES[name];
   const splitBlot=name==="blot"&&G.flags.blotSplit;
   const bridgePlan=name==="bridge"&&G.flags.bridgePlanCut;
   const cinderBurned=name==="cinder"&&G.flags.cinderBurned;
@@ -939,7 +975,7 @@ function buildPushScene(name) {
     success:splitBlot?BOLT_MESSAGE:bridgePlan?"The wooden sword turned the plank sentence into a plan for crossing.":cinderBurned?"“The heat guides you home.” The changed sentence makes a way through the cinder room.":d.success,
     onSolve:d.onSolve,saveLabel:PLACE[name]||d.title,door:null});
   setupGrid({words,pads,start:d.start,walls:[]});
-  if (!ENDINGS[name]) objects.push(wordObj(d.title,34,96,24,{color:"#a49f92",type:"deco"}));
+  if (name==="custom") objects.push(wordObj(d.title,34,96,24,{color:"#a49f92",type:"deco"}));
   addSentenceWalls(fixed);
   words.forEach(([w,c,r],i)=>{const b=wordObj(w,0,0,24,{color:name==="blot"?"#b3392f":name==="cinder"?"#8b633d":"#1c1c1a",movable:true,burned:name==="cinder"&&cinderBurned,
     interact:name==="home"?"tutChest":name==="blot"&&!splitBlot?"blot":name==="cinder"&&!cinderBurned?"burnWord":d.surgery?"surgery":null,
@@ -951,9 +987,13 @@ function buildPushScene(name) {
   }
   addSceneMechanics(name);
   G.hint = d.intro;
-  if (ENDINGS[name]) { showEpilogueNotes(); updateStory(); }
+  if (folio) {
+    if(folio.task.kind==="choice"||folio.task.kind==="testimony")
+      addGridProp(folio.task.kind==="choice"?"seal":"record",10,2,22,{interact:"register",color:"#846241"});
+    G.hint=registerHint(folio);
+  } else if (ENDINGS[name]) { showEpilogueNotes(); updateStory(); }
   else if (d.destinations) G.hint += "\nYou can change lines until you leave.";
-  else if (!["home","yard","smithy","gate","cinder","lastpage"].includes(name)) G.hint += "\nThe red blank marks where this sentence is waiting.";
+  else if (!["home","yard","smithy","gate","cinder","lastpage"].includes(name)) G.hint += "\nThe underlined blank marks where this sentence is waiting.";
 }
 function setupGrid(layout) {
   G.grid = { scene: G.scene, layout };
@@ -1046,6 +1086,7 @@ function holeAtCell(c,r) { return objects.find(o=>o.gridHole&&o.cell&&o.cell.c==
 function hazardAtCell(c,r) { return objects.find(o=>o.gridHazard&&o.cell&&o.cell.c===c&&o.cell.r===r)||null; }
 function gridCellBlocked(c,r) { return !!wallAtCell(c,r) || (!!holeAtCell(c,r)&&!G.flags.holeBig); }
 function canLeaveScene() {
+  if(REGISTER_ROOMS[G.scene]) return canLeaveRegister(currentRegisterRoom());
   const f=G.flags;
   switch(G.scene) {
     case "home": return f.homeChestPlaced&&f.homePushTutorialDone&&f.homePullTutorialDone&&f.chestSolved&&f.hasSwitch&&f.homeDoorCase;
@@ -1079,6 +1120,7 @@ function refreshSceneFlags() {
   f.libraryOpen=!!(f.libraryTruthPlaced&&f.libraryWordSolved);
 }
 function progressHint() {
+  if(REGISTER_ROOMS[G.scene]) return registerHint(currentRegisterRoom());
   const f=G.flags;
   if (ENDINGS[G.scene]) return blockAt(0) ? PUSH_SCENES[G.scene].success : PUSH_SCENES[G.scene].intro;
   if (G.scene === "lastpage" && f.won) return "The book comes home.";
@@ -1230,10 +1272,12 @@ function gridStep(dx, dy,pulling=!!keys.x) {
   const firstHomePull=G.scene==="home"&&didPull&&G.flags.homePushTutorialDone&&!G.flags.homePullTutorialDone;
   if(firstHomePush) G.flags.homePushTutorialDone=true;
   if(firstHomePull) G.flags.homePullTutorialDone=true;
+  if(REGISTER_ROOMS[G.scene]) registerMove(currentRegisterRoom(),chain,didPull?back:null);
   const moved=[];
   for(let i=chain.length-1;i>=0;i--) { setBlockCell(chain[i],chain[i].cell.c+dx,chain[i].cell.r+dy);moved.push(chain[i]); }
   if(pulling&&back) { setBlockCell(back,c,r);moved.push(back); }
   playMoveSound(!!front||!!(pulling&&back));
+  if(!printMotion.matches) for(const b of moved) b.printMove={dx,dy,at:performance.now()};
   const gridBeforeMove = G.grid;
   for (const b of moved) {
     updateSlot(b);
@@ -1252,6 +1296,8 @@ function tryGridExit() {
   refreshSceneFlags();
   if (!canLeaveScene()) { G.hint = progressHint(); return; }
   if(G.customMode) { openCustomTurnInput(); return; }
+  if(REGISTER_ROOMS[G.scene] && turnRegisterLeaf()) return;
+  if(REGISTER_NEXT[G.scene]) { enterRegisterPassage(REGISTER_NEXT[G.scene]); return; }
   const before = G.scene, ox = G.player.x;
   G.player.x = W - G.player.w - 2;      // satisfy the usual right-edge transition test
   move(0, 0);
@@ -1269,6 +1315,11 @@ function gridDrop() {
 function restartGridScene() {
   const d=PUSH_SCENES[G.scene];
   if (!G.grid || !d) return;
+  if(REGISTER_ROOMS[G.scene]) {
+    if(currentRegisterRoom().reverseSide) delete G.flags.register[G.scene].reverseState;
+    else { delete G.flags.register[G.scene]; delete G.flags.readings[G.scene]; }
+    setScene(G.scene);return;
+  }
   if (ENDINGS[G.scene]) { setScene(G.scene); return; }
   const savedCuts=Object.fromEntries(objects.filter(o=>o.cutId).map(o=>[o.cutId,o.word]));
   const preservePlan=G.scene==="bridge"&&G.flags.bridgePlanCut;
@@ -1353,6 +1404,7 @@ function snapBlock(b) {
 }
 function checkSentence() {
   const board = PUSH_SCENES[G.scene];
+  if(REGISTER_ROOMS[G.scene]) { checkRegister(currentRegisterRoom());return; }
   if (ENDINGS[G.scene]) {
     G.hint = progressHint();
     updateStory();
@@ -1588,6 +1640,7 @@ function beginSwordSlash(o,index,ch,mode,criticalFlag=null) {
     if(T.swordSlash!==slash) return;
     T.swordSlash=null;G.ui="none";
     playLetterBreakSound();
+    if(mode==="register") { finishRegisterEdit(o);return; }
     const chars=[...o.word];chars.splice(index,1);o.word=chars.join("");
     if(mode==="surgery") {
       if(o.word===PUSH_SCENES.bridge.cutResult) {
@@ -1655,6 +1708,7 @@ function burnWord(o) {
 }
 
 function tryInteract() {
+  if(REGISTER_ROOMS[G.scene]) { interactRegister(currentRegisterRoom());return; }
   const o = nearest(objects, o => o.interact);
   if (!o) return;
   if (o.interact === "elder") {
@@ -1901,12 +1955,14 @@ function trySwitchCase() {
 /* ---------- riddle input ---------- */
 function openRiddle() {
   if (G.flags.towerRiddleSolved) { showDialog(G.flags.hasKey?"The chest is empty; you took its key.":"The chest is open. Pick up the key beside it."); return; }
+  document.getElementById("riddlePrompt").textContent="I shine without fire, I lie without soil. The dragon sleeps on me. What am I? Four letters.";
   G.ui = "input";
   document.getElementById("input").style.display = "block";
   document.getElementById("answer").value = "";
   document.getElementById("answer").focus();
 }
 document.getElementById("answer").addEventListener("keydown", e => {
+  if(G.ui==="record") { answerRegister(e);return; }
   if (e.key !== "Enter") return;
   const v = document.getElementById("answer").value.trim().toLowerCase();
   if (v === "gold") {
@@ -2089,6 +2145,10 @@ const PLACE = { home: "the little room", yard: "the clearing", smithy: "the ruin
                 blot: "the blot field", lastpage: "the last page",
                 mend: "the sunlit room", rewrite: "the door in the margin", erase: "the tidal desk" };
 const CHAPTER_NUMBER = { village:1, forest:2, tower:3, dragon:4, shore:5, cave:6, bridge:7, library:8, margin:8, blot:9, lastpage:10 };
+for(const room of Object.values(REGISTER_ROOMS)) {
+  PLACE[room.id]=room.title;CHAPTER_NUMBER[room.id]=room.chapter;
+}
+for(const [name,board] of Object.entries(REGISTER_EPILOGUES)) PLACE[name]=board.title;
 function formatElapsed(ms) {
   const total=Math.floor(ms/1000), mins=Math.floor(total/60), secs=total%60;
   return `${String(mins).padStart(2,"0")}:${String(secs).padStart(2,"0")}`;
@@ -2111,7 +2171,7 @@ function updateStory() {
     timer.style.display="block";
   } else { timer.textContent=""; timer.style.display="none"; }
   const obj = document.getElementById(epilogue ? "endingAction" : "objective");
-  const timed=PUSH_SCENES[G.scene]?.timedHints||[];
+  const timed=currentRegisterRoom()?.board?.timedHints||PUSH_SCENES[G.scene]?.timedHints||[];
   const delivered=timed.slice(0,T.hintLevel).map((hint,i)=>`Hint ${i+1} (${i===0?"00:30":"01:00"}): ${hint}`);
   const txt = [G.hint||"",...delivered].filter(Boolean).join("\n\n");
   if (obj.textContent !== txt) obj.textContent = txt;
@@ -2143,7 +2203,7 @@ function makeSnapshot(label) {
     items:JSON.parse(JSON.stringify(INV.items)),
     cutWords:Object.fromEntries(objects.filter(o=>o.cutId||o.surgeryId).map(o=>[o.cutId||o.surgeryId,o.word])),
     gridBoxes:objects.filter(o=>o.movable&&o.cell&&o.boxId).map(o=>({id:o.boxId,word:o.word,c:o.cell.c,r:o.cell.r})),
-    deaths:G.deaths,label:label||PLACE[G.scene]||G.scene,savedAt:Date.now() };
+    sceneElapsed:Math.floor(T.sceneElapsed),deaths:G.deaths,label:currentRegisterRoom()?.reverseSide?currentRegisterRoom().title:label||PLACE[G.scene]||G.scene,savedAt:Date.now() };
 }
 // Story checkpoints refresh the current run snapshot; Ctrl+S is the durable save action.
 function persistSave(label) {
@@ -2164,6 +2224,7 @@ function closeSaveScreen() {
   document.getElementById("saveConfirm").style.display="none";pendingSaveSlot=null;
   if(saveReturnUi==="title") { G.ui="title";document.getElementById("title").style.display="flex"; }
   else G.ui=saveReturnUi||"none";
+  if(G.ui==="record"||G.ui==="input") document.getElementById("answer").focus();
 }
 function saveIntoSlot(index) {
   const slots=readSaveSlots(), wasActive=activeSaveSlot!==null;
@@ -2171,8 +2232,7 @@ function saveIntoSlot(index) {
   slots[index]=snapshot;
   if(!writeSaveSlots(slots)) { document.getElementById("saveScreenCopy").textContent="Browser storage is unavailable. This world cannot be saved here.";return; }
   activeSaveSlot=index;latestSessionSnapshot=snapshot;
-  G.save={scene:snapshot.scene,x:snapshot.x,y:snapshot.y,ch:snapshot.ch,label:snapshot.label,
-    flags:JSON.parse(JSON.stringify(snapshot.flags)),letters:JSON.parse(JSON.stringify(snapshot.letters)),items:JSON.parse(JSON.stringify(snapshot.items))};
+  G.save=structuredClone(snapshot);
   closeSaveScreen();announceSaved(wasActive?"Progress saved":`Progress saved to Save ${index+1}`);
 }
 function quickSave() {
@@ -2181,8 +2241,7 @@ function quickSave() {
   slots[activeSaveSlot]=snapshot;
   if(!writeSaveSlots(slots)) { announceSaved("Save unavailable");return; }
   latestSessionSnapshot=snapshot;
-  G.save={scene:snapshot.scene,x:snapshot.x,y:snapshot.y,ch:snapshot.ch,label:snapshot.label,
-    flags:JSON.parse(JSON.stringify(snapshot.flags)),letters:JSON.parse(JSON.stringify(snapshot.letters)),items:JSON.parse(JSON.stringify(snapshot.items))};
+  G.save=structuredClone(snapshot);
   announceSaved();
 }
 const CUSTOM_SCENE_CONTRACT = `You are the scene writer for The Letter i, a word-grid puzzle story. Create one fresh scene at a time from the player's story seed or next action.
@@ -2604,8 +2663,7 @@ function loadSaveSlot(index) {
   G.ui="none";activeSaveSlot=index;latestSessionSnapshot=s;applySnapshot(s);
   if (G.scene !== s.scene) latestSessionSnapshot = makeSnapshot();
   const label = latestSessionSnapshot.label || PLACE[G.scene] || G.scene;
-  G.save={scene:G.scene,x:G.player.x,y:G.player.y,ch:G.player.ch,label,flags:JSON.parse(JSON.stringify(G.flags)),
-    letters:JSON.parse(JSON.stringify(s.letters||{})),items:JSON.parse(JSON.stringify(s.items||[]))};
+  G.save=makeSnapshot(label);
   G.hint = progressHint();
   updateStory();
   logLine("Resumed at "+label+" (Save "+(index+1)+").","save");
@@ -2646,8 +2704,20 @@ function applySnapshot(s) {
   refreshSceneFlags();
   INV.letters = JSON.parse(JSON.stringify(s.letters || {}));
   INV.items = JSON.parse(JSON.stringify(s.items || []));
+  if(!s.flags?.register && CHAPTER_NUMBER[s.scene] && !G.flags.won) {
+    // Early releases let players reach these chapters before the tools became mandatory.
+    if(!G.flags.woodSword) {
+      G.flags.woodSword=true;
+      if(!INV.items.some(it=>it.kind==="sword"&&it.material==="wood")) INV.items.push({kind:"sword",material:"wood"});
+    }
+    G.flags.cinderBurned=true;
+  }
   G.deaths = s.deaths || 0;
   setScene(completedLastPage ? G.flags.ending : s.scene);
+  if(!changedLayout && Number.isFinite(s.sceneElapsed)) {
+    T.sceneElapsed=Math.max(0,s.sceneElapsed);
+    T.hintLevel=Math.min(2,Math.floor(T.sceneElapsed/30000));
+  }
   if (!changedLayout && G.grid && Array.isArray(s.gridBoxes)) for(const saved of s.gridBoxes) {
     const b=objects.find(o=>o.boxId===saved.id);
     if(b&&saved.word) { b.word=saved.word;setBlockCell(b,saved.c,saved.r); }
@@ -2673,7 +2743,8 @@ function applySnapshot(s) {
 }
 function showTitle() {
   G.ui = "title";
-  document.getElementById("story").classList.remove("epilogue");
+  document.getElementById("story").classList.remove("epilogue","register");
+  document.getElementById("registerPassage").hidden=true;
   document.getElementById("storySetup").style.display="none";
   document.getElementById("customNext").style.display="none";
   const slots=readSaveSlots(),s=slots.filter(Boolean).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
@@ -2694,7 +2765,7 @@ function startNewGame() {
   hideTitle();
   window.game.reset();
   persistSave("the little room");
-  showDialog("…daybreak.\nRain has washed the last line from a book. Lowercase i wakes in a little room that has forgotten its own name. A chest-word has slipped from its sentence, and the door's small o is the only mark that still shines.\n\nThe words shift when i comes near. Perhaps one can be guided home, and perhaps the page will remember what comes next.");
+  showDialog("…daybreak.\nA chipped cup sits beside the bed. Six scratches run around its foot. Rain has washed the last line from a book. Lowercase i wakes in a little room that has forgotten its own name. A chest-word has slipped from its sentence, and the door's small o is the only mark that still shines.\n\nThe words shift when i comes near. Perhaps one can be guided home, and perhaps the page will remember what comes next.");
 }
 function continueGame() {
   G.customMode=false;CUSTOM_STORY.active=false;
@@ -2705,10 +2776,7 @@ function continueGame() {
 /* ---------- save points (the bed, the camps) ---------- */
 function savePoint(label, persist = true) {
   flash();
-  G.save = { scene: G.scene, x: G.player.x, y: G.player.y, ch: G.player.ch, label,
-             flags: JSON.parse(JSON.stringify(G.flags)),
-             letters: JSON.parse(JSON.stringify(INV.letters)),
-             items: JSON.parse(JSON.stringify(INV.items)) };
+  G.save=makeSnapshot(label);
   if (persist) persistSave(label);
   logLine("Recovery point set at " + label + ".", "save");
   return G.save;
@@ -2716,17 +2784,9 @@ function savePoint(label, persist = true) {
 function restoreSave() {
   const s = G.save;
   if (!s) return;
-  clearStoryFlags();
-  Object.assign(G.flags, JSON.parse(JSON.stringify(s.flags)));
-  refreshSceneFlags();
-  INV.letters = JSON.parse(JSON.stringify(s.letters));
-  INV.items = JSON.parse(JSON.stringify(s.items));
-  wordle.rows = []; wordle.cur = "";
-  CROSS.fill = {}; CROSS.bad = []; CROSS.tries = 0;
-  bench.cur = []; bench.sel = [];
-  setScene(s.scene);
-  Object.assign(G.player, { ch: s.ch, x: s.x, y: s.y });
-  if(G.grid) syncCellFromPlayer();
+  const deaths=G.deaths;
+  applySnapshot(s);
+  G.deaths=deaths;
 }
 function die(reason) {
   G.deaths++;
@@ -2752,6 +2812,9 @@ const STORY_MARKS = {
   family:  { ending:"erase",   memory:"The son folds his mother’s letter into his coat. Her name comes out of the public catalogue." }
 };
 const ENDINGS = {
+  shelter:{title:"Shelter",omen:"A kitchen window shines through the fold. You can count six coats on its pegs.",text:"Aunt Linn mends the quilt where the roof used to leak. When somebody knocks at the hall door, nobody reaches for the register. They reach for bowls."},
+  relay:{title:"Relay",omen:"A pulse travels up the edge of the page and somebody far away taps twice in reply.",text:"The upriver station has fresh wire, a village bell, and a child at the desk with a pencil short enough to fit her hand. The first boat of the morning is trying to call."},
+  witness:{title:"Witness",omen:"A voice rises through the leaf. Its words are perfectly clear. Its owner keeps her name.",text:"The dated slip lies beneath the listening screen. A woman on the other side takes a breath. She has a story of a second boat and one condition for telling it."},
   mend:    { title:"Mend", omen:"A line that rain took from the first leaf begins to show through again.",
              text:"Sun falls across the bed where you woke. Along the sill, in the first reader’s hand, the line the rain took is legible again. There are two saucers." },
   rewrite: { title:"Rewrite", omen:"A line in fresh handwriting appears below the first reader’s last line.",
@@ -2760,21 +2823,30 @@ const ENDINGS = {
              text:"At low tide you carry the desk to the open window. A sheet is caught under the pencil. The sea has rubbed the old writing clean away." }
 };
 function journeyMarks(flags) {
-  const marks = [];
-  if (flags.mercyChosen) marks.push(flags.mercy ? "spare" : "slay");
-  if (flags.readings.tower) marks.push(flags.readings.tower);
-  if (flags.readings.shore) marks.push(flags.readings.shore);
-  if (flags.caveOpen) marks.push(flags.absurd ? "verse" : "refrain");
-  if (flags.readings.library) marks.push(flags.readings.library);
-  return marks.map(mark => STORY_MARKS[mark]);
+  const anchorMarks={forest:flags.mercyChosen?(flags.mercy?"spare":"slay"):null,tower:flags.readings.tower,shore:flags.readings.shore,
+    cave:flags.caveOpen?(flags.absurd?"verse":"refrain"):null,library:flags.readings.library};
+  const all=[];
+  for(const chapter of REGISTER_CHAPTERS) {
+    for(const room of chapter.rooms) {
+      const mark=REGISTER_MARKS[flags.readings[room.id]];
+      if(mark) all.push(mark);
+    }
+    const anchor=STORY_MARKS[anchorMarks[chapter.anchor]];
+    if(anchor) all.push(anchor);
+  }
+  return all;
 }
 function resolveEnding(flags) {
-  const marks = journeyMarks(flags);
+  const marks = journeyMarks(flags).filter(mark=>mark.ending);
   if (!marks.length) return "mend";
   const count = { mend:0, rewrite:0, erase:0 };
   for (const mark of marks) count[mark.ending]++;
   const most = Math.max(...Object.values(count));
-  return marks.find(mark => count[mark.ending] === most).ending;
+  const base=marks.find(mark=>count[mark.ending]===most).ending,r=flags.readings;
+  if(base==="mend"&&r.sparebed==="hallBed"&&r.dryshed==="guestRoof") return "shelter";
+  if(base==="rewrite"&&r.bellcord==="villageBell"&&r.publicwire==="bothWire") return "relay";
+  if(base==="erase"&&r.datestamp==="looseDate"&&r.unnamedvoice==="freeVoice") return "witness";
+  return base;
 }
 function showEpilogueNotes() {
   const ending = ENDINGS[G.scene];
@@ -3390,6 +3462,7 @@ const PALETTE = {
   margin:  { bg:"#f0e9e2", mark:"VOICE" },
   blot:    { bg:"#f4e8e5", mark:"BLOT" },
   lastpage:{ bg:"#f1eee2", mark:"" },
+  shelter:{ bg:"#f3e6cc", mark:"" }, relay:{ bg:"#e2eeea", mark:"" }, witness:{ bg:"#efe9df", mark:"" },
   mend:    { bg:"#f6efdb", mark:"" },
   rewrite: { bg:"#efebf2", mark:"" },
   erase:   { bg:"#e9f0ed", mark:"" },
@@ -3513,10 +3586,11 @@ function drawEpilogueScene() {
   ctx.save();
   ctx.fillStyle=RED; ctx.textAlign="left"; ctx.font="bold 13px ui-monospace,monospace";
   ctx.fillText("EPILOGUE  /  "+ending.title.toUpperCase(),GX0,59);
-  ctx.fillStyle=INK; ctx.font=`bold 36px ${FONT}`; ctx.fillText(board.title,GX0,107);
+  ctx.fillStyle=INK; ctx.font="42px Georgia,serif"; ctx.fillText(board.title,GX0,104);
   if (G.scene==="mend") drawSunlitRoom(settled,t);
   else if (G.scene==="rewrite") drawMarginDoor(settled,t);
-  else drawTidalDesk(settled,t);
+  else if(G.scene==="erase") drawTidalDesk(settled,t);
+  else drawRegisterEnding(G.scene,settled,t);
   ctx.restore();
 }
 function drawSceneScenery() {
@@ -3607,9 +3681,10 @@ function drawAmbientMotion() {
   ctx.restore();
 }
 function paintBackdrop(p, dt) {
-  ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
-  if (ENDINGS[G.scene]) drawEpilogueScene();
-  else { drawSceneScenery(); drawAmbientMotion(); }
+  const ink=currentInks();
+  if(ink){drawFolio(ink);return;}
+  ctx.fillStyle=p.bg;ctx.fillRect(0,0,W,H);
+  drawSceneScenery(); drawAmbientMotion();
   if (!G.room && !ENDINGS[G.scene]) {             // outdoors: one ruled horizon, like a page divider
     ctx.save();
     ctx.strokeStyle = FAINT; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
@@ -3830,7 +3905,9 @@ function drawWord(o) {
   const cx = o.x + o.w / 2, cy = o.y + o.h / 2;
   const near = Math.hypot(cx - (P.x + P.w / 2), cy - (P.y + P.h / 2)) < 110;
   const pulse = 0.5 + 0.5 * Math.sin(T.t / 480);
-  const col = o.lethal || o.dragon ? RED : (o.color || (o.type === "deco" || o.broken ? FAINT : INK));
+  const ink=currentInks(),dark=ink && [2,3,5,6,9].includes(CHAPTER_NUMBER[G.scene]);
+  if(ink && o.cell && (o.movable||o.gridWall)) { printTile(o,ink);return; }
+  const col = dark?(o.lethal||o.dragon||o.interact?ink.accent:ink.text):o.lethal || o.dragon ? RED : (o.color || (o.type === "deco" || o.broken ? FAINT : INK));
   if (G.grid && o.cell && (o.movable || o.gridWall || o.gridHole)) {
     const p=cellRect(o.cell.c,o.cell.r), wall=!!o.gridWall, hole=!!o.gridHole,
       goal=SLOTS.some(s=>{const sc=slotCell(s);return sc&&sc[0]===o.cell.c&&sc[1]===o.cell.r;});
@@ -3855,7 +3932,7 @@ function drawWord(o) {
     if(hole&&near) keycapBadge(p.x+p.w/2,p.y-8,"Shift",G.flags.holeBig?"#5f7d5d":RED);
     ctx.restore(); return;
   }
-  const now=performance.now(),pose=wordMotionPose(o,now);
+  const now=performance.now(),pose=printMotion.matches?{alpha:1,scaleX:1,scaleY:1}:wordMotionPose(o,now);
   ctx.save();
   ctx.globalAlpha = (o.alpha ?? 1)*pose.alpha;
   if(pose.rotation||pose.scaleX!==1||pose.scaleY!==1||pose.dx||pose.dy) {
@@ -3882,9 +3959,9 @@ function drawWord(o) {
   if (o.glyph && GLYPH[o.glyph]) GLYPH[o.glyph](o, bob, pulse);
   ctx.fillStyle = col;
   drawShapedWord(o, bob);
-  drawWordReactionMarks(o,now,cx,cy);
+  if(!printMotion.matches) drawWordReactionMarks(o,now,cx,cy);
   if (o.interact && !o.dragon) {                 // a printed underline, the only affordance
-    ctx.strokeStyle = o.broken ? FAINT : INK; ctx.lineWidth = 1.2;
+    ctx.strokeStyle = dark?ink.quiet:o.broken ? FAINT : INK; ctx.lineWidth = 1.2;
     ctx.globalAlpha = (o.alpha ?? 1) * (near ? 0.9 : 0.45);
     line(o.x, o.y + o.h + 6 + bob, o.x + o.w, o.y + o.h + 6 + bob);
     if (near) keycapBadge(o.x + o.w / 2, o.y - 18 - ((o.quest && !G.flags[o.quest]) ? 30 : 0) + bob, "F", INK);
@@ -3910,7 +3987,14 @@ function drawWord(o) {
 }
 function drawPads() {
   ctx.save();
+  const ink=currentInks();
   SLOTS.forEach((s, i) => {
+    if(ink && s.cell){
+      const p=cellRect(...s.cell),base=p.y+p.h-13;
+      ctx.strokeStyle=ink.accent;ctx.lineWidth=1.8;
+      ctx.beginPath();ctx.moveTo(p.x+5,base-5);ctx.lineTo(p.x+5,base);
+      ctx.lineTo(p.x+p.w-5,base);ctx.lineTo(p.x+p.w-5,base-5);ctx.stroke();return;
+    }
     const sc=slotCell(s), taken = !!blockAt(i);
     ctx.strokeStyle = taken ? RED : FAINT;
     ctx.globalAlpha = taken ? 0.9 : 0.68 + 0.16 * Math.sin(T.t / 500 + i);
@@ -3928,7 +4012,7 @@ function drawPads() {
 }
 function drawPlayer() {
   const P = G.player, big = G.flags.heroBig;
-  const intensity=T.walkIntensity, twist=Math.sin(T.walkPhase)*0.18*intensity;
+  const intensity=printMotion.matches?0:T.walkIntensity, twist=Math.sin(T.walkPhase)*0.18*intensity;
   ctx.save();
   if(intensity>0.01) {
     const cx=P.x+P.w/2,base=P.y+P.h;
@@ -3938,13 +4022,14 @@ function drawPlayer() {
   }
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
   ctx.font = `bold ${big ? 64 : 56}px ${FONT}`;
-  ctx.fillStyle = big ? RED : INK;
+  const ink=currentInks();
+  ctx.fillStyle = ink?(big?ink.accent:ink.text):(big?RED:INK);
   ctx.fillText(P.ch, P.x, P.y + P.h);
   ctx.restore();
 }
 function drawSwordSlash() {
   const a=T.swordSlash;
-  if(!a) return;
+  if(!a||printMotion.matches) return;
   const p=a.object.cell?cellRect(a.object.cell.c,a.object.cell.r):{x:a.object.x,y:a.object.y,w:a.object.w,h:a.object.h};
   const cx=p.x+p.w/2,cy=p.y+p.h/2;
   const progress=Math.max(0,Math.min(1,(performance.now()-a.start)/a.duration));
@@ -3958,13 +4043,18 @@ function drawSwordSlash() {
   ctx.strokeStyle=G.flags.woodSword?"#48301f":"#28251e";ctx.lineWidth=4;
   ctx.beginPath();ctx.moveTo(-12,8);ctx.lineTo(-2,18);ctx.moveTo(-20,13);ctx.lineTo(-7,25);ctx.stroke();
   ctx.restore();
+  if(a.ch && progress>.32){
+    const travel=(progress-.32)/.68;ctx.save();ctx.globalAlpha=1-travel;
+    ctx.translate(cx+12+20*travel,cy-6-37*travel);ctx.rotate(travel*.27);
+    ctx.fillStyle=currentInks()?.accent||RED;ctx.font="bold 18px "+FONT;ctx.fillText(a.ch,0,0);ctx.restore();
+  }
   if(progress>.34&&progress<.82) {
     ctx.save();ctx.globalAlpha=alpha*.75;ctx.strokeStyle=RED;ctx.lineWidth=2.4;
     ctx.beginPath();ctx.moveTo(cx-24,cy+15);ctx.quadraticCurveTo(cx,cy+3,cx+24,cy-15);ctx.stroke();ctx.restore();
   }
 }
 function drawFireBurn() {
-  const a=T.fireBurn;if(!a)return;
+  const a=T.fireBurn;if(!a||printMotion.matches)return;
   const p=a.object.cell?cellRect(a.object.cell.c,a.object.cell.r):{x:a.object.x,y:a.object.y,w:a.object.w,h:a.object.h};
   const progress=Math.max(0,Math.min(1,(performance.now()-a.start)/a.duration));
   ctx.save();ctx.globalAlpha=0.25+0.55*Math.sin(progress*Math.PI);
@@ -3978,18 +4068,20 @@ function drawFireBurn() {
 }
 function render() {
   const now = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
-  const dt = T.last ? Math.min(64, now - T.last) : 16;
-  T.last = now; T.t += dt;
+  const elapsed=T.last?Math.max(0,now-T.last):0;
+  const dt=Math.min(64,elapsed);
+  T.last = now; if(!printMotion.matches) T.t += dt;
   if(T.walkIntensity>0) {
     T.walkPhase+=dt/58;
     T.walkIntensity=Math.max(0,T.walkIntensity-dt/280);
   }
-  if(CHAPTER_NUMBER[G.scene]&&G.ui==="none"&&!G.flags.won) {
-    T.sceneElapsed+=dt;
+  if(CHAPTER_NUMBER[G.scene]&&G.ui==="none"&&!G.flags.won&&!document.hidden) {
+    T.sceneElapsed+=elapsed;
     const next=Math.min(2,Math.floor(T.sceneElapsed/30000));
     if(next>T.hintLevel) { T.hintLevel=next; T.scrollObjective=true; }
   }
   const p = palette();
+  if(printMotion.matches){T.flash=0;T.fade=0;}
   paintBackdrop(p, dt);
   if (G.grid) drawPads();
   for (const o of objects) drawWord(o);
@@ -4002,7 +4094,7 @@ function render() {
     T.flash *= 0.9;
   }
   if (T.fade > 0.01) {
-    ctx.save(); ctx.globalAlpha = T.fade; ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H); ctx.restore();
+    ctx.save(); ctx.globalAlpha = T.fade; ctx.fillStyle = currentInks()?.paper||p.bg; ctx.fillRect(0, 0, W, H); ctx.restore();
     T.fade *= 0.86;
   }
   // the objective and the story text live in the side panel, not on the stage
@@ -4075,7 +4167,7 @@ window.game = {
       libraryRustTaken:false, libraryHatTaken:false,
       shoreOpen:false, caveOpen:false, bridgeOpen:false, libraryOpen:false, blotOpen:false,
       caveStoneTaken:false,caveEchoTaken:false,caveWordSolved:false,
-      readings:{},
+      readings:{}, register:{},
       mercy:null, mercyChosen:false, absurd:false,
       ending:null,
       holeBig:false, lionFreed:false, wolfGone:false,
@@ -4346,7 +4438,7 @@ window.game = {
     placePlayerCell(9,2); this.interact(); await this.wordleType("voice"); this.hideDialog();
     ok("37 The margin requires the VOICE letter lock after its sentence",G.flags.marginVoiceSolved&&canLeaveScene()&&this.persisted.scene==="margin");
     placePlayerCell(11,2); this.step(1,0); this.hideDialog();
-    ok("38 The Name Margin exit leads into the Blot Field",G.scene==="blot");
+    ok("38 The Name Margin exit leads into the unstitched leaf of Chapter 9",G.scene==="unstitched");
 
     setScene("blot"); this.place("BLOT",0); this.hideDialog();
     placePlayerCell(4,2); this.switchCase(); this.hideDialog(); this.interact(); this.hideDialog();
@@ -4442,7 +4534,16 @@ document.getElementById("btnCancelOverwrite").onclick = () => {
   pendingSaveSlot=null;document.getElementById("saveConfirm").style.display="none";
 };
 
+function fitCanvasDensity() {
+  const scale=Math.max(1,Math.min(2,window.devicePixelRatio||1));
+  const width=Math.round(W*scale),height=Math.round(H*scale);
+  if(cv.width===width && cv.height===height)return;
+  cv.width=width;cv.height=height;ctx.setTransform(width/W,0,0,height/H,0,0);
+}
+window.addEventListener("resize",fitCanvasDensity);
+document.addEventListener("visibilitychange",()=>{T.last=0;});
 async function bootGame() {
+  fitCanvasDensity();
   if(document.fonts&&document.fonts.load) {
     try { await document.fonts.load(`bold 56px ${FONT}`); } catch(e) {}
   }

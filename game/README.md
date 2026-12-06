@@ -1,44 +1,36 @@
-# Game implementation
+# The Letter i implementation
 
-The game is a single-file Canvas 2D project in `index.html`. `serve.py` is an optional Python launcher that serves the game folder on a free local port.
+The game runs in a browser with Canvas 2D and Web Audio. Open `index.html` from this folder or run `python3 serve.py`. GitHub Pages publishes the HTML and everything under `assets/` using the workflow on the main branch.
 
-## Main loop
+## Campaign
 
-Every scene is a 12×5 word board. Each movable word and its collision area use the same fixed cell; blank targets use those same coordinates. Words move one cell at a time, and adjacent movable words can travel together when the spaces ahead are clear. Hold X and move away from a word directly behind i to draw it one cell forward. Fixed story words block movement. Press R to restore the current scene's starting arrangement.
+The route has 53 rooms across Chapters 0–10. Eighteen rooms have a second board printed on the reverse. The original tutorial, adventure mechanics and simple final HOME push remain part of every journey. Each of the six epilogues has its own playable room. The player guide includes a spoiler-folded solution for every room and reverse side. [Campaign and solutions](../README.md)
 
-The campaign has 17 puzzle scenes across 11 chapters, followed by one playable epilogue per run. Chapter 0 is the six-scene story tutorial: push and pull the chest-word, learn whole-word gathering and crafting, cut letters with the wooden sword, solve the smithy crossword, order `key opens door`, reverse the Binding Room's four-word sentence, read its WORDS lock, and craft FIRE to reveal HEAT. Chapters 1–9 combine word movement with case changes, word locks, letter cutting, a riddle, a crossword, word splitting, or a story choice. Chapter 8 includes the Glass Library and a new Name Margin scene; the latter requires a five-word reorder and a VOICE letter lock. The forest, tower, shore, cave, and library each contribute one choice. The outcome is bound upon entry to the Name Margin in Chapter 8. Pushing HOME into the last line completes the campaign and opens the room for Mend, Rewrite, or Erase. Each room uses the grid controls for one optional gesture. Setting the second cup, lending the pencil, or clearing the leaf changes the room’s illustration. R replays the gesture.
+- `index.html` owns the grid, controls, classic rooms, inventory, word locks, saves, ending votes and custom-story adapters.
+- `assets/night-register.js` contains the original Night Register story, puzzle lines, clues, decisions, reverse sides and additional epilogue boards. Each line specifies its starting column and row. An `@` introduces a movable token and an underscore is a target cell. Other tokens are fixed words.
+- `assets/register-play.js` connects the chapter route, board arrangement, mandatory push/pull gestures, sword edits, FIRE coal, testimony and witnessed decisions. Separate state for each side preserves unfinished layouts.
+- `assets/register-art.js` draws the chapter palettes, type-built illustrations, printed grid, movable word frames, blank underlines and epilogue vignettes. Atkinson Hyperlegible is bundled for playable words and controls. System serif type distinguishes the surrounding text. Its placement uses the same 12 × 5 cell coordinates as collision and pushes. The bundled font license is in `assets/AtkinsonHyperlegible-OFL.txt`.
 
-For the complete chapter-by-chapter story and solution outline, see the [project README](../README.md#story-route).
+## Interaction and continuity
 
-After Chapter 0, each chapter has its own active-play timer. The right-hand objective panel reveals a scene-specific hint after 30 seconds and a second hint after 60 seconds. Time pauses while a dialog or puzzle panel is open and restarts when the scene is reset.
+A move can push an entire line of unblocked words. Holding X pulls the word immediately behind the player. The wooden sword unlocks end-letter harvesting and puzzle-specific cuts. The cinder room teaches how to craft FIRE. Later, the coal from that fire uncovers HEAT on the drying rack. Movement, pushes, sword cuts and letter breaks have synthesized sounds. Reduced-motion preferences quiet the artwork and transitions.
 
-## Letter and item actions
+Ctrl+S opens four manual save slots on a new run and quick-saves after the player chooses a slot. Snapshots preserve both sides of a page, the player, individual word locations, released hints and the bound ending. Historical saves resume in their original rooms and retain any ending already earned. The chapter timer counts active play. At 30 seconds it releases a clue. At 60 seconds it reveals the word order or the requested action.
 
-- Before the wooden sword is crafted, press F beside a harvestable word to gather the whole word into Materials.
-- After crafting the wooden sword, stand near the word's left or right end and press F. The sword cuts the nearest end letter into Materials; no letter picker appears.
-- Scene-critical sources collect only their required letters. In Cinder, flint gives F then I, and ember gives R then E. The bridge's plank surgery still requires its specific K cut.
-- Press E to open word crafting. The clearing teaches `sword` and `wood` crafting, then material fusion creates the wooden sword.
-- The bridge changes `plank` into `plan`. The Cinder Room requires letters F, I, R, E to craft `fire`; F beside the placed `wheat` triggers the wooden-sword spark animation and changes the sentence word into `heat`. `wheat` cannot be harvested.
-- A short, higher-pitched break sound plays when a letter is removed. Movement, pushes, music, and letter breaks use separate synthesized sounds.
+The five main choices establish a plurality among Mend, Rewrite and Erase, with the first relevant vote breaking ties. Six additional physical decisions are witnessed by placing a word and pressing F beside SEAL. The three pairs can turn those outcomes into Shelter, Relay and Witness respectively. Entry to the Name Margin binds the result.
 
-## Saving
+## Custom stories
 
-Ctrl+S opens four save slots for a new run. Loading a slot links the current world to that slot, and Ctrl+S then quick-saves with a bottom-right notice. Existing saves require confirmation before replacement. The prior single-slot save migrates to Save 1. Bed and camp interactions set death-recovery points separately. Epilogue saves remember the player and word positions. Completed saves from the older last page open in their earned epilogue room.
+Create your own story accepts OpenAI-compatible Chat Completions, OpenAI Responses, Anthropic Messages and Google Gemini. A provider or proxy must accept browser CORS requests. The prompt includes the seed, recent scene history, rules, JSON layout schema and validation limits. Before showing a generated page, the game validates bounds and overlaps and searches legal movement for a solution. This mode keeps its own browser checkpoint.
 
-## Scene art and audio
+## Verification
 
-Each scene has a distinct pastel background and a small Canvas illustration. Ambient leaves, chimney wisps, embers, window light, dragon breathing, shore reflections, cave ripples, library motes, and the moving ink on the last page add motion while puzzle cells stay fixed. The gentle BGM and sound effects use Web Audio after a user gesture, with no audio downloads or network requests. The Music button mutes the background score while movement and action sounds remain available.
+In the browser console, `await game.testPlaythrough()` exercises 48 checks for the tutorial, classic adventure mechanics, final push and original ending rooms. It changes the current in-memory run.
 
-## Font and grid alignment
+With Playwright and Chromium installed, serve the game locally and run the campaign regression from the repository root. A different game URL can be supplied as the first argument.
 
-Atkinson Hyperlegible is bundled locally in `assets/` under the SIL Open Font License. It gives easily distinguished letter shapes for story text and word tiles, including commonly confused forms such as lowercase `i`, uppercase `I`, and numeral `1`. The canvas waits for the font to load before measuring or placing the first scene's words, so visible word widths and their interaction areas use the same font metrics.
+```sh
+node tests/night-register.cjs http://127.0.0.1:8765/
+```
 
-## Create your own story
-
-The title screen's **Create your own story** mode accepts an API endpoint, model ID, an optional key, and a short story seed. It includes adapters for OpenAI-compatible Chat Completions, OpenAI Responses, Anthropic Messages, and Google Gemini. Other providers can use the OpenAI-compatible adapter when their endpoint exposes that request format. The endpoint must allow browser CORS requests, or the player can enter a compatible proxy URL.
-
-The prompt in `index.html` gives the model the movement rules, controls, 12×5 board dimensions, JSON schema, validation limits, and the current story seed and recent history. Each response supplies one scene. The game rejects overlapping or out-of-bounds layouts and searches legal player moves and pushes to ensure every movable word can reach its assigned blank before play begins. Custom story saves use a separate browser checkpoint, leaving the four campaign save slots available for the original game.
-
-## Built-in playthrough
-
-Open the browser console and run `await game.testPlaythrough()`. The built-in playthrough checks 48 behaviors across 17 campaign puzzles and three epilogue rooms, including legal pushes, grid alignment, whole-word gathering before the wooden sword, the Binding Room's four-word sentence and letter lock, the FIRE letter-break scene, the Name Margin’s five-word sentence and VOICE lock, and the arrival, optional gesture, and reset in all three endings.
+The regression searches for legal pushes and pulls and replays them through the live grid. It covers 82 board routes across all 53 campaign rooms, including both choices at each new seal, the reverse sides, required interactions, all 2,048 complete choice histories, the six epilogue gestures, saved boards and hint restoration. It runs in a fresh browser profile.
