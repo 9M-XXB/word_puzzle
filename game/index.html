@@ -78,14 +78,17 @@
   #input input{width:230px;font:17px ui-monospace,Menlo,monospace;color:var(--ink);background:var(--paper);
                border:1.5px solid var(--ink);padding:7px 12px;outline:none;margin-top:10px}
   #input input:focus{box-shadow:3px 3px 0 #1c1c1a22}
-  #ending{position:absolute;inset:0;display:none;overflow:auto;background:var(--paper);
-          color:var(--ink);font:16px/1.55 var(--game-font);text-align:left}
-  #ending article{box-sizing:border-box;width:min(100%,610px);margin:auto;padding:20px 26px}
-  #ending h2{margin:0 0 8px;color:var(--red);font-size:1.8em}
-  #ending h2:focus{outline:none}
-  #ending p{margin:0}
-  #ending ul{padding:8px 0 0 18px;border-top:1px solid var(--rule);font-size:.9em}
-  #ending li{margin:4px 0}
+  #ending{display:none;flex:1;min-height:0;flex-direction:column;align-items:flex-start;gap:8px}
+  #story.epilogue #ending{display:flex}
+  #story.epilogue #objective,#story.epilogue #storyLog{display:none}
+  #ending .leaf{width:100%;flex:1;min-height:0;overflow:auto;padding-right:5px}
+  #ending h2{margin:0;color:var(--red);font-size:1.8em}
+  #ending p{margin:6px 0 12px}
+  #endingAction{border-left:3px solid var(--red);padding-left:9px}
+  #ending details{border-top:1px solid var(--rule);padding-top:8px;font-size:12px}
+  #ending summary{cursor:pointer;font-weight:bold}
+  #ending ul{padding-left:18px}
+  #ending li{margin:6px 0}
 
   .wtitle{font:700 17px var(--game-font);letter-spacing:1.5px;color:var(--ink)}
   .wsub{color:#6b675c;margin-top:4px;font-size:12px}
@@ -207,7 +210,6 @@
     #xgrid{grid-template-columns:repeat(5,36px);gap:3px;margin:8px 0}
     .xc{width:36px;height:36px;font-size:16px}
     #xclues{gap:8px;font-size:11px}
-    #ending{padding:10px;overflow:auto;font-size:14px;line-height:1.6}
   }
   #saves{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;
          background:#f7f4ecee;z-index:8}
@@ -366,14 +368,6 @@
       <div style="margin-top:12px"><button id="btnSaveBack">Back</button></div>
     </div>
   </div>
-  <section id="ending" aria-labelledby="endingTitle">
-    <article>
-      <h2 id="endingTitle" tabindex="-1"></h2>
-      <p id="endingText"></p>
-      <ul id="endingMemories" aria-label="Choices from the road"></ul>
-      <button id="endingReturn" type="button">Return to title</button>
-    </article>
-  </section>
   <div id="saveToast" role="status" aria-live="polite">Progress saved</div>
 </div>
 <aside id="story">
@@ -381,6 +375,15 @@
   <div class="place" id="place">the hut</div>
   <div id="sceneTimer" aria-live="polite"></div>
   <div id="objective"></div>
+  <section id="ending" aria-labelledby="endingTitle">
+    <div class="leaf">
+      <h2 id="endingTitle"></h2>
+      <p id="endingText"></p>
+      <p id="endingAction" role="status"></p>
+      <details><summary>Choices from the road</summary><ul id="endingMemories"></ul></details>
+    </div>
+    <button id="endingReturn" type="button">Return to title</button>
+  </section>
   <div id="storyLog"></div>
   <div id="hint"><div id="quickControls"><kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / push &nbsp; <kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset board<br><kbd>F</kbd> collect word / cut nearest end / interact &nbsp; <kbd>E</kbd> inventory / craft &nbsp; <kbd>Shift</kbd> change case &nbsp; <kbd>Ctrl+S</kbd> save</div><button id="musicToggle" type="button" aria-pressed="true">♫ Music: on</button></div>
 </aside>
@@ -500,6 +503,7 @@ function setScene(name) {
     G.flags.ending = resolveEnding(G.flags);
   }
   G.scene = name; objects = []; G.grid = null;
+  document.getElementById("story").classList.toggle("epilogue", Boolean(ENDINGS[name]));
   G.room = name === "home" || name === "smithy" || name === "tower" || name === "gate";
   T.walkIntensity=0;
   T.sceneElapsed = 0; T.hintLevel = 0; T.scrollObjective = false;
@@ -778,7 +782,7 @@ addEventListener("keydown", e => {
     if (G.ui === "storySetup" || G.ui === "customNext") return;
     if (G.ui === "burning") return;
     if (G.ui === "title") showSaveScreen("load", "title");
-    else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", G.ui === "ending" ? "ending" : "none") : quickSave();
+    else if (G.ui !== "saves") activeSaveSlot === null ? showSaveScreen("save", "none") : quickSave();
     return;
   }
   if (e.repeat) return;
@@ -809,12 +813,16 @@ addEventListener("keydown", e => {
   if (G.grid) {
     if (normKey(e.key) === "r") { restartGridScene(); return; }
     if (normKey(e.key) === "x") {
-      G.hint="Hold X, then move away from a movable word to pull it behind you.";
+      if (!ENDINGS[G.scene]) G.hint="Hold X, then move away from a movable word to pull it behind you.";
       return;
     }
     const gd = { ArrowLeft: [-1, 0], a: [-1, 0], ArrowRight: [1, 0], d: [1, 0],
                  ArrowUp: [0, -1], w: [0, -1], ArrowDown: [0, 1], s: [0, 1] }[normKey(e.key)];
     if (gd) { syncCellFromPlayer(); gridStep(gd[0], gd[1],!!keys.x); return; }
+  }
+  if (ENDINGS[G.scene]) {
+    if (e.key === "Escape") showTitle();
+    return;
   }
   if (e.key === "Shift") { trySwitchCase(); return; }   // case switching has its own key
   if (normKey(e.key) === "e") { openCraft(); return; }  // E opens the inventory and crafting bench from anywhere
@@ -888,6 +896,27 @@ const PUSH_SCENES = {
            ["The",1,2],["book",2,2],["comes",3,2],[".",5,2]],
     timedHints:["The blank is just below HOME.", "Stand above HOME and press Down once."]
   },
+  mend: {
+    title:"The Sunlit Room", correct:"cup", start:[4,0], words:[["cup",4,1]], pads:[[4,3]],
+    fixed:[["One",2,1],["chipped",3,1],["waits.",5,1],
+           ["A",2,3],["second",3,3],["for",5,3],["you.",6,3]],
+    intro:"Push CUP down to set it on the empty saucer.",
+    success:"Two cups steam on the sill. From the hall comes the scrape of the other chair."
+  },
+  rewrite: {
+    title:"The Door in the Margin", correct:"pencil", start:[7,4], words:[["pencil",7,3]], pads:[[7,1]],
+    fixed:[["May",3,1],["I",4,1],["borrow",5,1],["your",6,1],["?",8,1],
+           ["I",4,3],["pass",5,3],["my",6,3],["through.",8,3]],
+    intro:"Push PENCIL up to the child waiting in the doorway.",
+    success:"The child prints “We begin.” Her W nearly fills the slip. You hold the door while she reads it back."
+  },
+  erase: {
+    title:"The Tidal Desk", correct:"pencil", start:[6,2], words:[["pencil",6,1]], pads:[[6,3]],
+    fixed:[["My",5,1],["touches",7,1],["paper.",8,1],
+           ["Here",4,3],["the",5,3],["rests.",7,3]],
+    intro:"Hold X and step down to draw PENCIL off the leaf and into its groove on the desk.",
+    success:"The pencil rests in its groove. You can hear the tide turn from here. The page stays white."
+  },
 };
 function buildPushScene(name) {
   const d=PUSH_SCENES[name];
@@ -910,7 +939,7 @@ function buildPushScene(name) {
     success:splitBlot?BOLT_MESSAGE:bridgePlan?"The wooden sword turned the plank sentence into a plan for crossing.":cinderBurned?"“The heat guides you home.” The changed sentence makes a way through the cinder room.":d.success,
     onSolve:d.onSolve,saveLabel:PLACE[name]||d.title,door:null});
   setupGrid({words,pads,start:d.start,walls:[]});
-  objects.push(wordObj(d.title,34,96,24,{color:"#a49f92",type:"deco"}));
+  if (!ENDINGS[name]) objects.push(wordObj(d.title,34,96,24,{color:"#a49f92",type:"deco"}));
   addSentenceWalls(fixed);
   words.forEach(([w,c,r],i)=>{const b=wordObj(w,0,0,24,{color:name==="blot"?"#b3392f":name==="cinder"?"#8b633d":"#1c1c1a",movable:true,burned:name==="cinder"&&cinderBurned,
     interact:name==="home"?"tutChest":name==="blot"&&!splitBlot?"blot":name==="cinder"&&!cinderBurned?"burnWord":d.surgery?"surgery":null,
@@ -922,7 +951,8 @@ function buildPushScene(name) {
   }
   addSceneMechanics(name);
   G.hint = d.intro;
-  if (d.destinations) G.hint += "\nYou can change lines until you leave.";
+  if (ENDINGS[name]) { showEpilogueNotes(); updateStory(); }
+  else if (d.destinations) G.hint += "\nYou can change lines until you leave.";
   else if (!["home","yard","smithy","gate","cinder","lastpage"].includes(name)) G.hint += "\nThe red blank marks where this sentence is waiting.";
 }
 function setupGrid(layout) {
@@ -1050,6 +1080,7 @@ function refreshSceneFlags() {
 }
 function progressHint() {
   const f=G.flags;
+  if (ENDINGS[G.scene]) return blockAt(0) ? PUSH_SCENES[G.scene].success : PUSH_SCENES[G.scene].intro;
   if (G.scene === "lastpage" && f.won) return "The book comes home.";
   if(canLeaveScene()) return "The way east is open.";
   switch(G.scene) {
@@ -1178,12 +1209,14 @@ function pushChain(first,dx,dy) {
   return chain;
 }
 function gridStep(dx, dy,pulling=!!keys.x) {
-  if (!G.grid || G.ui !== "none" || G.flags.won || Math.abs(dx)+Math.abs(dy)!==1) return;
+  if (!G.grid || G.ui !== "none" || (G.flags.won && !ENDINGS[G.scene]) || Math.abs(dx)+Math.abs(dy)!==1) return;
   let { c, r } = G.pc;
   const nc = c + dx, nr = r + dy;
   if (nr < 0 || nr >= GROWS || nc < 0) return;
   if (nc >= GCOLS) { if (r===2) tryGridExit(); return; }
   const front=blockAtCell(nc,nr),back=pulling?blockAtCell(c-dx,r-dy):null;
+  const settledWord = ENDINGS[G.scene] && blockAt(0);
+  if (settledWord && front === settledWord) return;
   if(G.scene==="home"&&pulling&&back&&!G.flags.homePushTutorialDone) { G.hint=progressHint(); return; }
   if(!front&&gridCellBlocked(nc,nr)) return;
   let chain=[];
@@ -1191,7 +1224,7 @@ function gridStep(dx, dy,pulling=!!keys.x) {
     chain=pushChain(front,dx,dy)||[];
     if(!chain.length) return;
   }
-  if(back&&(back.burned||back.held)) pulling=false;
+  if(back&&(back.burned||back.held||back===settledWord)) pulling=false;
   const didPull=!!(pulling&&back);
   const firstHomePush=G.scene==="home"&&chain.length&&!G.flags.homePushTutorialDone;
   const firstHomePull=G.scene==="home"&&didPull&&G.flags.homePushTutorialDone&&!G.flags.homePullTutorialDone;
@@ -1200,8 +1233,12 @@ function gridStep(dx, dy,pulling=!!keys.x) {
   const moved=[];
   for(let i=chain.length-1;i>=0;i--) { setBlockCell(chain[i],chain[i].cell.c+dx,chain[i].cell.r+dy);moved.push(chain[i]); }
   if(pulling&&back) { setBlockCell(back,c,r);moved.push(back); }
-  for(const b of moved) updateSlot(b);
   playMoveSound(!!front||!!(pulling&&back));
+  const gridBeforeMove = G.grid;
+  for (const b of moved) {
+    updateSlot(b);
+    if (G.grid !== gridBeforeMove) return;  // HOME has already placed i in the epilogue.
+  }
   placePlayerCell(nc, nr);
   animatePlayerStep(dx,dy);
   collectGridLetters();
@@ -1211,6 +1248,7 @@ function gridStep(dx, dy,pulling=!!keys.x) {
   if (hazardAtCell(nc,nr)&&!G.flags.wolfGone) die("A wolf caught you on the narrow path.");
 }
 function tryGridExit() {
+  if (ENDINGS[G.scene]) return;
   refreshSceneFlags();
   if (!canLeaveScene()) { G.hint = progressHint(); return; }
   if(G.customMode) { openCustomTurnInput(); return; }
@@ -1231,6 +1269,7 @@ function gridDrop() {
 function restartGridScene() {
   const d=PUSH_SCENES[G.scene];
   if (!G.grid || !d) return;
+  if (ENDINGS[G.scene]) { setScene(G.scene); return; }
   const savedCuts=Object.fromEntries(objects.filter(o=>o.cutId).map(o=>[o.cutId,o.word]));
   const preservePlan=G.scene==="bridge"&&G.flags.bridgePlanCut;
   if(G.scene==="home") { G.flags.homeChestPlaced=false;refreshSceneFlags(); }
@@ -1314,6 +1353,12 @@ function snapBlock(b) {
 }
 function checkSentence() {
   const board = PUSH_SCENES[G.scene];
+  if (ENDINGS[G.scene]) {
+    G.hint = progressHint();
+    updateStory();
+    if (blockAt(0)) flash();
+    return;
+  }
   if (board?.destinations) {
     const slot = SLOTS.findIndex((_, i) => blockAt(i)?.word === board.correct);
     const reading = board.destinations[slot];
@@ -2041,7 +2086,8 @@ const PLACE = { home: "the little room", yard: "the clearing", smithy: "the ruin
                 gate: "the sentence gate", binding:"the binding room", cinder:"the cinder room", village: "the village", forest: "the dark forest",
                 tower: "the dragon's tower", dragon: "the dragon's page", shore: "the shore of erasure",
                 cave: "the echo cave", bridge: "the paper bridge", library: "the glass library", margin:"the name margin",
-                blot: "the blot field", lastpage: "the last page" };
+                blot: "the blot field", lastpage: "the last page",
+                mend: "the sunlit room", rewrite: "the door in the margin", erase: "the tidal desk" };
 const CHAPTER_NUMBER = { village:1, forest:2, tower:3, dragon:4, shore:5, cave:6, bridge:7, library:8, margin:8, blot:9, lastpage:10 };
 function formatElapsed(ms) {
   const total=Math.floor(ms/1000), mins=Math.floor(total/60), secs=total%60;
@@ -2049,19 +2095,22 @@ function formatElapsed(ms) {
 }
 function updateStory() {
   const controls=document.getElementById("quickControls");
-  const controlHtml=G.customMode
+  const epilogue = ENDINGS[G.scene];
+  const controlHtml=epilogue
+    ? '<kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> / WASD walk and push<br><kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> replay room &nbsp; <kbd>Ctrl+S</kbd> save'
+    : G.customMode
     ? '<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> walk and push<br><kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset &nbsp; <kbd>Ctrl+S</kbd> save story'
     : '<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / push &nbsp; <kbd>X</kbd> + move pull &nbsp; <kbd>R</kbd> reset board<br><kbd>F</kbd> collect word / cut nearest end / interact &nbsp; <kbd>E</kbd> inventory / craft &nbsp; <kbd>Shift</kbd> change case &nbsp; <kbd>Ctrl+S</kbd> save';
   if(controls.innerHTML!==controlHtml) controls.innerHTML=controlHtml;
   const chapter=CHAPTER_NUMBER[G.scene], timer=document.getElementById("sceneTimer");
-  document.getElementById("place").textContent = chapter ? `Chapter ${chapter} · ${PLACE[G.scene]}`
+  document.getElementById("place").textContent = epilogue ? `Epilogue · ${PLACE[G.scene]}` : chapter ? `Chapter ${chapter} · ${PLACE[G.scene]}`
     : G.customMode&&CUSTOM_STORY.scene ? CUSTOM_STORY.scene.title : (PLACE[G.scene] || G.scene);
   if(chapter) {
     const progress=T.hintLevel===0?"hint at 00:30":T.hintLevel===1?"next hint at 01:00":"hints delivered";
     timer.textContent=`${formatElapsed(T.sceneElapsed)} · ${progress}`;
     timer.style.display="block";
   } else { timer.textContent=""; timer.style.display="none"; }
-  const obj = document.getElementById("objective");
+  const obj = document.getElementById(epilogue ? "endingAction" : "objective");
   const timed=PUSH_SCENES[G.scene]?.timedHints||[];
   const delivered=timed.slice(0,T.hintLevel).map((hint,i)=>`Hint ${i+1} (${i===0?"00:30":"01:00"}): ${hint}`);
   const txt = [G.hint||"",...delivered].filter(Boolean).join("\n\n");
@@ -2551,13 +2600,15 @@ function loadSaveSlot(index) {
   const s=readSaveSlots()[index];if(!s)return;
   document.getElementById("saves").style.display="none";
   document.getElementById("title").style.display="none";document.getElementById("story").style.opacity="1";
-  ["dialog","input","wordle","craft","cross","ending"].forEach(id=>document.getElementById(id).style.display="none");
+  ["dialog","input","wordle","craft","cross"].forEach(id=>document.getElementById(id).style.display="none");
   G.ui="none";activeSaveSlot=index;latestSessionSnapshot=s;applySnapshot(s);
-  G.save={scene:s.scene,x:G.player.x,y:G.player.y,ch:G.player.ch,label:s.label,flags:JSON.parse(JSON.stringify(G.flags)),
+  if (G.scene !== s.scene) latestSessionSnapshot = makeSnapshot();
+  const label = latestSessionSnapshot.label || PLACE[G.scene] || G.scene;
+  G.save={scene:G.scene,x:G.player.x,y:G.player.y,ch:G.player.ch,label,flags:JSON.parse(JSON.stringify(G.flags)),
     letters:JSON.parse(JSON.stringify(s.letters||{})),items:JSON.parse(JSON.stringify(s.items||[]))};
   G.hint = progressHint();
-  logLine("Resumed at "+(s.label||s.scene)+" (Save "+(index+1)+").","save");
-  if (G.flags.won && G.scene === "lastpage") showEnding();
+  updateStory();
+  logLine("Resumed at "+label+" (Save "+(index+1)+").","save");
 }
 function applySnapshot(s) {
   clearStoryFlags();
@@ -2588,13 +2639,15 @@ function applySnapshot(s) {
   // Keep cleared rooms in older saves. Only the four redesigned boards need new coordinates.
   if(s.flags&&s.flags.caveOpen&&!Object.prototype.hasOwnProperty.call(s.flags,"caveWordSolved")) G.flags.caveWordSolved=true;
   const board = PUSH_SCENES[s.scene];
-  const changedLayout = !s.flags?.readings && (Boolean(board?.destinations) || s.scene === "lastpage");
+  const completedLastPage = s.scene === "lastpage" && G.flags.won;
+  if (completedLastPage && !ENDINGS[G.flags.ending]) G.flags.ending = resolveEnding(G.flags);
+  const changedLayout = completedLastPage || (!s.flags?.readings && (Boolean(board?.destinations) || s.scene === "lastpage"));
   if (changedLayout && board.destinations) G.flags[board.flag] = false;
   refreshSceneFlags();
   INV.letters = JSON.parse(JSON.stringify(s.letters || {}));
   INV.items = JSON.parse(JSON.stringify(s.items || []));
   G.deaths = s.deaths || 0;
-  setScene(s.scene);
+  setScene(completedLastPage ? G.flags.ending : s.scene);
   if (!changedLayout && G.grid && Array.isArray(s.gridBoxes)) for(const saved of s.gridBoxes) {
     const b=objects.find(o=>o.boxId===saved.id);
     if(b&&saved.word) { b.word=saved.word;setBlockCell(b,saved.c,saved.r); }
@@ -2620,6 +2673,7 @@ function applySnapshot(s) {
 }
 function showTitle() {
   G.ui = "title";
+  document.getElementById("story").classList.remove("epilogue");
   document.getElementById("storySetup").style.display="none";
   document.getElementById("customNext").style.display="none";
   const slots=readSaveSlots(),s=slots.filter(Boolean).sort((a,b)=>(b.savedAt||0)-(a.savedAt||0))[0];
@@ -2699,11 +2753,11 @@ const STORY_MARKS = {
 };
 const ENDINGS = {
   mend:    { title:"Mend", omen:"A line that rain took from the first leaf begins to show through again.",
-             text:"You open the book at the little room. Its washed-out line has dried legibly. Someone has set a second cup beside the bed. You leave the cover open to dry in the sun." },
+             text:"Sun falls across the bed where you woke. Along the sill, in the first reader’s hand, the line the rain took is legible again. There are two saucers." },
   rewrite: { title:"Rewrite", omen:"A line in fresh handwriting appears below the first reader’s last line.",
-             text:"You open the book at the little room. There is a door in the wall where you remember a window. From the other side a child asks how to spell her first sentence. You pass the pencil through." },
+             text:"Yesterday there was a window here. Today a child leans through a doorway, holding a slip torn from the margin. “I know the first word,” she says." },
   erase:   { title:"Erase", omen:"The ink lifts cleanly from the last leaf. The paper underneath is whole.",
-             text:"You open the book at the little room. A clean leaf lies on the desk. For once, the book lets the empty space stay empty. You put down the pencil. Outside, the tide turns." }
+             text:"At low tide you carry the desk to the open window. A sheet is caught under the pencil. The sea has rubbed the old writing clean away." }
 };
 function journeyMarks(flags) {
   const marks = [];
@@ -2722,8 +2776,8 @@ function resolveEnding(flags) {
   const most = Math.max(...Object.values(count));
   return marks.find(mark => count[mark.ending] === most).ending;
 }
-function showEnding() {
-  const ending = ENDINGS[G.flags.ending];
+function showEpilogueNotes() {
+  const ending = ENDINGS[G.scene];
   document.getElementById("endingTitle").textContent = ending.title;
   document.getElementById("endingText").textContent = ending.text;
   const memories = document.getElementById("endingMemories");
@@ -2733,19 +2787,17 @@ function showEnding() {
     line.textContent = mark.memory;
     memories.append(line);
   }
-  G.ui = "ending";
-  const page = document.getElementById("ending");
-  page.style.display = "flex";
-  page.scrollTop = 0;
-  document.getElementById("endingTitle").focus({preventScroll:true});
+  const notes = document.querySelector("#ending details");
+  notes.open = false;
+  notes.hidden = memories.childElementCount === 0;
+  document.querySelector("#ending .leaf").scrollTop = 0;
 }
 function endGame() {
   if (G.flags.won || G.scene !== "lastpage" || sentenceNow() !== PUSH_SCENES.lastpage.correct) return;
   G.flags.won = true;
-  G.hint = progressHint();
   logLine("The book comes home.", "save");
-  persistSave("the last page");
-  showEnding();
+  enterScene(G.flags.ending);
+  persistSave(PLACE[G.scene]);
 }
 
 /* ---------- the vertical wall's hole (the o cell) ---------- */
@@ -3338,6 +3390,9 @@ const PALETTE = {
   margin:  { bg:"#f0e9e2", mark:"VOICE" },
   blot:    { bg:"#f4e8e5", mark:"BLOT" },
   lastpage:{ bg:"#f1eee2", mark:"" },
+  mend:    { bg:"#f6efdb", mark:"" },
+  rewrite: { bg:"#efebf2", mark:"" },
+  erase:   { bg:"#e9f0ed", mark:"" },
 };
 const T = { t: 0, last: 0, fade: 0, flash: 0, flashColor: INK, motes: [], trail: [], swordSlash:null, fireBurn:null,
             walkPhase:0, walkIntensity:0, walkDx:0, walkDy:0,
@@ -3371,6 +3426,99 @@ function palette() {
   return PALETTE[G.scene] || PALETTE.village;
 }
 function line(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); }
+function drawTeaCup(x, y, steaming, t) {
+  ctx.save(); ctx.translate(x,y);
+  ctx.strokeStyle="#765641"; ctx.fillStyle="#fffae8"; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.ellipse(1,6,28,4,0,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(19,-11,8,7,0,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(-18,-19); ctx.lineTo(18,-19); ctx.quadraticCurveTo(17,5,0,4);
+  ctx.quadraticCurveTo(-16,4,-18,-19); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#a47a55"; ctx.beginPath(); ctx.ellipse(0,-18,16,3,0,0,Math.PI*2); ctx.fill();
+  if (steaming) {
+    ctx.strokeStyle="#977e65"; ctx.lineWidth=1.4;
+    for (let i=0;i<2;i++) {
+      const phase=(t*.32+i*.5)%1, y0=-25-phase*18;
+      ctx.globalAlpha=.65*Math.sin(Math.PI*phase);
+      ctx.beginPath(); ctx.moveTo(-5+i*10,y0); ctx.bezierCurveTo(4+i*10,y0-6,-12+i*10,y0-12,-4+i*10,y0-18); ctx.stroke();
+    }
+  }
+  ctx.restore();
+}
+function drawSunlitRoom(settled, t) {
+  ctx.fillStyle="#e9d9a9"; ctx.fillRect(705,84,149,156);
+  ctx.fillStyle="#f9edc4"; ctx.fillRect(712,91,135,142);
+  ctx.fillStyle="#d7ac62"; ctx.beginPath(); ctx.arc(813,127,22,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle="#c5bb98"; ctx.beginPath(); ctx.moveTo(712,208); ctx.quadraticCurveTo(779,170,847,204);
+  ctx.lineTo(847,233); ctx.lineTo(712,233); ctx.fill();
+  ctx.strokeStyle="#947e5b"; ctx.lineWidth=3; ctx.strokeRect(710,89,139,146);
+  line(777,90,777,235); line(710,161,849,161); line(697,240,860,240);
+  ctx.fillStyle="#e9dfbf"; ctx.beginPath(); ctx.moveTo(713,244); ctx.lineTo(848,244);
+  ctx.lineTo(888,364); ctx.lineTo(663,364); ctx.fill();
+  ctx.fillStyle="#ba9a73"; ctx.fillRect(680,385,206,6);
+  ctx.strokeStyle="#967955"; ctx.lineWidth=2; line(692,391,688,433); line(874,391,878,433);
+  drawTeaCup(734,378,true,t);
+  if (settled) drawTeaCup(823,378,true,t+.8);
+  else {
+    ctx.strokeStyle="#9b8269"; ctx.lineWidth=1.5;
+    ctx.beginPath(); ctx.ellipse(823,384,28,4,0,0,Math.PI*2); ctx.stroke();
+  }
+}
+function drawMarginDoor(settled, t) {
+  ctx.fillStyle="#c6b7cb"; ctx.fillRect(718,166,121,215);
+  ctx.fillStyle="#fffae8"; ctx.fillRect(726,174,105,203);
+  ctx.strokeStyle="#76647a"; ctx.lineWidth=2; ctx.strokeRect(718,166,121,215);
+  const edge=settled?883:854, lift=settled?20:10;
+  ctx.fillStyle="#d9c8ce"; ctx.beginPath(); ctx.moveTo(837,167); ctx.lineTo(edge,167-lift);
+  ctx.lineTo(edge,382+lift); ctx.lineTo(837,381); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle="#795a66"; ctx.beginPath(); ctx.arc(edge-5,279,2.5,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle="#a4909d"; line(702,385,853,385); line(689,392,861,392);
+  ctx.save(); ctx.translate(777,260+Math.sin(t*1.2)*1.7); ctx.rotate(-.07);
+  ctx.fillStyle="#fffdf6"; ctx.fillRect(-61,-26,122,52);
+  ctx.strokeStyle="#a69aab"; ctx.lineWidth=1.3; ctx.strokeRect(-61,-26,122,52);
+  line(-48,11,48,11);
+  if (settled) {
+    ctx.font='italic 22px Georgia,serif'; ctx.fillStyle="#59415e"; ctx.textAlign="center";
+    ctx.fillText("We begin.",0,6);
+  }
+  ctx.restore();
+}
+function drawTidalDesk(settled, t) {
+  ctx.save(); ctx.beginPath(); ctx.rect(695,114,190,130); ctx.clip();
+  ctx.fillStyle="#dce7dd"; ctx.fillRect(695,114,190,130);
+  ctx.fillStyle="#b4ceca"; ctx.fillRect(695,176,190,68);
+  const drift = settled ? .65 : -.65;
+  for (let row=0;row<5;row++) {
+    ctx.strokeStyle=row%2?"#e9f0df":"#8aaead"; ctx.lineWidth=1.6; ctx.beginPath();
+    for (let x=690;x<=892;x+=4) {
+      const y=184+row*13+Math.sin(x*.033+t*drift+row)*2.8;
+      if (x===690) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+  ctx.strokeStyle="#809995"; ctx.lineWidth=2; line(691,246,890,246);
+  ctx.fillStyle="#cbbda4"; ctx.beginPath(); ctx.moveTo(714,315); ctx.lineTo(861,315);
+  ctx.lineTo(892,382); ctx.lineTo(686,382); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle="#8e826c"; line(686,382,892,382); line(699,383,696,426); line(878,383,881,426);
+  ctx.save(); ctx.translate(786,344); ctx.rotate(-.08);
+  ctx.fillStyle="#fffdf6"; ctx.fillRect(-49,-20,98,40); ctx.strokeStyle="#aaab99"; ctx.lineWidth=1; ctx.strokeRect(-49,-20,98,40);
+  ctx.restore();
+  ctx.strokeStyle="#a39275"; line(742,373,831,373);
+  ctx.save(); ctx.translate(settled?786:795,settled?371:338); ctx.rotate(settled?0:-.38);
+  ctx.strokeStyle="#796247"; ctx.lineWidth=4; line(-29,0,29,0);
+  ctx.fillStyle="#464536"; ctx.beginPath(); ctx.moveTo(-34,0); ctx.lineTo(-28,-2); ctx.lineTo(-28,2); ctx.fill(); ctx.restore();
+}
+function drawEpilogueScene() {
+  const ending=ENDINGS[G.scene], board=PUSH_SCENES[G.scene], settled=Boolean(blockAt(0)), t=T.t/1000;
+  ctx.save();
+  ctx.fillStyle=RED; ctx.textAlign="left"; ctx.font="bold 13px ui-monospace,monospace";
+  ctx.fillText("EPILOGUE  /  "+ending.title.toUpperCase(),GX0,59);
+  ctx.fillStyle=INK; ctx.font=`bold 36px ${FONT}`; ctx.fillText(board.title,GX0,107);
+  if (G.scene==="mend") drawSunlitRoom(settled,t);
+  else if (G.scene==="rewrite") drawMarginDoor(settled,t);
+  else drawTidalDesk(settled,t);
+  ctx.restore();
+}
 function drawSceneScenery() {
   const scene=G.scene;
   ctx.save();ctx.globalAlpha=0.2;ctx.fillStyle="#71816a";ctx.strokeStyle="#71816a";ctx.lineWidth=2;
@@ -3460,9 +3608,9 @@ function drawAmbientMotion() {
 }
 function paintBackdrop(p, dt) {
   ctx.fillStyle = p.bg; ctx.fillRect(0, 0, W, H);
-  drawSceneScenery();
-  drawAmbientMotion();
-  if (!G.room) {                                 // outdoors: one ruled horizon, like a page divider
+  if (ENDINGS[G.scene]) drawEpilogueScene();
+  else { drawSceneScenery(); drawAmbientMotion(); }
+  if (!G.room && !ENDINGS[G.scene]) {             // outdoors: one ruled horizon, like a page divider
     ctx.save();
     ctx.strokeStyle = FAINT; ctx.globalAlpha = 0.55; ctx.lineWidth = 1;
     ctx.setLineDash([10, 8]);
@@ -3492,7 +3640,9 @@ function paintBoundary(p) {
   if (G.grid) {
     const x=GX0,y=GY0,r=GX0+GCOLS*GCELL,b=GY0+GROWS*GCELL, gap0=GY0+2*GCELL, gap1=gap0+GCELL;
     ctx.save();ctx.strokeStyle="#6f6a5c";ctx.globalAlpha=0.65;ctx.lineWidth=1.6;
-    line(x,y,r,y);line(x,b,r,b);line(x,y,x,b);line(r,y,r,gap0);line(r,gap1,r,b);
+    line(x,y,r,y);line(x,b,r,b);line(x,y,x,b);
+    if (ENDINGS[G.scene]) line(r,y,r,b);
+    else { line(r,y,r,gap0);line(r,gap1,r,b); }
     ctx.restore();return;
   }
   const m = 26, r = W - m, b = H - m;
@@ -3941,7 +4091,7 @@ window.game = {
     G.deaths = 0; G.save = null; G.held = null;activeSaveSlot=null;latestSessionSnapshot=null;
     document.getElementById("storyLog").innerHTML = "";
     document.querySelector("#dialog .panel").className = "panel";
-    ["ending", "dialog", "input", "wordle", "craft", "cross", "saves", "storySetup", "customNext"].forEach(id =>
+    ["dialog", "input", "wordle", "craft", "cross", "saves", "storySetup", "customNext"].forEach(id =>
       document.getElementById(id).style.display = "none");
     document.getElementById("saveToast").style.display="none";
     hideTitle();
@@ -4209,7 +4359,7 @@ window.game = {
     ok("41 The ending is bound before the last page opens",boundKind==="mend"&&G.scene==="lastpage"&&!G.flags.won&&G.flags.ending===boundKind);
     const cleanPage = objects.filter(o=>o.movable).length===1 && !objects.some(o=>o.interact) && SLOTS.length===1;
     this.step(0,1);
-    ok("42 One push of HOME reveals all five earlier choices",cleanPage&&G.flags.won&&G.ui==="ending"&&
+    ok("42 One push of HOME opens the playable Mend room with five memories",cleanPage&&G.flags.won&&G.scene==="mend"&&G.ui==="none"&&
       document.getElementById("endingTitle").textContent==="Mend"&&document.querySelectorAll("#endingMemories li").length===5);
 
     // Use the actual word boards to make all five decisions on two more routes.
@@ -4229,13 +4379,29 @@ window.game = {
       this.step(0,1);
       ok(kind==="rewrite"?"43 Sharing the key, charting the channel and singing a new tune earn Rewrite":
         "44 Removing the wolf, fading the arrow and returning the letter earn Erase",
-        pageBeforeFinale.flags.ending===kind&&G.flags.won&&G.flags.ending===kind&&
+        pageBeforeFinale.flags.ending===kind&&G.flags.won&&G.flags.ending===kind&&G.scene===kind&&G.ui==="none"&&
         document.getElementById("endingTitle").textContent===ENDINGS[kind].title);
     }
     this.reset(); setScene("forest"); this.place("slay",0); this.hideDialog();
     placePlayerCell(9,2); this.switchCase(); await new Promise(r=>setTimeout(r,320)); this.hideDialog();
     ok("45 The slay branch leaves a mark and the freed lion clears the road",
       G.flags.mercy===false&&G.flags.mercyChosen&&G.flags.lionFreed&&G.flags.wolfGone&&this.previewEnding()==="erase");
+    for (const [kind,dy,pull,label] of [
+      ["mend",1,false,"46 A second cup steams in the Sunlit Room"],
+      ["rewrite",-1,false,"47 The child receives the pencil in the Door in the Margin"],
+      ["erase",1,true,"48 Drawing the pencil off the leaf settles the Tidal Desk"]
+    ]) {
+      this.reset();
+      G.flags.ending=kind;
+      setScene("lastpage");
+      this.step(0,1);
+      const room=PUSH_SCENES[kind];
+      const arrived=G.scene===kind&&G.pc.c===room.start[0]&&G.pc.r===room.start[1]&&this.persisted.scene===kind;
+      gridStep(0,dy,pull); gridStep(0,dy,pull);
+      const settled=sentenceNow()===room.correct&&G.hint===room.success;
+      restartGridScene();
+      ok(label,arrived&&settled&&!blockAt(0)&&G.flags.won&&G.flags.ending===kind);
+    }
     this.reset();
     return res;
   },
@@ -4250,8 +4416,7 @@ document.getElementById("btnSwitch").onclick = () => {
 };
 document.getElementById("btnPick").onclick = crossSubmit;
 document.getElementById("endingReturn").onclick = () => {
-  document.getElementById("ending").style.display = "none";
-  showTitle();
+  if (G.ui === "none") showTitle();
 };
 document.getElementById("btnNew").onclick = startNewGame;
 document.getElementById("btnContinue").onclick = continueGame;

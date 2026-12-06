@@ -38,7 +38,7 @@ The first Ctrl+S opens the save selector. After loading a slot, Ctrl+S quick-sav
 
 The opening chapter teaches the controls as part of i's story across six scenes. In the little room, push the chest-word out of its first sentence, then hold X and draw it down into the red blank. The clearing teaches whole-word gathering before the sword, loose letters, crafting, and combining materials. At the smithy, F cuts the nearest end-letter and opens the crossword; the sentence gate teaches word order, linked words, and R to restore a tangled line. In the Binding Room, reverse four words and cut WORDS from WORLD and SUN to read the first margin note. In the Cinder Room, gather F-I-R-E, craft FIRE, and burn W from `wheat` to reveal `heat`. Ctrl+S keeps a copy of the journey.
 
-The campaign has 17 scenes across 11 chapters, including Chapter 0. Later chapters reveal hints after 30 and 60 seconds of active play. Five decisions made on the boards themselves shape the ending. The last scene takes a single push.
+The campaign has 17 puzzle scenes across 11 chapters, including Chapter 0. Later chapters reveal hints after 30 and 60 seconds of active play. Five decisions made on the boards shape the ending. After the final puzzle, each run visits one of three playable epilogues.
 
 ## Story route
 
@@ -52,7 +52,7 @@ The campaign has 17 scenes across 11 chapters, including Chapter 0. Later chapte
 - **Chapter 7 · The Paper Bridge:** Push PLANK, cut K to make PLAN, and complete the paper/pen crossword.
 - **Chapter 8 · The Glass Library and Name Margin:** Place TRUTH on the public shelf or return the witness’s signed letter to her family. Solve the TRUTH lock. Leaving the library binds the ending. In the margin, restore “Let another voice write the name” and open the VOICE lock.
 - **Chapter 9 · The Blot Field:** Lowercase and split BLOT, then rearrange its letters into BOLT to pin the page back into the book.
-- **Chapter 10 · The Last Page:** Push HOME down one space to complete “The book comes home.” The epilogue shows the ending bound in Chapter 8 and recalls the choices from this run.
+- **Chapter 10 · The Last Page** — Push HOME down one space to complete “The book comes home.” You arrive in the epilogue chosen by your earlier actions.
 
 ### How the book remembers
 
@@ -66,7 +66,13 @@ Each decision counts once. The ending with the most marks wins. If two endings t
 | Cave | Repeat “the cave sings” | Sing “sings cave the” | |
 | Library | File the signed account | | Return it to the family |
 
-In **Mend**, the washed-out first line reappears. In **Rewrite**, a new door opens in the little room. In **Erase**, the book can hold a clean leaf without trying to fill it.
+| Ending | Room | What you can do there |
+|---|---|---|
+| Mend | The Sunlit Room | Push CUP down onto the empty saucer. Two cups steam on the sill, and someone draws up a chair. |
+| Rewrite | The Door in the Margin | Push PENCIL up to the child on the other side of the door. She writes “We begin.” |
+| Erase | The Tidal Desk | Hold X and step down to pull PENCIL off the leaf. It settles in its groove as the tide turns. |
+
+The campaign is complete when you enter the room. You can linger, read **Choices from the road**, save with Ctrl+S, or return to the title.
 
 ## Audio and checks
 
@@ -78,4 +84,4 @@ To run the built-in playthrough, open the browser developer console and run:
 await game.testPlaythrough()
 ```
 
-The built-in playthrough covers 17 campaign scenes and 45 campaign behaviors. The game uses Canvas 2D and has no JavaScript library dependencies.
+The built-in playthrough checks 48 behaviors across the 17 campaign puzzles and three epilogue rooms. The game uses Canvas 2D and has no JavaScript library dependencies.
