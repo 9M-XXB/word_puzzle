@@ -1,153 +1,255 @@
 # The Letter i · The Night Register
 
-[Play the game in your browser](https://9m-xxb.github.io/word_puzzle/)
+**[Play in your browser](https://9m-xxb.github.io/word_puzzle/)** · [Chapter walkthrough](#the-route) · [Ending guide (spoilers)](#how-the-book-chooses-an-ending)
 
-On flood night, the town counted one boat. A chipped cup has six scratches underneath it. A girl named Nell recognizes them as the marks her father made for suppers sent out after the town register closed. Now someone has bolted the door of a house the register calls empty.
+On flood night, the town counted one boat. A chipped cup has six scratches underneath it. Nell recognizes the marks her father made for suppers sent out after the clerk closed his register. Across the lane, someone is bolting the door of a house the register calls empty.
 
-You play as the lowercase letter **i**. The fixed words of each sentence form the walls. Push a loose word out of its old line, draw it toward you, or change one of its letters to give another sentence a new meaning. Nell follows the story you uncover through the village, the woods, the tower, and down to the river.
+You play as the lowercase letter **i**. The words printed on the page form its walls. Push a loose word into a blank in another sentence, pull it back to try a different reading, or use the wooden sword to change what the word means. At the shore, *wind* forms the ferry’s sail and *tide*, *ebb* and *wake* move under the board. A gentle score accompanies the journey.
 
-The campaign has **11 chapters, 53 puzzle rooms and six playable endings**. Eighteen rooms also have a playable reverse side. The design target for a first journey, including reading and solving, is **about three hours**. That estimate awaits first-time human playtesting. A player who knows the answers can finish faster.
+The campaign spans **11 chapters (0–10) and 53 puzzle rooms**. Eighteen rooms have a second playable puzzle on the reverse of the page. Eleven decisions lead to **six playable endings**. One first-time journey is designed to take **about three hours**. That target still awaits a timed first-time playthrough.
 
 ## Controls and saves
 
-| Input | Action |
+| Input | In the campaign |
 |---|---|
-| Arrows or WASD | Walk one cell. Step into a word to push it, or into a touching row to push the row. |
-| Hold X and move | Draw a word directly behind you into the space you leave. |
-| F | Interact with a nearby word, witness a decision at SEAL, or speak at RECORD. Before the sword, collect whole words. Afterward, ordinary sources give the nearest end letter. Puzzle-specific sources give the required letter. |
-| E | Open materials, craft an item, or combine materials. |
-| Shift | Change the case of a nearby story word when the scene allows it. |
-| R | Restore the current board. On the reverse of a leaf, replay that side. |
-| Ctrl+S | Choose one of four slots on the first save. Further saves go to the same slot. |
-| Enter or Esc | Answer, advance, or leave the current panel. |
+| Arrows or WASD | Step one cell. Walk into a loose word to push it. A line of touching words moves together when there is room ahead. |
+| Hold X and move | Pull the word directly behind you into the cell you leave. |
+| F | Interact. Before crafting the wooden sword, gather a whole source word. With the sword, cut from the end nearest you. Marked sources yield their required letters. |
+| E | Open Materials to craft items or combine them. |
+| Shift | Change the case of a nearby story word. |
+| R | Reset the current board. If you have turned a page over, reset that side. |
+| Ctrl+S or Cmd+S | Choose one of four slots on your first save. Subsequent saves update that slot and show “Progress saved.” |
+| Enter or Esc | Confirm an answer or dismiss a panel when prompted. |
 
-Leave a solved room through the opening on the right, halfway down the board. After Chapter 0, hints appear at 30 and 60 seconds of active play. A two-sided room reveals its reverse at the east passage. A saved game remembers the current side, word positions and unlocked hints. Saves live in this browser on this site.
-
-## The route
-
-| Chapter | Story |
-|---|---|
-| 0 · The little room | A chest has slipped from a sentence. Recover the marked cup’s story, make a wooden sword, read the first reader’s note and coax heat from a ruined fire. |
-| 1 · The village | Nell and the baker count six missing suppers. A quilt and the nail holes on a doorpost lead to the first resident the official register overlooked. |
-| 2 · The forest | Mooring pegs, two sets of footprints, a cub and a brass button trace the passengers’ route. The wolf and the caged lion outlast the story the town told about them. |
-| 3 · The tower | The keeper signed the count before her pencil snapped. The bell rope and the tower key give the town two different ways to share the watch. |
-| 4 · The dragon’s page | The dragon held wet paper up to the sun. Beneath its wrapper is the muddy outline of a second boat. Its date can belong to a named ledger or travel on a loose slip. |
-| 5 · The shore | The cook reconstructs the ferry seats from a single wet blanket. A carpenter has wood for one roof. A corrected chart and a baby’s cry place the second departure after the bell. |
-| 6 · The cave | A washing song leads Nell to a shelf where the six slept. The first reader left room for each passenger to say whether their name could be printed. |
-| 7 · The bridge | Kit carries his mother’s signed account inside his coat. The ferryman, a telegraph operator and a needle crossing a paper gorge help him reach the library. |
-| 8 · The library | The clerk separates the original list from a later copy. A passenger speaks, Kit opens his mother’s envelope, and the book binds the ending as you enter the Name Margin. |
-| 9 · The blot field | From the reverse of the page Nell can see the journey from the boat. Her mother’s handwriting confirms that all six reached shelter. Stitch the corrected account into the book. |
-| 10 · The last page | Push HOME down once. The completed book opens into the ending your earlier decisions earned. |
-
-<details>
-<summary>Room-by-room solutions and the six endings (spoilers)</summary>
-
-### Chapter 0
-
-| Room | How to clear it |
-|---|---|
-| The Little Room | Push CHEST up, then stand below it and hold X while stepping down to draw it into the lower blank. Collect the other chest’s loose letters with F, solve CHEST, take the key, and use Shift beside the door. |
-| The Clearing | Set WOOD in the lower line. Gather both sources of wood and the loose S and R. Craft SWORD and WOOD, then combine them into the wooden sword. |
-| The Ruined Smithy | Place IRON. Cut letters from the available words and solve the ANVIL / IRON crossword by the door. |
-| The Sentence Gate | Turn DOOR OPENS KEY into KEY OPENS DOOR. Use the middle lane for the exchange. |
-| The Binding Room | Restore THE BOOK REMEMBERS ITS READER. Cut the letters for WORDS from WORLD and SUN and use them at the note. |
-| The Cinder Room | Place WHEAT. Use F at FLINT for F and I, and at EMBER for R and E. Craft FIRE, then use F beside WHEAT to reveal HEAT. |
-
-### Chapters 1–10
-
-Enter the listed words in blank order. For a RECORD, read the restored line, stand beside RECORD and enter the answer. A SEAL can be revised until you leave that board.
-
-| Chapter | Room | Solution |
-|---|---|---|
-| 1 | The Bread Line | BOWLS · LOAVES. At RECORD answer **SIX**. |
-| 1 | Wet Laundry | SHEET · LINE. Draw SHEET with X. |
-| 1 | The Spare Bed | Move BED into one of two lines (family bed or common hall). Confirm at SEAL. |
-| 1 | The Locked Address | CLERK · KEY. At RECORD answer **FOUR**. |
-| 1 | ↳ The Brass Plate (reverse) | BRASS · WOOD · NAILS. Draw BRASS with X. |
-| 1 | The Village of i | Push KEY to the left of the small o. Stand beside the o, press Shift, and push the key through the opening into its blank. |
-| 2 | Peg Orchard | OAK · ELM · ASH. At RECORD answer **ASH**. |
-| 2 | The Quiet Snare | Set SCARE in the CARE blank. Use F beside it. Finish CARE · YOUNG. |
-| 2 | The Track Book | TOE · HEEL. At RECORD answer **UPHILL**. |
-| 2 | ↳ Under the Tracing (reverse) | ADULT · CHILD · BANK. Draw CHILD with X. |
-| 2 | The Warm Coat | COAT · CUB. Draw COAT with X. |
-| 2 | The Dark Forest | Place SPARE or SLAY. Use Shift beside the caged lion to free it and clear the wolf. |
-| 3 | The Bell Cord | Move BELL into one of two lines (keeper or village). Confirm at SEAL. |
-| 3 | The Split Stair | OAK · TREADS. Push a touching pair together. Draw TREADS with X. |
-| 3 | The Night Watch | DUSK · DAWN · NOON. At RECORD answer **MILK**. |
-| 3 | ↳ The Three Strikes (reverse) | LAMP · CART · PIN. At RECORD answer **PIN**. |
-| 3 | The Carbon Copy | SHEET · COPY. Draw COPY with X. |
-| 3 | ↳ The Pencil Groove (reverse) | PAPER · MARKS · PENCIL. Push a touching pair together. |
-| 3 | The Dragon’s Tower | Place KEY for the keeper or the town. Answer GOLD at the chest, collect the key and unlock the door. |
-| 4 | The Solarium | LIGHT · SHADE. At RECORD answer **MUD**. |
-| 4 | ↳ The Drying Rack (reverse) | GLASS · PAGE · CLOTH. Draw CLOTH with X. |
-| 4 | The Scorched Edge | Set SHEATH in the HEAT blank. Use F beside it with the cinder coal. Finish HEAT. |
-| 4 | The Date Stamp | Move DATE into one of two lines (ledger or loose slip). Confirm at SEAL. |
-| 4 | The Folded Sky | SUN · PAGE. At RECORD answer **DRAGON**. |
-| 4 | ↳ A View from Below (reverse) | SUN · HIDES · WING. Push a touching pair together. |
-| 4 | The Dragon’s Page | Put the loose i into the lower sentence. Stand by DRAGON and press Shift. |
-| 5 | The Ferry Seats | SCRIBE · COOK · CHILD. At RECORD answer **COOK**. |
-| 5 | ↳ The Blanket Hem (reverse) | CHILD · COOK · SCRIBE. Draw CHILD with X. |
-| 5 | The Dry Shed | Move ROOF into one of two lines (seed stores or guest hall). Confirm at SEAL. |
-| 5 | The False Sounding | Place SHOAL, use F to cut S, then rearrange the four loose letters as H A L O. |
-| 5 | The Second Boat | BOAT · BELL. At RECORD answer **MOTHER**. |
-| 5 | ↳ After the Bell (reverse) | BELL · CRY · OARS. At RECORD answer **CRY**. |
-| 5 | The Shore of Erasure | Put LIGHT in the channel or warning sentence. Cut the letters of LIGHT from LAMP and SIGHT and open the tide lock. |
-| 6 | The Breathing Stone | Set STONE in the TONE blank. Use F beside it. Finish TONE · NOTE. |
-| 6 | The Half Refrain | LA · LO. Draw LA with X. |
-| 6 | The Children's Verse | WAKE · RAIN · SLEEP. At RECORD answer **W**. |
-| 6 | ↳ The Answering Line (reverse) | CHILD · SINGS · WALL · HOME. Push a touching pair together. |
-| 6 | The Listening Seat | READER · BOOK. At RECORD answer **NAMES**. |
-| 6 | ↳ The Thumbprint (reverse) | ASKING · STAMP · NAMES. Draw ASKING with X. |
-| 6 | The Echo Cave | Arrange THE CAVE SINGS or SINGS CAVE THE. Collect the letters of STONE and answer the echo lock. |
-| 7 | The Needle Ferry | EYE · ROPE. Draw ROPE with X. |
-| 7 | ↳ The Return Crossing (reverse) | NEEDLE · DRAWS · THREAD · BACK. Push a touching pair together. Draw NEEDLE with X. |
-| 7 | The Public Wire | Move WIRE into one of two lines (single post or both posts). Confirm at SEAL. |
-| 7 | The Return Ticket | READER · BOAT. At RECORD answer **EMPTY**. |
-| 7 | The Splice | Set SPEAR in the PEAR blank. Use F beside it. Finish CORD · THREAD · PEAR. |
-| 7 | ↳ The Load Test (reverse) | LIFT · LASH · TEST · LOWER. At RECORD answer **TEST**. |
-| 7 | The Paper Bridge | Place PLANK. Use the wooden sword to remove K and reveal PLAN. Gather letters and solve the PAPER / PEN crossword. |
-| 8 | The Coat Pocket | QUAY · LANE · HILL. At RECORD answer **LIBRARY**. |
-| 8 | ↳ The Journey Home (reverse) | HILL · LANE · QUAY. Draw QUAY with X. |
-| 8 | The Unnamed Voice | Move VOICE into one of two lines (signed or anonymous account). Confirm at SEAL. |
-| 8 | The Duplicate Shelf | LIST · SLIP · COPY. At RECORD answer **COPY**. |
-| 8 | ↳ The Carbon Sandwich (reverse) | LIST · SLIP · SHEET · COPY. At RECORD answer **COPY**. |
-| 8 | The Errata Desk | VOICE · NAME. At RECORD answer **SMALL**. |
-| 8 | ↳ The First Reader's Rule (reverse) | ASK · LATER · PRINT · NAMES. Push a touching pair together. |
-| 8 | The Glass Library | Set TRUTH in the shelf or family line. Cut the letters from RUST and HAT and answer TRUTH. |
-| 8 | The Name Margin | Restore “Let another voice write the name.” Gather VOICE and open the margin lock. |
-| 9 | The Unstitched Leaf | BOTH · EDGES. Push a touching pair together. |
-| 9 | ↳ The Seam Allowance (reverse) | THREAD · TAKES · NEEDLE · THROUGH. Push a touching pair together. Draw THREAD with X. |
-| 9 | The Downstroke | Set SCAR in the CAR blank. Use F beside it. Finish CAR · WOOD. |
-| 9 | The Reverse Side | BOAT · SHORE. At RECORD answer **BUTTON**. |
-| 9 | ↳ Lights Astern (reverse) | BELL · LAMP · MOON · SUN. At RECORD answer **LAMP**. |
-| 9 | The Binder’s Thumb | INK · THREAD · WAX. Draw WAX with X. |
-| 9 | ↳ The Last Erratum (reverse) | Set KEEPS in the KEEP blank. Use F beside it. Finish PEOPLE · KEEP · BOOK · SAFE. |
-| 9 | The Blot Field | Set BLOT in the line, use Shift to lowercase it, then F to split it. Push the four letters into B O L T. |
-| 10 | The Last Page | Stand above HOME and push down once. |
-
-### How the book chooses an ending
-
-Five choices cast votes. Spare the wolf, give the key to the keeper, repeat the cave refrain, or file the signed account to vote for **Mend**. Share the key, chart the channel, or sing the new verse to vote for **Rewrite**. Slay the wolf, fade the false arrow, or return the letter to the family to vote for **Erase**. The largest count wins. For a tie, the earliest vote for either tied ending decides.
-
-Six other decisions happen in pairs. Both halves of a pair must agree for the corresponding ending to change. The chapter numbers below identify where each half is decided.
-
-| Ending | Earlier choices | Playable last gesture |
-|---|---|---|
-| Mend · The Sunlit Room | Mend wins and the hall has only one or neither of the two provisions below. | Set CUP on the second saucer. Someone draws up a chair. |
-| Shelter · The Night Kitchen | Mend wins, the hall receives the bed (Ch. 1), and guests receive the roof (Ch. 5). | Pull TABLE down. Six wet coats hang beside the stove. |
-| Rewrite · The Door in the Margin | Rewrite wins and the two banks lack the complete bell-and-wire connection below. | Push PENCIL up through the doorway. The child writes the opening line. |
-| Relay · The Upriver Station | Rewrite wins, the village receives the bell (Ch. 3), and both posts share the wire (Ch. 7). | Push CALL up. An answer comes back from the next boat. |
-| Erase · The Tidal Desk | Erase wins and the anonymous account lacks one or both protections below. | Draw PENCIL down into its groove. The empty sheet stays by the tide. |
-| Witness · The Listening Room | Erase wins, the date goes on a loose slip (Ch. 4), and the passenger speaks anonymously (Ch. 8). | Push HEARD down. Her account is recorded and the signature line stays open. |
-
-The final gesture in each epilogue is optional. The room also lets you reread the decisions that brought you there.
-
-</details>
+Leave a solved room through the opening halfway down its right edge. In Chapters 1–10, the right panel offers a clue after 30 seconds of active play and a more explicit hint after 60. Saves belong to the browser and site where you made them. Use **Load game** on the title screen to continue.
 
 ## Create your own story
 
-This separate title-screen mode asks for a story seed, API endpoint and model. It supports OpenAI-compatible Chat Completions, OpenAI Responses, Anthropic Messages and Google Gemini. The model receives the rules, board format and recent history. The game checks that each generated board can be solved before you play it. Use a browser-accessible endpoint or compatible proxy. The API key is remembered only when you choose that option. Ctrl+S in this mode saves to its separate story checkpoint.
+Choose **Create your own story**, select a protocol, enter the endpoint and model ID, then give the model a place, a person or a missing word to start from. The game checks the generated board for a legal solution. After you solve it, you can tell the model what happens on the next page.
+
+The connector supports OpenAI-compatible Chat Completions, OpenAI Responses, Anthropic Messages and Google Gemini. Requests go from the browser to your chosen endpoint, which must allow browser requests or be reached through a compatible proxy. If the endpoint requires a key, you can keep it in memory or choose **Remember** to store it on this device. Ctrl+S in this mode saves to a separate story checkpoint. To continue, reopen **Create your own story** and choose **Resume saved story**.
 
 ## Run locally
 
-Open `game/index.html`, or start the optional launcher with `python3 game/serve.py`. JavaScript, fonts and the gentle synthesized score run locally. The built-in campaign needs no API key. The implementation notes cover the board format and playthrough tests. [Game implementation](game/README.md)
+From the repository root, run `python3 game/serve.py` to open the game on a local server, or open `game/index.html` directly. The built-in campaign needs no API key. [Implementation, testing and publishing](game/README.md)
+
+## The route
+
+Each chapter below contains its story and puzzle solutions. Words separated by · go into the blanks from left to right. At **RECORD**, press F and enter your answer. At **SEAL**, press F to confirm your chosen sentence. You can move the word and seal the other reading until you leave the room. For a reverse-side puzzle, walk through the east opening to turn the page.
+
+<details>
+<summary>Chapter 0 · The Little Room</summary>
+
+Rain has washed a line from the book. Guide the chest out of its sentence and back into place, make a wooden sword, and learn why the first reader left a note in the binding.
+
+| Room | Solution |
+|---|---|
+| The Little Room | Stand below CHEST and push it up once. Hold X and step down until it follows you into the lower blank. Press F at the broken chest to gather CHEST, then F at the placed chest to open its word lock. Enter CHEST, collect the key, and use Shift beside the door. |
+| The Clearing | Place WOOD in the lower line. Gather the two wood sources with F and walk over the loose S and R. At the bench, craft SWORD and WOOD, then combine them into a wooden sword. |
+| The Ruined Smithy | Place IRON. Harvest letters from ANVIL and IRON, then solve the door crossword with ANVIL across and IRON down. |
+| The Sentence Gate | Turn DOOR OPENS KEY into KEY OPENS DOOR. Use the middle lane to exchange the two end words. |
+| The Binding Room | Complete “The book remembers its reader.” Gather W, O, R and D from WORLD and S from SUN. Enter WORDS at the margin note. |
+| The Cinder Room | Collect F and I from FLINT and R and E from EMBER. Craft FIRE, place WHEAT in the blank, then press F beside it to burn away W and reveal HEAT. |
+
+</details>
+
+<details>
+<summary>Chapter 1 · The Village</summary>
+
+Nell and the baker count six missing suppers. A quilt and the nail holes on a doorpost lead to the first resident the official register overlooked.
+
+| Room | Solution |
+|---|---|
+| The Bread Line | BOWLS · LOAVES. At RECORD, answer **SIX**. |
+| Wet Laundry | SHEET · LINE. Draw SHEET at least once with X. |
+| The Spare Bed | Place BED in the upper line for the family or the lower line for the common hall. Confirm at SEAL. |
+| The Locked Address | CLERK · KEY. At RECORD, answer **FOUR**. |
+| ↳ The Brass Plate (reverse) | BRASS · WOOD · NAILS. Draw BRASS at least once with X. |
+| The Village of i | Push KEY to the cell immediately left of the small o. Stand beside the o, press Shift to enlarge it, then guide KEY through the opening into its blank. |
+
+</details>
+
+<details>
+<summary>Chapter 2 · The Dark Forest</summary>
+
+Mooring pegs and two sets of footprints lead Nell to a cub huddled in a coat. A brass ferry button sends her farther down the path to the wolf and the caged lion.
+
+| Room | Solution |
+|---|---|
+| Peg Orchard | OAK · ELM · ASH. At RECORD, answer **ASH**. |
+| The Quiet Snare | Place SCARE in the CARE blank. Press F beside it to cut S. Complete CARE · YOUNG. |
+| The Track Book | TOE · HEEL. At RECORD, answer **UPHILL**. |
+| ↳ Under the Tracing (reverse) | ADULT · CHILD · BANK. Draw CHILD at least once with X. |
+| The Warm Coat | COAT · CUB. Draw COAT at least once with X. |
+| The Dark Forest | Place SPARE or SLAY in the wolf sentence. Stand beside the caged lion and press Shift to free it and clear the path. |
+
+</details>
+
+<details>
+<summary>Chapter 3 · The Dragon’s Tower</summary>
+
+The keeper signed the count before her pencil snapped. The bell rope and the tower key give the town two different ways to share the watch.
+
+| Room | Solution |
+|---|---|
+| The Bell Cord | Place BELL in the upper line for the keeper or the lower line for the village. Confirm at SEAL. |
+| The Split Stair | OAK · TREADS. Push a touching pair in one move. Draw TREADS at least once with X. |
+| The Night Watch | DUSK · DAWN · NOON. At RECORD, answer **MILK**. |
+| ↳ The Three Strikes (reverse) | LAMP · CART · PIN. At RECORD, answer **PIN**. |
+| The Carbon Copy | SHEET · COPY. Draw COPY at least once with X. |
+| ↳ The Pencil Groove (reverse) | PAPER · MARKS · PENCIL. Push a touching pair in one move. |
+| The Dragon's Tower | Place KEY in the keeper’s line or the town’s line. Answer GOLD at the chest and pick up the golden key. |
+
+</details>
+
+<details>
+<summary>Chapter 4 · The Dragon’s Page</summary>
+
+The dragon held wet paper up to the sun. Beneath its wrapper is the muddy outline of a second boat. Its date can belong to a named ledger or travel on a loose slip.
+
+| Room | Solution |
+|---|---|
+| The Solarium | LIGHT · SHADE. At RECORD, answer **MUD**. |
+| ↳ The Drying Rack (reverse) | GLASS · PAGE · CLOTH. Draw CLOTH at least once with X. |
+| The Scorched Edge | Place SHEATH and press F beside it. The coal from the Cinder Room burns the wrapper down to HEAT. |
+| The Date Stamp | Place DATE in the upper line for the ledger or the lower line for a loose slip. Confirm at SEAL. |
+| The Folded Sky | SUN · PAGE. At RECORD, answer **DRAGON**. |
+| ↳ A View from Below (reverse) | SUN · HIDES · WING. Push a touching pair in one move. |
+| The Dragon's Page | Place the loose i in “A humble letter ___ can shrink the dragon.” Stand beside DRAGON and press Shift. |
+
+</details>
+
+<details>
+<summary>Chapter 5 · The Shore of Erasure</summary>
+
+The cook reconstructs the ferry seats from a single wet blanket. A carpenter has wood for one roof. A corrected chart and a baby’s cry place the second departure after the bell.
+
+| Room | Solution |
+|---|---|
+| The Ferry Seats | SCRIBE · COOK · CHILD. At RECORD, answer **COOK**. |
+| ↳ The Blanket Hem (reverse) | CHILD · COOK · SCRIBE. Draw CHILD at least once with X. |
+| The Dry Shed | Place ROOF in the upper line for the seed stores or the lower line for the guests. Confirm at SEAL. |
+| The False Sounding | Place SHOAL and cut S with F. Arrange the four loose letters as H A L O. |
+| The Second Boat | BOAT · BELL. At RECORD, answer **MOTHER**. |
+| ↳ After the Bell (reverse) | BELL · CRY · OARS. At RECORD, answer **CRY**. |
+| The Shore of Erasure | Use LIGHT to chart the channel or fade the false arrow. Gather L from LAMP and the remaining letters from SIGHT. Enter LIGHT at the tide lock. |
+
+</details>
+
+<details>
+<summary>Chapter 6 · The Echo Cave</summary>
+
+A washing song leads Nell to a shelf where the six slept. The first reader left room for each passenger to say whether their name could be printed.
+
+| Room | Solution |
+|---|---|
+| The Breathing Stone | Place STONE in the TONE blank. Press F beside it to cut S. Complete TONE · NOTE. |
+| The Half Refrain | LA · LO. Draw LA at least once with X. |
+| The Children's Verse | WAKE · RAIN · SLEEP. At RECORD, answer **W**. |
+| ↳ The Answering Line (reverse) | CHILD · SINGS · WALL · HOME. Push a touching pair in one move. |
+| The Listening Seat | READER · BOOK. At RECORD, answer **NAMES**. |
+| ↳ The Thumbprint (reverse) | ASKING · STAMP · NAMES. Draw ASKING at least once with X. |
+| The Echo Cave | Arrange THE CAVE SINGS or SINGS CAVE THE. Collect letters from the STONE source and enter STONE at the echo lock. |
+
+</details>
+
+<details>
+<summary>Chapter 7 · The Paper Bridge</summary>
+
+Kit carries his mother’s signed account inside his coat. The ferryman, a telegraph operator and a needle crossing a paper gorge help him reach the library.
+
+| Room | Solution |
+|---|---|
+| The Needle Ferry | EYE · ROPE. Draw ROPE at least once with X. |
+| ↳ The Return Crossing (reverse) | NEEDLE · DRAWS · THREAD · BACK. Push a touching pair in one move. Draw NEEDLE at least once with X. |
+| The Public Wire | Place WIRE in the upper line for one post or the lower line for both posts. Confirm at SEAL. |
+| The Return Ticket | READER · BOAT. At RECORD, answer **EMPTY**. |
+| The Splice | Place SPEAR in the PEAR blank. Press F beside it to cut S. Complete CORD · THREAD · PEAR. |
+| ↳ The Load Test (reverse) | LIFT · LASH · TEST · LOWER. At RECORD, answer **TEST**. |
+| The Paper Bridge | Place PLANK. Press F beside it, then K to reveal PLAN. Gather letters from PAPER and PEN and solve the crossword with PAPER across and PEN down. |
+
+</details>
+
+<details>
+<summary>Chapter 8 · The Glass Library</summary>
+
+The clerk separates the original list from a later copy. A passenger speaks, Kit opens his mother’s envelope, and the book binds the ending as you enter the Name Margin.
+
+| Room | Solution |
+|---|---|
+| The Coat Pocket | QUAY · LANE · HILL. At RECORD, answer **LIBRARY**. |
+| ↳ The Journey Home (reverse) | HILL · LANE · QUAY. Draw QUAY at least once with X. |
+| The Unnamed Voice | Place VOICE in the upper line for the signed account or the lower line for the anonymous account. Confirm at SEAL. |
+| The Duplicate Shelf | LIST · SLIP · COPY. At RECORD, answer **COPY**. |
+| ↳ The Carbon Sandwich (reverse) | LIST · SLIP · SHEET · COPY. At RECORD, answer **COPY**. |
+| The Errata Desk | VOICE · NAME. At RECORD, answer **SMALL**. |
+| ↳ The First Reader's Rule (reverse) | ASK · LATER · PRINT · NAMES. Push a touching pair in one move. |
+| The Glass Library | Place TRUTH on the public shelf or in the family’s line. Gather the letters from RUST and HAT and enter TRUTH at the shelf lock. |
+| The Name Margin | Complete “Let another voice write the name.” Gather the letters from VOICE and enter VOICE at the margin lock. |
+
+</details>
+
+<details>
+<summary>Chapter 9 · The Blot Field</summary>
+
+From the reverse of the page Nell can see the journey from the boat. Her mother’s handwriting confirms that all six reached shelter. Stitch the corrected account into the book.
+
+| Room | Solution |
+|---|---|
+| The Unstitched Leaf | BOTH · EDGES. Push a touching pair in one move. |
+| ↳ The Seam Allowance (reverse) | THREAD · TAKES · NEEDLE · THROUGH. Push a touching pair in one move. Draw THREAD at least once with X. |
+| The Downstroke | Place SCAR in the CAR blank. Press F beside it to cut S. Complete CAR · WOOD. |
+| The Reverse Side | BOAT · SHORE. At RECORD, answer **BUTTON**. |
+| ↳ Lights Astern (reverse) | BELL · LAMP · MOON · SUN. At RECORD, answer **LAMP**. |
+| The Binder’s Thumb | INK · THREAD · WAX. Draw WAX at least once with X. |
+| ↳ The Last Erratum (reverse) | Place KEEPS in the KEEP blank. Press F beside it to cut S. Complete PEOPLE · KEEP · BOOK · SAFE. |
+| The Blot Field | Place BLOT, stand beside it and use Shift to make it lowercase. Press F to split it, then push the four letters into B O L T. |
+
+</details>
+
+<details>
+<summary>Chapter 10 · The Last Page</summary>
+
+The corrected book returns to the little room. One word completes the last line.
+
+| Room | Solution |
+|---|---|
+| The Last Page | From the starting cell, push HOME down once. This opens the epilogue earned in Chapter 8. |
+
+</details>
+
+## How the book chooses an ending
+
+<details>
+<summary>All eleven decisions and the six epilogue rooms (spoilers)</summary>
+
+Five decisions give one vote each. The most votes win. In a tie, the earliest vote for one of the tied outcomes decides.
+
+| Chapter and room | First reading | Other reading |
+|---|---|---|
+| 2 · The Dark Forest | Spare the wolf → Mend | Slay the wolf → Erase |
+| 3 · The Dragon's Tower | Leave KEY with the keeper → Mend | Share KEY with the town → Rewrite |
+| 5 · The Shore of Erasure | Chart a channel → Rewrite | Fade the false arrow → Erase |
+| 6 · The Echo Cave | THE CAVE SINGS → Mend | SINGS CAVE THE → Rewrite |
+| 8 · The Glass Library | File TRUTH on the public shelf → Mend | Return TRUTH to the family → Erase |
+
+The other six decisions form three pairs. If both decisions in a row were sealed as shown, the winning vote opens the paired ending. Otherwise it opens its usual room. Entering **The Name Margin** in Chapter 8 binds the result.
+
+| Winning vote | First seal | Second seal | Paired ending |
+|---|---|---|---|
+| Mend | Ch. 1, The Spare Bed — BED in the common hall | Ch. 5, The Dry Shed — ROOF over the guests | Shelter |
+| Rewrite | Ch. 3, The Bell Cord — BELL for the village | Ch. 7, The Public Wire — WIRE shared by both posts | Relay |
+| Erase | Ch. 4, The Date Stamp — DATE on a loose slip | Ch. 8, The Unnamed Voice — VOICE given anonymously | Witness |
+
+| Ending | Room | Optional final gesture |
+|---|---|---|
+| Mend | The Sunlit Room | Push CUP down onto the second saucer. Someone draws up a chair. |
+| Shelter | The Night Kitchen | Pull TABLE down to make room by the door. Six wet coats hang by the stove. |
+| Rewrite | The Door in the Margin | Push PENCIL up through the doorway. The child writes the first line. |
+| Relay | The Upriver Station | Push CALL up. Nell’s answering taps come back from upriver. |
+| Erase | The Tidal Desk | Pull PENCIL down into its groove and listen to the tide turn. |
+| Witness | The Listening Room | Push HEARD down. The passenger’s words are recorded and her signature line stays open. |
+
+The campaign is complete when you enter your epilogue. **Choices from the road** lets you reread the decisions that brought you there.
+
+</details>

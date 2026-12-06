@@ -1,36 +1,60 @@
-# The Letter i implementation
+# Working on The Letter i
 
-The game runs in a browser with Canvas 2D and Web Audio. Open `index.html` from this folder or run `python3 serve.py`. GitHub Pages publishes the HTML and everything under `assets/` using the workflow on the main branch.
+The Night Register runs in a browser using Canvas 2D and Web Audio. Its HTML, scripts and fonts ship together. The campaign runs locally, and the custom-story mode calls the model endpoint the player supplies. The player guide covers controls, every chapter and the six epilogues. [Play the game](https://9m-xxb.github.io/word_puzzle/) · [Campaign walkthrough](../README.md#the-route)
 
-## Campaign
+## Run from a checkout
 
-The route has 53 rooms across Chapters 0–10. Eighteen rooms have a second board printed on the reverse. The original tutorial, adventure mechanics and simple final HOME push remain part of every journey. Each of the six epilogues has its own playable room. The player guide includes a spoiler-folded solution for every room and reverse side. [Campaign and solutions](../README.md)
+Run this command from the **repository root** with Python 3. It starts the server on a free port, prints the address and opens the game in the default browser.
 
-- `index.html` owns the grid, controls, classic rooms, inventory, word locks, saves, ending votes and custom-story adapters.
-- `assets/night-register.js` contains the original Night Register story, puzzle lines, clues, decisions, reverse sides and additional epilogue boards. Each line specifies its starting column and row. An `@` introduces a movable token and an underscore is a target cell. Other tokens are fixed words.
-- `assets/register-play.js` connects the chapter route, board arrangement, mandatory push/pull gestures, sword edits, FIRE coal, testimony and witnessed decisions. Separate state for each side preserves unfinished layouts.
-- `assets/register-art.js` draws the chapter palettes, type-built illustrations, printed grid, movable word frames, blank underlines and epilogue vignettes. Atkinson Hyperlegible is bundled for playable words and controls. System serif type distinguishes the surrounding text. Its placement uses the same 12 × 5 cell coordinates as collision and pushes. The bundled font license is in `assets/AtkinsonHyperlegible-OFL.txt`.
+```sh
+python3 game/serve.py
+```
 
-## Interaction and continuity
+For testing, use a fixed port and leave the server running in its terminal.
 
-A move can push an entire line of unblocked words. Holding X pulls the word immediately behind the player. The wooden sword unlocks end-letter harvesting and puzzle-specific cuts. The cinder room teaches how to craft FIRE. Later, the coal from that fire uncovers HEAT on the drying rack. Movement, pushes, sword cuts and letter breaks have synthesized sounds. Reduced-motion preferences quiet the artwork and transitions.
+```sh
+python3 game/serve.py --port 8765 --no-browser
+```
 
-Ctrl+S opens four manual save slots on a new run and quick-saves after the player chooses a slot. Snapshots preserve both sides of a page, the player, individual word locations, released hints and the bound ending. Historical saves resume in their original rooms and retain any ending already earned. The chapter timer counts active play. At 30 seconds it releases a clue. At 60 seconds it reveals the word order or the requested action.
+## Where to edit
 
-The five main choices establish a plurality among Mend, Rewrite and Erase, with the first relevant vote breaking ties. Six additional physical decisions are witnessed by placing a word and pressing F beside SEAL. The three pairs can turn those outcomes into Shelter, Relay and Witness respectively. Entry to the Name Margin binds the result.
+| File | What it controls |
+|---|---|
+| [index.html](index.html) | Grid movement, the 17 original campaign rooms, inventory and crafting, locks, save migration, ending selection, title screen and model adapters. |
+| [night-register.js](assets/night-register.js) | The 36 additional rooms, their clues and testimony, 18 reverse-side puzzles, six SEAL decisions and three additional epilogue boards. |
+| [register-play.js](assets/register-play.js) | Chapter order, required gestures and cuts, RECORD answers, SEAL confirmations, page turns and story text that recalls earlier decisions. |
+| [register-art.js](assets/register-art.js) | Chapter palettes, illustrations made out of words, tile frames, blank underlines and the Shelter, Relay and Witness vignettes. |
+| [night-register.cjs](../tests/night-register.cjs) | Browser regression for campaign boards, choices, ending rooms, hints and save restoration. |
 
-## Custom stories
+Fixed words in the campaign use a system serif. Loose words and controls use the bundled Atkinson Hyperlegible font. Movement, pushes, letter breaks and the background score are synthesized after the first user gesture. The renderer respects the browser’s reduced-motion preference. [Font license](assets/AtkinsonHyperlegible-OFL.txt)
 
-Create your own story accepts OpenAI-compatible Chat Completions, OpenAI Responses, Anthropic Messages and Google Gemini. A provider or proxy must accept browser CORS requests. The prompt includes the seed, recent scene history, rules, JSON layout schema and validation limits. Before showing a generated page, the game validates bounds and overlaps and searches legal movement for a solution. This mode keeps its own browser checkpoint.
+## Editing a puzzle
+
+Each authored line in `night-register.js` has a starting column, row and string of space-separated tokens. Coordinates are zero-based on the 12 × 5 board. In The Bread Line, `[3, 1, "Send @bowls down beside @loaves ."]` puts the fixed word “Send” at column 3 and the loose word “bowls” at column 4. An underscore in the receiving sentence marks a blank. The room’s `answer` gives the target order. Its `task` specifies the additional action, such as drawing a word with X or answering a question at RECORD.
+
+Keep room IDs stable when changing a title. The route, reverse sides, saved decisions and word positions use those IDs. `resolveEnding` in `index.html` counts the five main votes and checks the three pairs of sealed decisions. The result is stored on entry to the Name Margin. The HOME push opens that stored ending.
+
+`makeSnapshot` records the current side, box and player positions, inventory, decisions and hint time. `applySnapshot` also handles layouts and completed games from earlier releases. The four campaign slots and the custom-story checkpoint use separate browser storage keys.
 
 ## Verification
 
-In the browser console, `await game.testPlaythrough()` exercises 48 checks for the tutorial, classic adventure mechanics, final push and original ending rooms. It changes the current in-memory run.
+For a quick mechanics check, use a fresh game tab and run this in its developer console. It exercises the tutorial, crafting, locks, case changes and the original epilogues, and replaces the in-memory run.
 
-With Playwright and Chromium installed, serve the game locally and run the campaign regression from the repository root. A different game URL can be supplied as the first argument.
-
-```sh
-node tests/night-register.cjs http://127.0.0.1:8765/
+```js
+await game.testPlaythrough()
 ```
 
-The regression searches for legal pushes and pulls and replays them through the live grid. It covers 82 board routes across all 53 campaign rooms, including both choices at each new seal, the reverse sides, required interactions, all 2,048 complete choice histories, the six epilogue gestures, saved boards and hint restoration. It runs in a fresh browser profile.
+The built-in check returns 48 results. For the campaign regression, serve the game on port 8765 as shown above. In a second terminal at the repository root, use Node.js, npm and Chromium through Playwright. These commands install the test tools in a temporary directory.
+
+```sh
+test_tools=$(mktemp -d)
+npm install --prefix "$test_tools" --no-save --package-lock=false playwright@1.62.1
+"$test_tools/node_modules/.bin/playwright" install chromium
+PLAYWRIGHT_PATH="$test_tools/node_modules/playwright" node tests/night-register.cjs http://127.0.0.1:8765/
+```
+
+The regression drives pushes and pulls through the live game across **82 board routes**, evaluates **2,048 decision histories** and plays the final gesture in each of the **six ending rooms**. It also checks timed-hint restoration and saving on a reverse side. To test a published build, pass its URL as the final argument.
+
+## Publishing
+
+A push to `main` triggers the existing GitHub Pages workflow. It copies `game/index.html` to the site root and `game/assets/` to `/assets/`. The walkthrough, launcher and test runner stay in the repository. The Gameathon submission uses the same play URL across deployments. [Deployment workflow](../.github/workflows/deploy-pages.yml) · [Live game](https://9m-xxb.github.io/word_puzzle/)
