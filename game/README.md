@@ -6,7 +6,9 @@ The game is a single-file Canvas 2D project in `index.html`. `serve.py` is an op
 
 Every scene is a 12×5 word board. Each movable word and its collision area use the same fixed cell; blank targets use those same coordinates. Words move one cell at a time, and adjacent movable words can travel together when the spaces ahead are clear. Hold X and move away from a word directly behind i to draw it one cell forward. Fixed story words block movement. Press R to restore the current scene's starting arrangement.
 
-The playable route has 15 scenes across 11 chapters. Chapter 0 is the five-scene story tutorial: in the room, push the chest-word out of its first sentence, then hold X and draw it down into the blank; later scenes teach letter gathering, crafting, cutting, sentence order, case changes, and the Cinder Room recipe. Chapters 1–10 each combine moving words between sentences with at least one other mechanic: case changes, word locks, letter cutting, a riddle, a crossword, word splitting, or a story choice. Puzzle complexity increases through the route, and the final choice depends on earlier decisions.
+The playable route has 17 scenes across 11 chapters. Chapter 0 is the six-scene story tutorial: push and pull the chest-word, learn whole-word gathering and crafting, cut letters with the wooden sword, solve the smithy crossword, order `key opens door`, reverse the Binding Room's four-word sentence, read its WORDS lock, and craft FIRE to reveal HEAT. Chapters 1–10 combine word movement with case changes, word locks, letter cutting, a riddle, a crossword, word splitting, or a story choice. Chapter 8 includes the Glass Library and a new Name Margin scene; the latter requires a five-word reorder and a VOICE letter lock. The dragon, wolf, first reader, and blot now connect through one story, and the final choice depends on earlier decisions.
+
+For the complete chapter-by-chapter story and solution outline, see the [project README](../README.md#story-route).
 
 After Chapter 0, each chapter has its own active-play timer. The right-hand objective panel reveals a scene-specific hint after 30 seconds and a second hint after 60 seconds. Time pauses while a dialog or puzzle panel is open and restarts when the scene is reset.
 
@@ -39,4 +41,4 @@ The prompt in `index.html` gives the model the movement rules, controls, 12×5 b
 
 ## Built-in playthrough
 
-Open the browser console and run `await game.testPlaythrough()`. It checks all 15 scenes, including legal pushes, grid alignment, the original puzzle mechanics, whole-word gathering before the wooden sword, and the FIRE letter-break scene.
+Open the browser console and run `await game.testPlaythrough()`. The built-in playthrough covers 17 campaign scenes and 43 behaviors, including legal pushes, grid alignment, whole-word gathering before the wooden sword, the Binding Room's four-word sentence and letter lock, the FIRE letter-break scene, and the Name Margin's five-word sentence, VOICE lock, and route transitions.
