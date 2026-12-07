@@ -1,6 +1,15 @@
-# Working on The Letter i
+# The Letter i · Competition build notes
 
-The Night Register runs in a browser using Canvas 2D and Web Audio. Its HTML, scripts and fonts ship together. The campaign runs locally, and the custom-story mode calls the model endpoint the player supplies. The player guide covers controls, every chapter and the six epilogues. [Play the game](https://9m-xxb.github.io/word_puzzle/) · [Campaign walkthrough](../README.md#the-route)
+This directory contains the playable build of *The Letter i · The Night Register* for the **Berkeley × Waterloo Gameathon**. Choose **New game** to review the campaign or run it from a checkout using the commands below. [Play the submitted build](https://9m-xxb.github.io/word_puzzle/) · [Campaign walkthrough](../README.md#the-route)
+
+## Development credits
+
+| Stage | Tools used |
+|---|---|
+| Recording the original game idea | ZCode and GLM-5.3-Flash |
+| Developing the playable game | Qoder and OpenAI Codex |
+
+The submitted campaign ships with its room layouts, story, and ending rules in the repository. Canvas 2D draws the pages and Web Audio plays the score. Only the optional **Create your own story** mode calls a model endpoint supplied by the player.
 
 ## Run from a checkout
 

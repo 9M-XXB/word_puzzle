@@ -1,12 +1,22 @@
 # The Letter i · The Night Register
 
-**[Play in your browser](https://9m-xxb.github.io/word_puzzle/)** · [Chapter walkthrough](#the-route) · [Ending guide (spoilers)](#how-the-book-chooses-an-ending)
+**[Play the competition build](https://9m-xxb.github.io/word_puzzle/)** · [Berkeley × Waterloo Gameathon gallery](https://gameathon-gallery.meganleung.chatgpt.site/)
 
 On flood night, the town counted one boat. A chipped cup has six scratches underneath it. Nell recognizes the marks her father made for suppers sent out after the clerk closed his register. Across the lane, someone is bolting the door of a house the register calls empty.
 
-You play as the lowercase letter **i**. The words printed on the page form its walls. Push a loose word into a blank in another sentence, pull it back to try a different reading, or use the wooden sword to change what the word means. At the shore, *wind* forms the ferry’s sail and *tide*, *ebb* and *wake* move under the board. A gentle score accompanies the journey.
+You play as the lowercase letter **i**. Fixed words form the walls. Push a loose word out of one sentence and into a blank in another to change what happens. In the village, Nell’s aunt has one dry bed. Place BED in the family’s sentence or the hall’s, then seal your choice. Her brother will come home to his quilt, or a stranger will have somewhere to sleep that night.
 
-The campaign spans **11 chapters (0–10) and 53 puzzle rooms**. Eighteen rooms have a second playable puzzle on the reverse of the page. Eleven decisions lead to **six playable endings**. One first-time journey is designed to take **about three hours**. That target still awaits a timed first-time playthrough.
+## Competition credits
+
+*The Letter i* was made for the **Berkeley × Waterloo Gameathon**. The original game idea was recorded using **ZCode** and **GLM-5.3-Flash**. The game was developed using **Qoder** and **OpenAI Codex**.
+
+## Start playing
+
+Choose **New game** to play the built-in campaign with a keyboard. It needs no account or API key. In the first room, walk beneath the word CHEST and push it up with the arrow keys. Then hold **X** and step down to draw it after you. Later, the wooden sword lets you cut individual letters and change a word’s meaning.
+
+As you follow Nell to the shore, *wind* forms the ferry’s sail and *tide*, *ebb* and *wake* move beneath it. A gentle score accompanies the journey.
+
+There are **53 puzzle rooms across 11 chapters (0–10)**. Eighteen rooms have a playable reverse side. Eleven decisions shape **six playable endings**. The design target is about three hours for a first journey. Actual first-time playtime has yet to be measured. [Chapter walkthrough](#the-route) · [Ending guide (spoilers)](#how-the-book-chooses-an-ending)
 
 ## Controls and saves
 
